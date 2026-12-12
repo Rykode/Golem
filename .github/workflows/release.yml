@@ -146,16 +146,21 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist tools
+          # The Windows image has no unzip in Git Bash, so zips are opened with PowerShell.
+          extract() {
+            "$(command -v pwsh || command -v powershell)" -NoProfile -Command "Expand-Archive -Force -LiteralPath '$(cygpath -w "$1")' -DestinationPath '$(cygpath -w "$2")'"
+          }
           curl -fsSL -o tools/ApplicationID.zip "$APPLICATION_ID_URL"
           echo "$APPLICATION_ID_SHA256  tools/ApplicationID.zip" | sha256sum -c -
           mkdir -p tools/plugin
-          unzip -q -o -j tools/ApplicationID.zip ReleaseUnicode/ApplicationID.dll -d tools/plugin
+          extract tools/ApplicationID.zip tools/application-id
+          cp tools/application-id/ReleaseUnicode/ApplicationID.dll tools/plugin/
           curl -fsSL -o tools/nsis.zip "$NSIS_URL"
           echo "$NSIS_SHA256  tools/nsis.zip" | sha256sum -c -
-          unzip -q -o tools/nsis.zip -d tools
+          extract tools/nsis.zip tools
           curl -fsSL -o tools/wix.zip "$WIX_URL"
           echo "$WIX_SHA256  tools/wix.zip" | sha256sum -c -
-          unzip -q -o tools/wix.zip -d tools/wix
+          extract tools/wix.zip tools/wix
           MAKENSIS="$PWD/tools/nsis-3.13/makensis.exe" NSIS_PLUGIN_DIR="$PWD/tools/plugin" WIX_DIR="$PWD/tools/wix" \
             bash app/packaging/windows/package.sh "$VERSION" app/build/windows/x64/runner/Release dist
 
