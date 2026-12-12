@@ -124,6 +124,10 @@
       "text": "Survey dates given without a time now last until the end of that day"
     },
     {
+      "category": "fix",
+      "text": "Discord presence: with a custom application ID, the activity now shows that application's own name instead of always saying GOLEM"
+    },
+    {
       "category": "improve",
       "text": "The window title, tray tooltip and update messages now say GOLEM"
     },
