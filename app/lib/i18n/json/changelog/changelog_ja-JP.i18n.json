@@ -10,5 +10,5 @@
   "fixed": "修正",
   "improved": "改善",
   "changelog_load_failed": "変更履歴の読み込みに失敗しました",
-  "migration_title": "Moved to Flutter"
+  "migration_title": "Flutter への移行"
 }
