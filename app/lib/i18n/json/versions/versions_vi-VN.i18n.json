@@ -158,6 +158,7 @@
   "export_templates_all_installed": "Every template for this release is already installed.",
   "installed_heading": "Installed versions",
   "available_heading": "Available versions",
+  "browse_available": "Browse available versions",
   "no_installed_title": "No Godot versions installed yet",
   "loading_available": "Loading available versions…",
   "fetch_error_rate_limited": "GitHub limits how often releases can be checked without a token. Add a GitHub token in Settings, switch to the Godot Archive, or try again later.",

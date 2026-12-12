@@ -230,6 +230,10 @@
     {
       "category": "add",
       "text": "Offline Godot versions are kept in the list and the launch message tells you to reconnect the drive"
+    },
+    {
+      "category": "add",
+      "text": "Versions: Installed versions and Available versions are now two tabs, so a long installed list no longer buries the versions you can install; the tab you pick is remembered"
     }
   ],
   "known_issues": [],

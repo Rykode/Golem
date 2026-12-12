@@ -120,6 +120,11 @@ class VersionsBackend {
   }
 }
 
+Future<void> openAvailable(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('segment:available')));
+  await base.settle(tester);
+}
+
 void main() {
   setUpAll(() async {
     await base.loadFont('Inter', ['assets/fonts/inter-latin.ttf']);
@@ -201,6 +206,9 @@ void main() {
       await base.settle(tester);
       expect(find.text('4.3-stable'), findsWidgets);
       expect(find.text(tv('installed_label')), findsWidgets);
+      expect(find.byKey(const ValueKey('versions-tabs')), findsOneWidget);
+      expect(find.text('4.4-stable'), findsNothing);
+      await openAvailable(tester);
       expect(find.text('.NET'), findsOneWidget);
       expect(find.text('4.4-stable'), findsOneWidget);
       await tester.tap(find.text(tv('install')).first);
@@ -229,11 +237,45 @@ void main() {
       await base.drainToasts(tester);
     });
 
+    testWidgets('shows one list at a time and remembers the tab', (tester) async {
+      VersionsBackend().install(rust);
+      await base.pumpHost(tester, body: const VersionsView());
+      await base.settle(tester);
+      expect(find.text('4.3-stable'), findsWidgets);
+      expect(find.byKey(const ValueKey('versions-available-loading')), findsNothing);
+      expect(find.text(tv('templates_folder')), findsOneWidget);
+      await openAvailable(tester);
+      expect(find.text('4.4-stable'), findsOneWidget);
+      expect(find.text(tv('templates_folder')), findsNothing);
+      expect(UiPrefsStore.instance.getItem(versionTabKey), 'available');
+      await tester.pumpWidget(const SizedBox());
+      await base.pumpHost(tester, body: const VersionsView());
+      await base.settle(tester);
+      expect(find.text('4.4-stable'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('segment:installed')));
+      await base.settle(tester);
+      expect(find.text(tv('templates_folder')), findsOneWidget);
+      expect(UiPrefsStore.instance.getItem(versionTabKey), 'installed');
+    });
+
+    testWidgets('the empty installed list can jump to the available versions', (tester) async {
+      VersionsBackend()
+        ..installedList = []
+        ..install(rust);
+      await base.pumpHost(tester, body: const VersionsView());
+      await base.settle(tester);
+      await tester.tap(find.text(tv('browse_available')));
+      await base.settle(tester);
+      expect(find.byKey(const ValueKey('versions-empty-installed')), findsNothing);
+      expect(find.text('4.4-stable'), findsOneWidget);
+    });
+
     testWidgets('a rate limited GitHub fetch offers the archive', (tester) async {
       final backend = VersionsBackend()..availableError = 'API rate limit exceeded';
       backend.install(rust);
       await base.pumpHost(tester, body: const VersionsView());
       await base.settle(tester);
+      await openAvailable(tester);
       expect(find.text(tv('fetch_error')), findsOneWidget);
       backend.availableError = null;
       await tester.tap(find.text(tv('switch_to_archive')));
@@ -277,6 +319,7 @@ void main() {
       rust.on('crateApiAppAppVersion', () => '2.0.0');
       await base.pumpHost(tester, body: const VersionsView());
       await base.settle(tester);
+      await openAvailable(tester);
       await tester.tap(find.text(tv('install')).first);
       await base.settle(tester);
       rust.emit(
@@ -502,6 +545,7 @@ void main() {
       backend.install(rust);
       await base.pumpHost(tester, body: const VersionsView());
       await base.settle(tester);
+      await openAvailable(tester);
       expect(find.byKey(const ValueKey('versions-available-error')), findsOneWidget);
       expect(find.textContaining('connection refused'), findsOneWidget);
       expect(find.text(tv('switch_to_archive')), findsNothing);
@@ -517,6 +561,7 @@ void main() {
       backend.install(rust);
       await base.pumpHost(tester, body: const VersionsView());
       await base.settle(tester);
+      await openAvailable(tester);
       expect(find.text(tv('fetch_error_rate_limited')), findsOneWidget);
       expect(find.text(tv('add_github_token')), findsOneWidget);
     });
@@ -527,6 +572,7 @@ void main() {
       UiPrefsStore.instance.setItem(versionFiltersKey, const VersionFilters(channel: ChannelFilter.stable).encode());
       await base.pumpHost(tester, body: const VersionsView());
       await base.settle(tester);
+      await openAvailable(tester);
       expect(find.byKey(const ValueKey('versions-available-empty')), findsOneWidget);
       await tester.tap(find.text(tv('reset_filters')));
       await base.settle(tester);

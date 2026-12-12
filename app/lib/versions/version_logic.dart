@@ -9,6 +9,15 @@ import '../state/godot_versions.dart';
 const versionFiltersKey = 'godothub_version_filters';
 const versionSortKey = 'godothub_version_sort';
 const versionInstalledSortKey = 'godothub_version_sort_installed';
+const versionTabKey = 'godothub_version_tab';
+
+/// The two lists on the Versions page, shown one at a time.
+enum VersionsTab {
+  installed,
+  available;
+
+  static VersionsTab parse(String? raw) => values.firstWhere((t) => t.name == raw, orElse: () => installed);
+}
 const newIssueUrl = 'https://github.com/RykoTheDev/GodotHub/issues/new';
 
 enum VersionSort {

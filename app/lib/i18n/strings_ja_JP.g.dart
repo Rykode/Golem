@@ -2601,6 +2601,7 @@ class _Translations$versions$ja_JP extends Translations$versions$en_US {
 	@override String get export_templates_all_installed => 'このリリースのテンプレートはすべてインストール済みです。';
 	@override String get installed_heading => 'インストール済みのバージョン';
 	@override String get available_heading => '利用可能なバージョン';
+	@override String get browse_available => 'Browse available versions';
 	@override String get no_installed_title => 'Godot のバージョンはまだインストールされていません';
 	@override String get loading_available => '利用可能なバージョンを読み込み中…';
 	@override String get fetch_error_rate_limited => 'GitHub では、トークンなしでリリースを確認できる回数に制限があります。「設定」で GitHub トークンを追加するか、Godot アーカイブに切り替えるか、しばらくしてから再試行してください。';
@@ -5523,6 +5524,7 @@ extension on TranslationsJaJp {
 			'versions.export_templates_all_installed' => 'このリリースのテンプレートはすべてインストール済みです。',
 			'versions.installed_heading' => 'インストール済みのバージョン',
 			'versions.available_heading' => '利用可能なバージョン',
+			'versions.browse_available' => 'Browse available versions',
 			'versions.no_installed_title' => 'Godot のバージョンはまだインストールされていません',
 			'versions.loading_available' => '利用可能なバージョンを読み込み中…',
 			'versions.fetch_error_rate_limited' => 'GitHub では、トークンなしでリリースを確認できる回数に制限があります。「設定」で GitHub トークンを追加するか、Godot アーカイブに切り替えるか、しばらくしてから再試行してください。',
