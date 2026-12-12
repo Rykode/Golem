@@ -93,6 +93,10 @@
     },
     {
       "category": "fix",
+      "text": "Dropping a project card after dragging it to reorder no longer opens its todo panel (or launches the project from the list view)"
+    },
+    {
+      "category": "fix",
       "text": "Failed pin, remove, delete and launch argument changes now show an error instead of silently reverting"
     },
     {
