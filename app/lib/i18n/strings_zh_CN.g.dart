@@ -2599,6 +2599,7 @@ class _Translations$versions$zh_CN extends Translations$versions$en_US {
 	@override String get export_templates_all_installed => '此版本的所有导出模板均已安装。';
 	@override String get installed_heading => '已安装的版本';
 	@override String get available_heading => '可用版本';
+	@override String get browse_available => 'Browse available versions';
 	@override String get no_installed_title => '尚未安装任何 Godot 版本';
 	@override String get loading_available => '正在加载可用版本…';
 	@override String get fetch_error_rate_limited => 'GitHub 限制了未使用令牌时检查发布版本的频率。请在设置中添加 GitHub 令牌、切换到 Godot 官方归档，或稍后重试。';
@@ -5521,6 +5522,7 @@ extension on TranslationsZhCn {
 			'versions.export_templates_all_installed' => '此版本的所有导出模板均已安装。',
 			'versions.installed_heading' => '已安装的版本',
 			'versions.available_heading' => '可用版本',
+			'versions.browse_available' => 'Browse available versions',
 			'versions.no_installed_title' => '尚未安装任何 Godot 版本',
 			'versions.loading_available' => '正在加载可用版本…',
 			'versions.fetch_error_rate_limited' => 'GitHub 限制了未使用令牌时检查发布版本的频率。请在设置中添加 GitHub 令牌、切换到 Godot 官方归档，或稍后重试。',

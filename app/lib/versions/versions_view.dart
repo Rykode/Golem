@@ -12,7 +12,6 @@ import '../logic/friendly_error.dart';
 import '../modals/download_error_modal.dart';
 import '../modals/version_aliases_modal.dart';
 import '../motion/animated_number.dart';
-import '../motion/reveal.dart';
 import '../src/rust/api/types.dart';
 import '../src/ui_prefs.dart';
 import '../state/app_signals.dart';
@@ -32,6 +31,7 @@ import '../ui/feedback/confirm_removal.dart';
 import '../ui/feedback/modal_shell.dart';
 import '../ui/feedback/toast.dart';
 import '../ui/overlays/dropdown.dart';
+import '../ui/reusables/segmented.dart';
 import '../ui/overlays/menu.dart';
 import '../ui/core/button.dart';
 import '../ui/reusables/modal_kit.dart';
@@ -67,6 +67,7 @@ class _VersionsViewState extends ConsumerState<VersionsView> {
   late VersionFilters _filters = VersionFilters.decode(_prefs.getItem(versionFiltersKey));
   late VersionSort _sort = VersionSort.parse(_prefs.getItem(versionSortKey), installed: false);
   late VersionSort _installedSort = VersionSort.parse(_prefs.getItem(versionInstalledSortKey), installed: true);
+  late VersionsTab _tab = VersionsTab.parse(_prefs.getItem(versionTabKey));
   final Set<String> _collapsed = {};
   int _visibleGroups = 5;
   Object? _groupInputs;
@@ -109,6 +110,12 @@ class _VersionsViewState extends ConsumerState<VersionsView> {
   void _setSort(VersionSort next) {
     setState(() => _sort = next);
     _prefs.setItem(versionSortKey, next.id);
+  }
+
+  void _setTab(VersionsTab next) {
+    if (next == _tab) return;
+    setState(() => _tab = next);
+    _prefs.setItem(versionTabKey, next.name);
   }
 
   void _setInstalledSort(VersionSort next) {
@@ -300,20 +307,6 @@ class _VersionsViewState extends ConsumerState<VersionsView> {
     );
   }
 
-  Widget _sectionTitle(GhTheme theme, String text) => GhReveal(
-    kind: GhRevealKind.heading,
-    child: Padding(
-      padding: EdgeInsets.symmetric(horizontal: theme.space(1)),
-      child: Semantics(
-        header: true,
-        child: Text(
-          text,
-          style: theme.text(size: GhTextSize.sm, weight: GhWeight.semibold, color: theme.muted),
-        ),
-      ),
-    ),
-  );
-
   void _clearSearch() {
     _search.clear();
     _searchNode.requestFocus();
@@ -325,6 +318,83 @@ class _VersionsViewState extends ConsumerState<VersionsView> {
   }
 
   void _openTokenSettings() => AppSignals.emit(openSettingsCategorySignal, 'git');
+
+  Widget _tabBar(GhTheme theme, GodotVersionsState state, AppSettings settings) {
+    return Row(
+      spacing: theme.space(2),
+      children: [
+        GhSegmented(
+          key: const ValueKey('versions-tabs'),
+          value: _tab.name,
+          options: [
+            ghSegment(VersionsTab.installed.name, _tv('installed_heading')),
+            ghSegment(VersionsTab.available.name, _tv('available_heading')),
+          ],
+          onChanged: (name) => _setTab(VersionsTab.parse(name)),
+        ),
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: _tab == VersionsTab.installed
+                ? FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: _installedControls(theme, state, settings),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _installedControls(GhTheme theme, GodotVersionsState state, AppSettings settings) {
+    final mise = state.miseStatus;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: theme.space(2),
+      children: [
+        _smallButton(theme, child: Text(_tv('templates_folder')), onPressed: () => _openTemplatesFolder()),
+        _smallButton(theme, child: Text(_tv('versions_folder')), onPressed: () => VersionsApi.openFolder().catchError(_toastError)),
+        if (settings.useMise)
+          GhTooltip(
+            message: _tv('mise_sync_title'),
+            side: GhSide.top,
+            child: _smallButton(
+              theme,
+              onPressed: () => _versions.syncMise().catchError((Object e) => _toastError(e)),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: theme.space(1.5),
+                children: [
+                  Text(
+                    'mise',
+                    style: theme.text(size: GhTextSize.xs, mono: true, color: theme.muted),
+                  ),
+                  Text(
+                    (mise?.available ?? false) ? _tv('mise_sync') : _tv('mise_missing'),
+                    style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, mono: true, color: theme.ink),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        GhDropdown(
+          items: [
+            for (final option in VersionSort.values)
+              GhMenuItem(
+                id: option.id,
+                label: _tv(option.labelKey),
+                active: option == _installedSort,
+                onSelected: () => _setInstalledSort(option),
+              ),
+          ],
+          trigger: (context, open, toggle) =>
+              _pill(theme, label: ghTr('sort'), value: _tv(_installedSort.labelKey), open: open, onPressed: toggle, small: true),
+        ),
+      ],
+    );
+  }
 
   Widget _installedSection(
     GhTheme theme,
@@ -343,6 +413,12 @@ class _VersionsViewState extends ConsumerState<VersionsView> {
         message: ghTr('version_no_installed'),
         actions: [
           GhButton(
+            onPressed: () => _setTab(VersionsTab.available),
+            label: _tv('browse_available'),
+            icon: GhIcons.download,
+            variant: GhButtonVariant.primary,
+          ),
+          GhButton(
             onPressed: () => _import.currentState?.trigger().ignore(),
             label: ghTr('import_version'),
             icon: GhIcons.folderPlus,
@@ -352,59 +428,10 @@ class _VersionsViewState extends ConsumerState<VersionsView> {
       );
     }
     final templates = state.exportTemplates;
-    final mise = state.miseStatus;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: theme.space(2),
       children: [
-        Row(
-          children: [
-            Expanded(child: _sectionTitle(theme, _tv('installed_heading'))),
-            Wrap(
-              spacing: theme.space(2),
-              children: [
-                _smallButton(theme, child: Text(_tv('templates_folder')), onPressed: () => _openTemplatesFolder()),
-                _smallButton(theme, child: Text(_tv('versions_folder')), onPressed: () => VersionsApi.openFolder().catchError(_toastError)),
-                if (settings.useMise)
-                  GhTooltip(
-                    message: _tv('mise_sync_title'),
-                    side: GhSide.top,
-                    child: _smallButton(
-                      theme,
-                      onPressed: () => _versions.syncMise().catchError((Object e) => _toastError(e)),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: theme.space(1.5),
-                        children: [
-                          Text(
-                            'mise',
-                            style: theme.text(size: GhTextSize.xs, mono: true, color: theme.muted),
-                          ),
-                          Text(
-                            (mise?.available ?? false) ? _tv('mise_sync') : _tv('mise_missing'),
-                            style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, mono: true, color: theme.ink),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                GhDropdown(
-                  items: [
-                    for (final option in VersionSort.values)
-                      GhMenuItem(
-                        id: option.id,
-                        label: _tv(option.labelKey),
-                        active: option == _installedSort,
-                        onSelected: () => _setInstalledSort(option),
-                      ),
-                  ],
-                  trigger: (context, open, toggle) =>
-                      _pill(theme, label: ghTr('sort'), value: _tv(_installedSort.labelKey), open: open, onPressed: toggle, small: true),
-                ),
-              ],
-            ),
-          ],
-        ),
         if (installed.isEmpty)
           GhStatePanel.empty(
             key: const ValueKey('versions-empty-installed-search'),
@@ -668,11 +695,7 @@ class _VersionsViewState extends ConsumerState<VersionsView> {
     }
     final gap = theme.space(2);
     final header = SliverToBoxAdapter(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: gap,
-        children: [_sectionTitle(theme, _tv('available_heading')), _availableFilters(theme, state, settings)],
-      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: gap, children: [_availableFilters(theme, state, settings)]),
     );
     if (body != null) {
       return [
@@ -870,10 +893,12 @@ class _VersionsViewState extends ConsumerState<VersionsView> {
                   ),
                   sliver: SliverMainAxisGroup(
                     slivers: [
-                      SliverToBoxAdapter(child: _installedSection(theme, state, settings, templateDownloads)),
+                      SliverToBoxAdapter(child: _tabBar(theme, state, settings)),
                       SliverPadding(
                         padding: EdgeInsets.only(top: theme.space(2)),
-                        sliver: SliverMainAxisGroup(slivers: _availableSection(theme, state, settings)),
+                        sliver: _tab == VersionsTab.installed
+                            ? SliverToBoxAdapter(child: _installedSection(theme, state, settings, templateDownloads))
+                            : SliverMainAxisGroup(slivers: _availableSection(theme, state, settings)),
                       ),
                     ],
                   ),

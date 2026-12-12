@@ -7370,6 +7370,9 @@ class Translations$versions$en_US {
 	/// en-US: 'Available versions'
 	String get available_heading => 'Available versions';
 
+	/// en-US: 'Browse available versions'
+	String get browse_available => 'Browse available versions';
+
 	/// en-US: 'No Godot versions installed yet'
 	String get no_installed_title => 'No Godot versions installed yet';
 
@@ -10818,6 +10821,7 @@ extension on Translations {
 			'versions.export_templates_all_installed' => 'Every template for this release is already installed.',
 			'versions.installed_heading' => 'Installed versions',
 			'versions.available_heading' => 'Available versions',
+			'versions.browse_available' => 'Browse available versions',
 			'versions.no_installed_title' => 'No Godot versions installed yet',
 			'versions.loading_available' => 'Loading available versions…',
 			'versions.fetch_error_rate_limited' => 'GitHub limits how often releases can be checked without a token. Add a GitHub token in Settings, switch to the Godot Archive, or try again later.',

@@ -2707,6 +2707,7 @@ class _Translations$versions$fr_FR extends Translations$versions$en_US {
 	@override String get export_templates_all_installed => 'Every template for this release is already installed.';
 	@override String get installed_heading => 'Installed versions';
 	@override String get available_heading => 'Available versions';
+	@override String get browse_available => 'Browse available versions';
 	@override String get no_installed_title => 'No Godot versions installed yet';
 	@override String get loading_available => 'Loading available versions…';
 	@override String get fetch_error_rate_limited => 'GitHub limits how often releases can be checked without a token. Add a GitHub token in Settings, switch to the Godot Archive, or try again later.';
@@ -5639,6 +5640,7 @@ extension on TranslationsFrFr {
 			'versions.export_templates_all_installed' => 'Every template for this release is already installed.',
 			'versions.installed_heading' => 'Installed versions',
 			'versions.available_heading' => 'Available versions',
+			'versions.browse_available' => 'Browse available versions',
 			'versions.no_installed_title' => 'No Godot versions installed yet',
 			'versions.loading_available' => 'Loading available versions…',
 			'versions.fetch_error_rate_limited' => 'GitHub limits how often releases can be checked without a token. Add a GitHub token in Settings, switch to the Godot Archive, or try again later.',
