@@ -79,23 +79,32 @@ void main() {
     test('falls back to view presets and a generic preset', () {
       expect(
         buildDiscordActivity(settings: settings, view: 'versions'),
-        const DiscordActivity(details: 'Browsing Versions', state: 'Deciding which one to install...'),
+        const DiscordActivity(name: 'GOLEM', details: 'Browsing Versions', state: 'Deciding which one to install...'),
       );
-      expect(buildDiscordActivity(settings: settings), const DiscordActivity(details: 'Using GOLEM', state: 'Managing my Projects'));
+      expect(buildDiscordActivity(settings: settings), const DiscordActivity(name: 'GOLEM', details: 'Using GOLEM', state: 'Managing my Projects'));
       expect(buildDiscordActivity(settings: settings, view: 'not-a-view').details, 'Using GOLEM');
+    });
+
+    test('the name is sent only with the default application id', () {
+      final custom = copySettings(settings, discordAppId: () => '42');
+      expect(buildDiscordActivity(settings: settings, view: 'versions').name, 'GOLEM');
+      expect(buildDiscordActivity(settings: custom, view: 'versions').name, '');
+      expect(buildDiscordActivity(settings: custom, view: 'versions').toJson().containsKey('name'), isFalse);
+      final running = project(name: 'game', path: r'C:\work\game', started: 100);
+      expect(buildDiscordActivity(settings: custom, running: running).name, '');
     });
 
     test('running project uses resolved names only for folder-named projects', () {
       final folderNamed = project(name: 'game', path: r'C:\work\game', started: 100);
       expect(
         buildDiscordActivity(settings: settings, running: folderNamed, resolvedName: 'Space Game'),
-        const DiscordActivity(details: 'Space Game', state: 'Godot 4.3', startTimestamp: 100),
+        const DiscordActivity(name: 'GOLEM', details: 'Space Game', state: 'Godot 4.3', startTimestamp: 100),
       );
       expect(buildDiscordActivity(settings: settings, running: folderNamed).details, 'game');
       final renamed = project(name: 'My Game', path: '/work/game', version: '', started: 5);
       expect(
         buildDiscordActivity(settings: settings, running: renamed, resolvedName: 'Space Game'),
-        const DiscordActivity(details: 'My Game', state: 'Working on a Project', startTimestamp: 5),
+        const DiscordActivity(name: 'GOLEM', details: 'My Game', state: 'Working on a Project', startTimestamp: 5),
       );
     });
 
@@ -107,7 +116,7 @@ void main() {
       );
       expect(buildDiscordActivity(settings: custom, running: running).details, 'Boss fight');
       expect(buildDiscordActivity(settings: custom, running: running).state, 'Godot 4.3');
-      const secret = DiscordActivity(details: 'Working on a Top Secret Project', state: 'Please do not disturb', startTimestamp: 9);
+      const secret = DiscordActivity(name: 'GOLEM', details: 'Working on a Top Secret Project', state: 'Please do not disturb', startTimestamp: 9);
       expect(buildDiscordActivity(settings: copySettings(settings, discordRpcShowProjects: false), running: running), secret);
       expect(
         buildDiscordActivity(
@@ -127,7 +136,6 @@ void main() {
       expect(discordAppIdOf(settings), defaultDiscordAppId);
       expect(discordAppIdOf(copySettings(settings, discordAppId: () => ' 42 ')), '42');
       expect(const DiscordActivity(details: 'd', state: 's', startTimestamp: 1).toJson(), {
-        'name': 'GOLEM',
         'details': 'd',
         'state': 's',
         'timestamps': {'start': 1},
@@ -204,7 +212,7 @@ void main() {
       final c = await start(projects: [project(started: 1000)]);
       await pumpEventQueue();
       expect(rust.callCount('crateApiProjectsGetProjectName'), 1);
-      expect(c.read(discordRpcProvider).activity, const DiscordActivity(details: 'Space Game', state: 'Godot 4.3', startTimestamp: 1000));
+      expect(c.read(discordRpcProvider).activity, const DiscordActivity(name: 'GOLEM', details: 'Space Game', state: 'Godot 4.3', startTimestamp: 1000));
       expect(client.activities.last.details, 'Space Game');
     });
 

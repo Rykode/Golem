@@ -33,15 +33,16 @@ const _fallbackPresence = (details: 'Using GOLEM', state: 'Managing my Projects'
 
 @immutable
 class DiscordActivity {
-  const DiscordActivity({this.name = 'GOLEM', required this.details, required this.state, this.startTimestamp});
+  const DiscordActivity({this.name = '', required this.details, required this.state, this.startTimestamp});
 
+  /// Left empty with a custom application id, so Discord shows that application's own name.
   final String name;
   final String details;
   final String state;
   final int? startTimestamp;
 
   Map<String, Object?> toJson() => {
-    'name': name,
+    if (name.isNotEmpty) 'name': name,
     'details': details,
     'state': state,
     if (startTimestamp != null) 'timestamps': {'start': startTimestamp},
@@ -82,11 +83,12 @@ Project? discordRunningProject(List<Project> projects) {
 String _folderName(String path) => path.split(RegExp(r'[\\/]')).last;
 
 DiscordActivity buildDiscordActivity({required AppSettings settings, Project? running, String? resolvedName, String? view}) {
+  final name = discordAppIdOf(settings) == defaultDiscordAppId ? 'GOLEM' : '';
   if (running != null) {
     final start = running.sessionStartedAtMs?.toInt();
     final hidden = !settings.discordRpcShowProjects || settings.discordRpcExcludedProjects.contains(running.id);
     if (hidden) {
-      return DiscordActivity(details: 'Working on a Top Secret Project', state: 'Please do not disturb', startTimestamp: start);
+      return DiscordActivity(name: name, details: 'Working on a Top Secret Project', state: 'Please do not disturb', startTimestamp: start);
     }
     DiscordProjectPresence? custom;
     for (final presence in settings.discordRpcProjectPresences) {
@@ -100,6 +102,7 @@ DiscordActivity buildDiscordActivity({required AppSettings settings, Project? ru
     final customState = custom?.state?.trim() ?? '';
     final resolved = resolvedName ?? '';
     return DiscordActivity(
+      name: name,
       details: customDetails.isNotEmpty ? customDetails : (storedIsFolderName && resolved.isNotEmpty ? resolved : running.name),
       state: customState.isNotEmpty
           ? customState
@@ -108,7 +111,7 @@ DiscordActivity buildDiscordActivity({required AppSettings settings, Project? ru
     );
   }
   final preset = (view == null ? null : discordViewPresence[view]) ?? _fallbackPresence;
-  return DiscordActivity(details: preset.details, state: preset.state);
+  return DiscordActivity(name: name, details: preset.details, state: preset.state);
 }
 
 abstract interface class DiscordRpcClient {
@@ -165,6 +168,7 @@ class DiscordRpcNotifier extends Notifier<DiscordRpcState> {
   int _connectGeneration = 0;
   int _nameGeneration = 0;
   bool _ready = false;
+  Future<void>? _disconnecting;
   late DiscordRpcClient _client;
 
   @override
@@ -201,10 +205,18 @@ class DiscordRpcNotifier extends Notifier<DiscordRpcState> {
     final (enabled, appId) = target;
     if (!enabled || appId.isEmpty) {
       _setConnected(false);
-      _client.disconnect().catchError((Object _) {});
+      final disconnecting = _client.disconnect().catchError((Object _) {});
+      _disconnecting = disconnecting;
+      unawaited(
+        disconnecting.whenComplete(() {
+          if (identical(_disconnecting, disconnecting)) _disconnecting = null;
+        }),
+      );
       return;
     }
-    _client.connect(appId).then((_) {
+    final pendingDisconnect = _disconnecting;
+    final connecting = pendingDisconnect == null ? _client.connect(appId) : pendingDisconnect.then((_) => generation == _connectGeneration ? _client.connect(appId) : null);
+    connecting.then((_) {
       if (generation == _connectGeneration && ref.mounted) _setConnected(true);
     }, onError: (Object _) {});
   }

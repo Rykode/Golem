@@ -70,7 +70,7 @@ class FakeDiscord implements DiscordTransport {
   Future<void> close() async => closed = true;
 }
 
-const browsing = DiscordActivity(details: 'Browsing Projects', state: 'Deciding what to work on...', startTimestamp: 42);
+const browsing = DiscordActivity(name: 'GOLEM', details: 'Browsing Projects', state: 'Deciding what to work on...', startTimestamp: 42);
 
 Future<void> waitFor(bool Function() condition) async {
   for (var i = 0; i < 200 && !condition(); i++) {
@@ -94,7 +94,7 @@ void main() {
       'state': 'Deciding what to work on...',
       'timestamps': {'start': 42},
     });
-    expect(discordActivityJson(const DiscordActivity(details: '', state: 'Godot 4.3')), {'name': 'GOLEM', 'state': 'Godot 4.3'});
+    expect(discordActivityJson(const DiscordActivity(details: '', state: 'Godot 4.3')), {'state': 'Godot 4.3'});
   });
 
   test('Linux and macOS look in the runtime folder, temp folders, Flatpak and Snap', () {
