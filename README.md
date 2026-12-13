@@ -235,16 +235,16 @@ Flutter and Dart for the interface, Riverpod for state, and a shared Rust core j
 <details>
 <summary><strong>Windows results</strong></summary>
 
-Windows 11, 180 Hz display, release builds, measured 2026-11-14. "Real" is a copy of an everyday data folder; "bench" is a generated workspace with 120 projects.
+Windows 11, 180 Hz display, release builds, measured on 2026-11-14. "Real" is a copy of an everyday data folder (which in my case was 13 projects); "bench" is a generated workspace with 120 projects.
 
 | Metric | Tauri | Flutter | Change |
 |---|---|---|---|
-| Cold start to projects shown, real (median of 5) | 1177 ms | **651 ms** | 45% faster |
-| Cold start to projects shown, 120 projects | 1664 ms | **1224 ms** | 26% faster |
-| Cold start to interactive, 120 projects | 1887 ms | **1230 ms** | 35% faster |
+| Cold start to projects shown, real | 1177 ms | **651 ms** | 45% faster |
+| Cold start to projects shown, bench | 1664 ms | **1224 ms** | 26% faster |
+| Cold start to interactive, bench | 1887 ms | **1230 ms** | 35% faster |
 | Private memory, real (30 s idle) | 192 MB, 7 processes | **168 MB**, 1 process | 13% less |
-| Private memory, 120 projects | 248 MB | **136 MB** | 45% less |
-| Working set, real / 120 projects | 557 / 683 MB | **228 / 196 MB** | 59% / 71% less |
+| Private memory, bench | 248 MB | **136 MB** | 45% less |
+| Working set, real / bench | 557 / 683 MB | **228 / 196 MB** | 59% / 71% less |
 | Opening Versions for the first time | 356 ms | **30 ms** | |
 | Opening Settings for the first time | 340 ms | **20 ms** | |
 | Switching views afterwards | 35 to 52 ms | **11 to 21 ms** | |
@@ -255,15 +255,6 @@ Windows 11, 180 Hz display, release builds, measured 2026-11-14. "Real" is a cop
 View times are until the new view first shows; both apps then play the same 0.7 s slide animation.
 
 </details>
-
-The benchmark measures the Flutter app on Windows, Linux and macOS:
-
-```bash
-cd app
-node ../dev/tool/bench/bench.mjs all
-```
-
-It needs Node.js 18+ and the Flutter toolchain, and writes `app/build/bench_lab/results/<os>/REPORT.md`. Your data is only copied, never changed. See [dev/tool/bench/README.md](dev/tool/bench/README.md) for the commands, requirements and what each number means.
 
 </details>
 
