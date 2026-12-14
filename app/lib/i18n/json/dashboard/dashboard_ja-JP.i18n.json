@@ -99,6 +99,6 @@
   "unit_h": "時間",
   "unit_m": "分",
   "unit_s": "秒",
-  "time_12h_pattern": "h:mm a",
-  "hour_12h_pattern": "h a"
+  "time_12h_pattern": "aK:mm",
+  "hour_12h_pattern": "aK時"
 }

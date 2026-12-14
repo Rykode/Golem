@@ -40,6 +40,6 @@ void main() {
         for (final time in times) activityLabel(ActivityRange.daily, time.toIso8601String(), LastOpenedTimeFormat.h12),
       ], expected['hours12h']);
       expect(formatTime(times.last, LastOpenedTimeFormat.h24), '14:30');
-    }, skip: entry.key == 'ja-JP' ? 'Japanese still uses the untranslated clock patterns.' : false);
+    });
   }
 }
