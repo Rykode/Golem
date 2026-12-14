@@ -285,6 +285,15 @@ void main() {
     expect(find.text(ts('n_projects', count: baseSettings.animationThreshold)), findsOneWidget);
   });
 
+  testWidgets('display uses the formatted clock example in the label and search text', (tester) async {
+    await setUpTestI18n('ja-JP');
+    await pumpSettings(tester, body: const SingleChildScrollView(child: DisplaySettings(mac: false)));
+    const label = '12 時間制（午後2:30）';
+    expect(find.text(label), findsOneWidget);
+    final section = tester.widget<SettingsSubsection>(find.byWidgetPredicate((w) => w is SettingsSubsection && w.id == 'display-formats'));
+    expect(section.searchText, contains(label));
+  });
+
   testWidgets('display saves formats and toggles, and asks before switching OS decorations', (tester) async {
     final host = await pumpSettings(tester, body: const SingleChildScrollView(child: DisplaySettings(mac: false)));
     await tester.tap(find.byKey(const ValueKey('segment:24h')));

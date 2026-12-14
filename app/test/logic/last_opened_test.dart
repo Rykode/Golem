@@ -1,9 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:godothub/i18n/i18n.dart';
 import 'package:godothub/logic/last_opened.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 String iso(DateTime local) => local.toUtc().toIso8601String();
 
 void main() {
+  setUpAll(initializeDateFormatting);
+
   test('rejects days that do not exist in the month', () {
     expect(parseJsDate('2026-02-30'), isNull);
     expect(parseJsDate('2026-04-31'), isNull);
@@ -27,6 +31,19 @@ void main() {
     expect(formatTime(DateTime(2026, 1, 5, 23, 59), LastOpenedTimeFormat.h12), '11:59 PM');
     expect(formatTime(DateTime(2026, 1, 5, 7, 5), LastOpenedTimeFormat.h24), '07:05');
     expect(formatTime(DateTime(2026, 1, 5, 7, 5).toUtc(), LastOpenedTimeFormat.h24), '07:05');
+  });
+
+  test('Japanese 12-hour times put the day period before the hour', () {
+    final previous = LocaleSettings.currentLocale;
+    addTearDown(() => LocaleSettings.setLocaleSync(previous));
+    LocaleSettings.setLocaleSync(AppLocale.jaJp);
+
+    expect(formatTime(DateTime(2026, 1, 5, 0, 7), LastOpenedTimeFormat.h12), '午前0:07');
+    expect(formatTime(DateTime(2026, 1, 5, 9, 30), LastOpenedTimeFormat.h12), '午前9:30');
+    expect(formatTime(DateTime(2026, 1, 5, 12), LastOpenedTimeFormat.h12), '午後0:00');
+    final afternoon = DateTime(2026, 1, 5, 14, 30);
+    expect(formatTime(afternoon, LastOpenedTimeFormat.h12), '午後2:30');
+    expect(formatTime(afternoon, LastOpenedTimeFormat.h24), '14:30');
   });
 
   test('formatDate', () {

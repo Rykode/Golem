@@ -1,4 +1,4 @@
-import 'tr_fallback.dart';
+import 'locale.dart';
 
 enum LastOpenedTimeFormat {
   h12('12h'),
@@ -57,16 +57,9 @@ int? jsTimeOf(String? value) => parseJsDate(value)?.millisecondsSinceEpoch;
 String _pad2(int n) => n < 10 ? '0$n' : '$n';
 
 String formatTime(DateTime date, LastOpenedTimeFormat timeFormat) {
+  if (timeFormat == LastOpenedTimeFormat.h12) return formatLocale12HourTime(date);
   final local = date.toLocal();
-  var hours = local.hour;
-  final minutes = _pad2(local.minute);
-  if (timeFormat == LastOpenedTimeFormat.h24) {
-    return '${_pad2(hours)}:$minutes';
-  }
-  final suffix = hours >= 12 ? trOr('dashboard:time_pm', 'PM') : trOr('dashboard:time_am', 'AM');
-  hours = hours % 12;
-  if (hours == 0) hours = 12;
-  return '$hours:$minutes $suffix';
+  return '${_pad2(local.hour)}:${_pad2(local.minute)}';
 }
 
 String formatDate(DateTime date, LastOpenedDateFormat dateFormat) {

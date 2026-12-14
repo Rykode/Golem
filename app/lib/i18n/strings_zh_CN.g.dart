@@ -1325,8 +1325,8 @@ class _Translations$dashboard$zh_CN extends Translations$dashboard$en_US {
 	@override String get unit_h => 'h';
 	@override String get unit_m => 'm';
 	@override String get unit_s => 's';
-	@override String get time_am => 'AM';
-	@override String get time_pm => 'PM';
+	@override String get time_12h_pattern => 'ah:mm';
+	@override String get hour_12h_pattern => 'ah时';
 }
 
 // Path: git
@@ -1961,7 +1961,7 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get new_project_default => '新项目默认路径';
 	@override String get download_folder => '下载文件夹';
 	@override String get system => '跟随系统';
-	@override String get k12h => '12 小时制（2:30 PM）';
+	@override String get k12h => '12 小时制（{{time}}）';
 	@override String get k24h => '24 小时制（14:30）';
 	@override String get dd_mm_yyyy => 'DD-MM-YYYY';
 	@override String get mm_dd_yyyy => 'MM-DD-YYYY';
@@ -4360,8 +4360,8 @@ extension on TranslationsZhCn {
 			'dashboard.unit_h' => 'h',
 			'dashboard.unit_m' => 'm',
 			'dashboard.unit_s' => 's',
-			'dashboard.time_am' => 'AM',
-			'dashboard.time_pm' => 'PM',
+			'dashboard.time_12h_pattern' => 'ah:mm',
+			'dashboard.hour_12h_pattern' => 'ah时',
 			'git.remove' => '移除',
 			'git.changes_title' => '更改',
 			'git.branches_title' => '分支',
@@ -4944,7 +4944,7 @@ extension on TranslationsZhCn {
 			'settings.new_project_default' => '新项目默认路径',
 			'settings.download_folder' => '下载文件夹',
 			'settings.system' => '跟随系统',
-			'settings.k12h' => '12 小时制（2:30 PM）',
+			'settings.k12h' => '12 小时制（{{time}}）',
 			'settings.k24h' => '24 小时制（14:30）',
 			'settings.dd_mm_yyyy' => 'DD-MM-YYYY',
 			'settings.mm_dd_yyyy' => 'MM-DD-YYYY',

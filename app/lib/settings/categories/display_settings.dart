@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../api/api.dart';
 import '../../design/design.dart';
+import '../../logic/last_opened.dart';
 import '../../logic/pending_save.dart';
 import '../../logic/platform.dart';
 import '../../logic/settings_copy.dart';
@@ -50,6 +51,7 @@ class DisplaySettings extends ConsumerWidget {
     final settings = ref.watch(settingsProvider).value ?? defaultSettings;
     void update(AppSettings next) => ref.read(settingsProvider.notifier).save(next).ignore();
     final onMac = mac ?? isMac;
+    final twelveHourLabel = lts('12h', args: {'time': formatTime(DateTime(2026, 1, 5, 14, 30), LastOpenedTimeFormat.h12)});
     Widget row(String key, bool checked, AppSettings Function(bool) apply) => SettingRow(
       label: lts(key),
       child: GhToggle(checked: checked, label: lts(key), onChanged: (value) => update(apply(value))),
@@ -62,7 +64,7 @@ class DisplaySettings extends ConsumerWidget {
           id: 'display-formats',
           title: lts('last_opened_title'),
           searchText:
-              '${lts('last_opened_title')} ${lts('time_format_label')} ${lts('date_format_label')} ${lts('12h')} ${lts('24h')} ${lts('dd_mm_yyyy')} ${lts('mm_dd_yyyy')} ${lts('yyyy_mm_dd')}',
+              '${lts('last_opened_title')} ${lts('time_format_label')} ${lts('date_format_label')} $twelveHourLabel ${lts('24h')} ${lts('dd_mm_yyyy')} ${lts('mm_dd_yyyy')} ${lts('yyyy_mm_dd')}',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: theme.space(5),
@@ -75,7 +77,7 @@ class DisplaySettings extends ConsumerWidget {
                   GhSegmented(
                     value: settings.lastOpenedTimeFormat,
                     onChanged: (value) => update(copySettings(settings, lastOpenedTimeFormat: value)),
-                    options: [ghSegment('12h', lts('12h')), ghSegment('24h', lts('24h'))],
+                    options: [ghSegment('12h', twelveHourLabel), ghSegment('24h', lts('24h'))],
                   ),
                 ],
               ),

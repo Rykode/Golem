@@ -1398,8 +1398,8 @@ class _Translations$dashboard$ru_RU extends Translations$dashboard$en_US {
 	@override String get unit_h => 'h';
 	@override String get unit_m => 'm';
 	@override String get unit_s => 's';
-	@override String get time_am => 'AM';
-	@override String get time_pm => 'PM';
+	@override String get time_12h_pattern => 'h:mm a';
+	@override String get hour_12h_pattern => 'h a';
 }
 
 // Path: git
@@ -2049,7 +2049,7 @@ class _Translations$settings$ru_RU extends Translations$settings$en_US {
 	@override String get new_project_default => 'Новый проект по умолчанию';
 	@override String get download_folder => 'Папка для загрузок';
 	@override String get system => 'System';
-	@override String get k12h => '12-часовой (2:30 PM)';
+	@override String get k12h => '12-часовой ({{time}})';
 	@override String get k24h => '24-часовой (14:30)';
 	@override String get dd_mm_yyyy => 'ДД-ММ-ГГГГ';
 	@override String get mm_dd_yyyy => 'ММ-ДД-ГГГГ';
@@ -4533,8 +4533,8 @@ extension on TranslationsRuRu {
 			'dashboard.unit_h' => 'h',
 			'dashboard.unit_m' => 'm',
 			'dashboard.unit_s' => 's',
-			'dashboard.time_am' => 'AM',
-			'dashboard.time_pm' => 'PM',
+			'dashboard.time_12h_pattern' => 'h:mm a',
+			'dashboard.hour_12h_pattern' => 'h a',
 			'git.remove' => 'Удалить',
 			'git.changes_title' => 'Изменения',
 			'git.branches_title' => 'Branches',
@@ -5117,7 +5117,7 @@ extension on TranslationsRuRu {
 			'settings.new_project_default' => 'Новый проект по умолчанию',
 			'settings.download_folder' => 'Папка для загрузок',
 			'settings.system' => 'System',
-			'settings.k12h' => '12-часовой (2:30 PM)',
+			'settings.k12h' => '12-часовой ({{time}})',
 			'settings.k24h' => '24-часовой (14:30)',
 			'settings.dd_mm_yyyy' => 'ДД-ММ-ГГГГ',
 			'settings.mm_dd_yyyy' => 'ММ-ДД-ГГГГ',

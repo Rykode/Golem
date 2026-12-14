@@ -1374,8 +1374,8 @@ class _Translations$dashboard$pt_BR extends Translations$dashboard$en_US {
 	@override String get unit_h => 'h';
 	@override String get unit_m => 'm';
 	@override String get unit_s => 's';
-	@override String get time_am => 'AM';
-	@override String get time_pm => 'PM';
+	@override String get time_12h_pattern => 'h:mm a';
+	@override String get hour_12h_pattern => 'h a';
 }
 
 // Path: git
@@ -2022,7 +2022,7 @@ class _Translations$settings$pt_BR extends Translations$settings$en_US {
 	@override String get new_project_default => 'padrão';
 	@override String get download_folder => 'padrão';
 	@override String get system => 'Sistema';
-	@override String get k12h => '12 horas (2:30 PM)';
+	@override String get k12h => '12 horas ({{time}})';
 	@override String get k24h => '24 horas (14:30)';
 	@override String get dd_mm_yyyy => 'DD-MM-AAAA';
 	@override String get mm_dd_yyyy => 'MM-DD-AAAA';
@@ -4478,8 +4478,8 @@ extension on TranslationsPtBr {
 			'dashboard.unit_h' => 'h',
 			'dashboard.unit_m' => 'm',
 			'dashboard.unit_s' => 's',
-			'dashboard.time_am' => 'AM',
-			'dashboard.time_pm' => 'PM',
+			'dashboard.time_12h_pattern' => 'h:mm a',
+			'dashboard.hour_12h_pattern' => 'h a',
 			'git.remove' => 'Remover',
 			'git.changes_title' => 'Alterações',
 			'git.branches_title' => 'Branches',
@@ -5062,7 +5062,7 @@ extension on TranslationsPtBr {
 			'settings.new_project_default' => 'padrão',
 			'settings.download_folder' => 'padrão',
 			'settings.system' => 'Sistema',
-			'settings.k12h' => '12 horas (2:30 PM)',
+			'settings.k12h' => '12 horas ({{time}})',
 			'settings.k24h' => '24 horas (14:30)',
 			'settings.dd_mm_yyyy' => 'DD-MM-AAAA',
 			'settings.mm_dd_yyyy' => 'MM-DD-AAAA',
