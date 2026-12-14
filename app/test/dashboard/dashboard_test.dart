@@ -180,6 +180,15 @@ void main() {
       await unmount(tester);
     });
 
+    testWidgets('recent projects use the configured date format', (tester) async {
+      final backend = DashBackend()..projects = [project('a', 'Alpha', lastOpened: '2026-11-04T12:00:00')];
+      final settings = copySettings(dashSettings(), lastOpenedDateFormat: LastOpenedDateFormat.yyyyMmDd.id);
+      await pumpDashboard(tester, backend, settings: settings);
+
+      expect(find.text(td('dashboard_opened_at', args: {'time': '2026-11-04'})), findsOneWidget);
+      await unmount(tester);
+    });
+
     testWidgets('quick actions, stat card and project rows emit app signals', (tester) async {
       final backend = DashBackend()..projects = [project('a', 'Alpha', lastOpened: '2026-01-02T00:00:00Z', seconds: 60)];
       await pumpDashboard(tester, backend);
