@@ -438,16 +438,17 @@ BoxDecoration dashRowDecoration(GhTheme theme, bool hovered) => BoxDecoration(
 );
 
 class DashProjectRow extends StatelessWidget {
-  const DashProjectRow({super.key, required this.project, required this.timeFormat, this.showOpened = true});
+  const DashProjectRow({super.key, required this.project, required this.timeFormat, required this.dateFormat, this.showOpened = true});
 
   final Project project;
   final LastOpenedTimeFormat timeFormat;
+  final LastOpenedDateFormat dateFormat;
   final bool showOpened;
 
   @override
   Widget build(BuildContext context) {
     final theme = GhTheme.of(context);
-    final openedAt = showOpened ? formatLastOpened(project.lastOpened, timeFormat: timeFormat) : null;
+    final openedAt = showOpened ? formatLastOpened(project.lastOpened, timeFormat: timeFormat, dateFormat: dateFormat) : null;
     final radius = BorderRadius.circular(theme.radiusItem);
     return GhPressable(
       onPressed: () => AppSignals.emit(openProjectSignal, project.id),
