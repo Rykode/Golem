@@ -10,5 +10,5 @@
   "fixed": "修复",
   "improved": "改进",
   "changelog_load_failed": "无法加载更新日志。",
-  "migration_title": "Moved to Flutter"
+  "migration_title": "迁移到 Flutter"
 }
