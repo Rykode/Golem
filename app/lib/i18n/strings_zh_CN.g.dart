@@ -1326,7 +1326,7 @@ class _Translations$dashboard$zh_CN extends Translations$dashboard$en_US {
 	@override String get unit_m => 'm';
 	@override String get unit_s => 's';
 	@override String get time_12h_pattern => 'ah:mm';
-	@override String get hour_12h_pattern => 'ah时';
+	@override String get hour_12h_pattern => 'ah点';
 }
 
 // Path: git
@@ -2170,7 +2170,7 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get landing_tab_label => '默认启动页面';
 	@override String get language_complete => '持续维护';
 	@override String get language_beta => '不定期维护';
-	@override String get language_incomplete => '停止维护';
+	@override String get language_incomplete => '无人维护';
 	@override String get use_os_decorations => '使用系统窗口装饰';
 	@override String get credits => '致谢';
 	@override String get credits_developer => '创建者';
@@ -4361,7 +4361,7 @@ extension on TranslationsZhCn {
 			'dashboard.unit_m' => 'm',
 			'dashboard.unit_s' => 's',
 			'dashboard.time_12h_pattern' => 'ah:mm',
-			'dashboard.hour_12h_pattern' => 'ah时',
+			'dashboard.hour_12h_pattern' => 'ah点',
 			'git.remove' => '移除',
 			'git.changes_title' => '更改',
 			'git.branches_title' => '分支',
@@ -5141,7 +5141,7 @@ extension on TranslationsZhCn {
 			'settings.landing_tab_label' => '默认启动页面',
 			'settings.language_complete' => '持续维护',
 			'settings.language_beta' => '不定期维护',
-			'settings.language_incomplete' => '停止维护',
+			'settings.language_incomplete' => '无人维护',
 			'settings.use_os_decorations' => '使用系统窗口装饰',
 			'settings.credits' => '致谢',
 			'settings.credits_developer' => '创建者',
