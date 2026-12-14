@@ -470,10 +470,19 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     );
   }
 
-  Widget _projectList(GhTheme theme, List<Project> list, LastOpenedTimeFormat timeFormat, {bool showOpened = true}) => Column(
+  Widget _projectList(
+    GhTheme theme,
+    List<Project> list,
+    LastOpenedTimeFormat timeFormat,
+    LastOpenedDateFormat dateFormat, {
+    bool showOpened = true,
+  }) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: theme.space(2),
-    children: [for (final p in list) DashProjectRow(key: ValueKey(p.id), project: p, timeFormat: timeFormat, showOpened: showOpened)],
+    children: [
+      for (final p in list)
+        DashProjectRow(key: ValueKey(p.id), project: p, timeFormat: timeFormat, dateFormat: dateFormat, showOpened: showOpened),
+    ],
   );
 
   Widget _engines(GhTheme theme, List<InstalledGodotVersion> installed) {
@@ -508,6 +517,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     final projects = ref.watch(projectsProvider.select((s) => s.data));
     final installed = ref.watch(godotVersionsProvider.select((s) => s.installed));
     final timeFormat = LastOpenedTimeFormat.parse(settings.lastOpenedTimeFormat);
+    final dateFormat = LastOpenedDateFormat.parse(settings.lastOpenedDateFormat);
     final width = MediaQuery.sizeOf(context).width;
     final wide = width >= 1024;
     final recent = recentProjects(projects);
@@ -524,7 +534,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
       title: td('dashboard_recent'),
       icon: GhIcons.history,
       delay: 200,
-      child: recent.isNotEmpty ? _projectList(theme, recent, timeFormat) : DashEmptyCard(text: td('dashboard_recent_empty')),
+      child: recent.isNotEmpty ? _projectList(theme, recent, timeFormat, dateFormat) : DashEmptyCard(text: td('dashboard_recent_empty')),
     );
     final runningPanel = _RunningPanel(running: _running, onStop: _stopProject, active: widget.active);
     final pinnedPanel = DashPanel(
@@ -532,7 +542,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
       icon: GhIcons.pin,
       delay: 260,
       child: pinned.isNotEmpty
-          ? _projectList(theme, pinned, timeFormat, showOpened: false)
+          ? _projectList(theme, pinned, timeFormat, dateFormat, showOpened: false)
           : DashEmptyCard(text: td('dashboard_pinned_empty')),
     );
     final enginesPanel = _engines(theme, installed);
