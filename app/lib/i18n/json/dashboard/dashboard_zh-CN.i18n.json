@@ -96,9 +96,9 @@
   "unit_kb": "KB",
   "unit_mb": "MB",
   "unit_gb": "GB",
-  "unit_h": "h",
-  "unit_m": "m",
-  "unit_s": "s",
+  "unit_h": "小时",
+  "unit_m": "分钟",
+  "unit_s": "秒",
   "time_am": "AM",
   "time_pm": "PM"
 }
