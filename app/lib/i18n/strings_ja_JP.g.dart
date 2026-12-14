@@ -1326,8 +1326,8 @@ class _Translations$dashboard$ja_JP extends Translations$dashboard$en_US {
 	@override String get unit_h => '時間';
 	@override String get unit_m => '分';
 	@override String get unit_s => '秒';
-	@override String get time_am => 'AM';
-	@override String get time_pm => 'PM';
+	@override String get time_12h_pattern => 'aK:mm';
+	@override String get hour_12h_pattern => 'aK時';
 }
 
 // Path: git
@@ -1592,7 +1592,7 @@ class _Translations$git$ja_JP extends Translations$git$en_US {
 	@override String get abort_rebase => 'リベースを中止';
 	@override String get rebase_aborted => 'リベースを中止し、作業ディレクトリを元の状態に戻しました。';
 	@override String get merge_stopped => '競合はありませんが、マージの完了前に Git が停止しました。コミットして完了するか、上のバナーから中止してください。';
-	@override String get reset_left_behind_desc => '{{hash}} は {{branch}} の履歴に含まれていないため、このブランチのみにあるコミットはリセット後の履歴から外れます。これらのコミットには git reflog から戻れます。';
+	@override String get reset_left_behind_desc => '{{hash}} は {{branch}} の履歴に含まれていません。リセットすると、{{branch}} にしかないコミットは履歴から外れます。コミット自体は削除されず、git reflog から復元できます。';
 	@override String get reset_title => '{{hash}} までリセットしますか？';
 	@override String get reset_anyway_confirm => 'そのままリセット';
 	@override String get abort_confirm_title => '操作を中止して解決済みの変更を破棄しますか？';
@@ -1723,7 +1723,7 @@ class _Translations$git$ja_JP extends Translations$git$en_US {
 	@override String get asset_decode_failed => '画像を表示できません。';
 	@override String get asset_large_one => '{{file}} のサイズは {{size}} です。Git ホスティングサービスでは 50 MB を超えるファイルが拒否されることがあります。コミット前に Git LFS の追跡対象に追加してください。';
 	@override String get asset_large_many => 'ステージ済みのファイルのうち {{count}} 件が 50 MB を超えています。最大のファイルは {{file}}（{{size}}）です。Git ホスティングサービスで拒否されることがあるため、コミット前に Git LFS の追跡対象に追加してください。';
-	@override String get playtime_approx => '≈ {{time}}';
+	@override String get playtime_approx => '約 {{time}}';
 	@override String get playtime_detail => '記録されたプレイ時間：{{time}}';
 	@override String get playtime_tip_between => '前回のコミット（{{from}}）からこのコミット（{{to}}）までに GOLEM が記録したプレイ時間です。';
 	@override String get playtime_tip_first => '記録開始日からこのコミット（{{to}}）までに GOLEM が記録したプレイ時間です。';
@@ -1861,7 +1861,7 @@ class _Translations$onboarding$ja_JP extends Translations$onboarding$en_US {
 	@override String get project_folders => 'プロジェクトフォルダ';
 	@override String get version_folders => 'バージョンフォルダ';
 	@override String get welcome_title => 'GOLEM へようこそ';
-	@override String get welcome_desc => 'このマシン上のすべての Godot プロジェクトとエンジンバージョンをひとまとめにする場所です。お好みの使い方に合わせて、いくつか設定しておきましょう。1 分もかかりませんし、ここでの設定はあとから「設定」でいつでも変更できます。';
+	@override String get welcome_desc => 'Godot のプロジェクトやエンジンのバージョンをまとめて管理できます。';
 	@override String get onboard_empty_projects => 'フォルダがまだ追加されていません。追加するまで GOLEM は既存のプロジェクトを見つけられません。あとから手動でプロジェクトを追加することもできます。';
 	@override String get onboard_empty_versions => 'フォルダがまだ追加されていません。下で指定しない限り、新しくダウンロードした Godot はアプリデータフォルダに保存されます。';
 	@override String get onboard_no_template_folder => 'フォルダが未設定です。あとから「設定」で構成することも、テンプレートを手動で保存することもできます。';
@@ -1962,7 +1962,7 @@ class _Translations$settings$ja_JP extends Translations$settings$en_US {
 	@override String get new_project_default => '新規プロジェクトの既定';
 	@override String get download_folder => 'ダウンロードフォルダ';
 	@override String get system => 'システム';
-	@override String get k12h => '12 時間制（2:30 PM）';
+	@override String get k12h => '12 時間制（{{time}}）';
 	@override String get k24h => '24 時間制（14:30）';
 	@override String get dd_mm_yyyy => '日-月-年';
 	@override String get mm_dd_yyyy => '月-日-年';
@@ -2152,8 +2152,8 @@ class _Translations$settings$ja_JP extends Translations$settings$en_US {
 	@override String get token_help_desc => 'トークンは github.com/settings/tokens で作成できます。プライベートリポジトリへアクセスしたい場合のみ repo スコープにチェックを入れてください。それ以外の場合は、すべてのスコープをオフのままで構いません。機密性の高い権限は不要です。';
 	@override String get discord_app_id_label => 'Discord アプリケーション ID';
 	@override String get discord_app_id_placeholder => '空欄にすると組み込みの既定値を使用します';
-	@override String get discord_app_id_desc => 'Discord Developer Portal でアプリケーションを作成し、そのアプリケーション ID をここに貼り付けると、GOLEM の組み込みのものではなく自分のアプリケーションを使えます。アクティビティはそのアプリケーション名で表示されます。';
-	@override String get discord_developer_portal => 'Discord Developer Portal';
+	@override String get discord_app_id_desc => 'Discord 開発者ポータルでアプリケーションを作成し、その ID をここに貼り付けると、GOLEM の組み込みアプリケーションから切り替えられます。アクティビティには作成したアプリケーション名が表示されます。';
+	@override String get discord_developer_portal => 'Discord 開発者ポータル';
 	@override String get discord_builtin_hint => '組み込みの GOLEM アプリケーションを使用しています。';
 	@override String get discord_show_projects_label => 'プロジェクト名を表示';
 	@override String get discord_excluded_label => '除外するプロジェクト';
@@ -2514,12 +2514,12 @@ class _Translations$versions$ja_JP extends Translations$versions$en_US {
 	@override String aliases_batch_created({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count,
 		other: '${count} 件のエイリアスを作成しました',
 	);
-	@override String get aliases_batch_created_one => '{{count}} 件のエイリアスを作成しました';
+	@override String get aliases_batch_created_one => '1 件のエイリアスを作成しました';
 	@override String get aliases_batch_created_other => '{{count}} 件のエイリアスを作成しました';
 	@override String aliases_batch_skipped({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count,
 		other: '${count} 件のエイリアスをスキップしました',
 	);
-	@override String get aliases_batch_skipped_one => '{{count}} 件のエイリアスをスキップしました';
+	@override String get aliases_batch_skipped_one => '1 件のエイリアスをスキップしました';
 	@override String get aliases_batch_skipped_other => '{{count}} 件のエイリアスをスキップしました';
 	@override String get alias_queue_duplicate => '「{{name}}」はすでにリストにあります';
 	@override String get alias_remove => 'エイリアスを削除';
@@ -2781,9 +2781,9 @@ class _Translations$common$project_doctor$ja_JP extends Translations$common$proj
 	@override String get android_sdk_incomplete_title => 'Android SDK の構成要素が不足しています';
 	@override String get android_sdk_incomplete_description => '{{path}} の SDK には、以下の構成要素がありません。Android Studio の SDK Manager または sdkmanager でインストールしてください。';
 	@override String get sdk_part_sdk_folder => 'SDK フォルダが存在しません';
-	@override String get sdk_part_platform_tools => 'Platform Tools (adb)';
-	@override String get sdk_part_build_tools => 'Build Tools';
-	@override String get sdk_part_cmdline_tools => 'Command-line Tools';
+	@override String get sdk_part_platform_tools => 'プラットフォームツール（Platform Tools、adb）';
+	@override String get sdk_part_build_tools => 'ビルドツール（Build Tools）';
+	@override String get sdk_part_cmdline_tools => 'コマンドラインツール（Command-line Tools）';
 	@override String get android_sdk_ready_title => 'Android SDK が見つかりました';
 	@override String get android_sdk_ready_description => '{{path}} の SDK を使用します。';
 	@override String get android_jdk_missing_title => 'Java JDK が見つかりません';
@@ -3781,9 +3781,9 @@ extension on TranslationsJaJp {
 			'common.project_doctor.android_sdk_incomplete_title' => 'Android SDK の構成要素が不足しています',
 			'common.project_doctor.android_sdk_incomplete_description' => '{{path}} の SDK には、以下の構成要素がありません。Android Studio の SDK Manager または sdkmanager でインストールしてください。',
 			'common.project_doctor.sdk_part_sdk_folder' => 'SDK フォルダが存在しません',
-			'common.project_doctor.sdk_part_platform_tools' => 'Platform Tools (adb)',
-			'common.project_doctor.sdk_part_build_tools' => 'Build Tools',
-			'common.project_doctor.sdk_part_cmdline_tools' => 'Command-line Tools',
+			'common.project_doctor.sdk_part_platform_tools' => 'プラットフォームツール（Platform Tools、adb）',
+			'common.project_doctor.sdk_part_build_tools' => 'ビルドツール（Build Tools）',
+			'common.project_doctor.sdk_part_cmdline_tools' => 'コマンドラインツール（Command-line Tools）',
 			'common.project_doctor.android_sdk_ready_title' => 'Android SDK が見つかりました',
 			'common.project_doctor.android_sdk_ready_description' => '{{path}} の SDK を使用します。',
 			'common.project_doctor.android_jdk_missing_title' => 'Java JDK が見つかりません',
@@ -4362,8 +4362,8 @@ extension on TranslationsJaJp {
 			'dashboard.unit_h' => '時間',
 			'dashboard.unit_m' => '分',
 			'dashboard.unit_s' => '秒',
-			'dashboard.time_am' => 'AM',
-			'dashboard.time_pm' => 'PM',
+			'dashboard.time_12h_pattern' => 'aK:mm',
+			'dashboard.hour_12h_pattern' => 'aK時',
 			'git.remove' => '削除',
 			'git.changes_title' => '変更',
 			'git.branches_title' => 'ブランチ',
@@ -4621,7 +4621,7 @@ extension on TranslationsJaJp {
 			'git.abort_rebase' => 'リベースを中止',
 			'git.rebase_aborted' => 'リベースを中止し、作業ディレクトリを元の状態に戻しました。',
 			'git.merge_stopped' => '競合はありませんが、マージの完了前に Git が停止しました。コミットして完了するか、上のバナーから中止してください。',
-			'git.reset_left_behind_desc' => '{{hash}} は {{branch}} の履歴に含まれていないため、このブランチのみにあるコミットはリセット後の履歴から外れます。これらのコミットには git reflog から戻れます。',
+			'git.reset_left_behind_desc' => '{{hash}} は {{branch}} の履歴に含まれていません。リセットすると、{{branch}} にしかないコミットは履歴から外れます。コミット自体は削除されず、git reflog から復元できます。',
 			'git.reset_title' => '{{hash}} までリセットしますか？',
 			'git.reset_anyway_confirm' => 'そのままリセット',
 			'git.abort_confirm_title' => '操作を中止して解決済みの変更を破棄しますか？',
@@ -4740,7 +4740,7 @@ extension on TranslationsJaJp {
 			'git.asset_decode_failed' => '画像を表示できません。',
 			'git.asset_large_one' => '{{file}} のサイズは {{size}} です。Git ホスティングサービスでは 50 MB を超えるファイルが拒否されることがあります。コミット前に Git LFS の追跡対象に追加してください。',
 			'git.asset_large_many' => 'ステージ済みのファイルのうち {{count}} 件が 50 MB を超えています。最大のファイルは {{file}}（{{size}}）です。Git ホスティングサービスで拒否されることがあるため、コミット前に Git LFS の追跡対象に追加してください。',
-			'git.playtime_approx' => '≈ {{time}}',
+			'git.playtime_approx' => '約 {{time}}',
 			'git.playtime_detail' => '記録されたプレイ時間：{{time}}',
 			'git.playtime_tip_between' => '前回のコミット（{{from}}）からこのコミット（{{to}}）までに GOLEM が記録したプレイ時間です。',
 			'git.playtime_tip_first' => '記録開始日からこのコミット（{{to}}）までに GOLEM が記録したプレイ時間です。',
@@ -4858,7 +4858,7 @@ extension on TranslationsJaJp {
 			'onboarding.project_folders' => 'プロジェクトフォルダ',
 			'onboarding.version_folders' => 'バージョンフォルダ',
 			'onboarding.welcome_title' => 'GOLEM へようこそ',
-			'onboarding.welcome_desc' => 'このマシン上のすべての Godot プロジェクトとエンジンバージョンをひとまとめにする場所です。お好みの使い方に合わせて、いくつか設定しておきましょう。1 分もかかりませんし、ここでの設定はあとから「設定」でいつでも変更できます。',
+			'onboarding.welcome_desc' => 'Godot のプロジェクトやエンジンのバージョンをまとめて管理できます。',
 			'onboarding.onboard_empty_projects' => 'フォルダがまだ追加されていません。追加するまで GOLEM は既存のプロジェクトを見つけられません。あとから手動でプロジェクトを追加することもできます。',
 			'onboarding.onboard_empty_versions' => 'フォルダがまだ追加されていません。下で指定しない限り、新しくダウンロードした Godot はアプリデータフォルダに保存されます。',
 			'onboarding.onboard_no_template_folder' => 'フォルダが未設定です。あとから「設定」で構成することも、テンプレートを手動で保存することもできます。',
@@ -4946,7 +4946,7 @@ extension on TranslationsJaJp {
 			'settings.new_project_default' => '新規プロジェクトの既定',
 			'settings.download_folder' => 'ダウンロードフォルダ',
 			'settings.system' => 'システム',
-			'settings.k12h' => '12 時間制（2:30 PM）',
+			'settings.k12h' => '12 時間制（{{time}}）',
 			'settings.k24h' => '24 時間制（14:30）',
 			'settings.dd_mm_yyyy' => '日-月-年',
 			'settings.mm_dd_yyyy' => '月-日-年',
@@ -5124,8 +5124,8 @@ extension on TranslationsJaJp {
 			'settings.token_help_desc' => 'トークンは github.com/settings/tokens で作成できます。プライベートリポジトリへアクセスしたい場合のみ repo スコープにチェックを入れてください。それ以外の場合は、すべてのスコープをオフのままで構いません。機密性の高い権限は不要です。',
 			'settings.discord_app_id_label' => 'Discord アプリケーション ID',
 			'settings.discord_app_id_placeholder' => '空欄にすると組み込みの既定値を使用します',
-			'settings.discord_app_id_desc' => 'Discord Developer Portal でアプリケーションを作成し、そのアプリケーション ID をここに貼り付けると、GOLEM の組み込みのものではなく自分のアプリケーションを使えます。アクティビティはそのアプリケーション名で表示されます。',
-			'settings.discord_developer_portal' => 'Discord Developer Portal',
+			'settings.discord_app_id_desc' => 'Discord 開発者ポータルでアプリケーションを作成し、その ID をここに貼り付けると、GOLEM の組み込みアプリケーションから切り替えられます。アクティビティには作成したアプリケーション名が表示されます。',
+			'settings.discord_developer_portal' => 'Discord 開発者ポータル',
 			'settings.discord_builtin_hint' => '組み込みの GOLEM アプリケーションを使用しています。',
 			'settings.discord_show_projects_label' => 'プロジェクト名を表示',
 			'settings.discord_excluded_label' => '除外するプロジェクト',
@@ -5443,10 +5443,10 @@ extension on TranslationsJaJp {
 			'versions.alias_create_all_one' => 'エイリアスを作成',
 			'versions.alias_create_all_other' => '{{count}} 件のエイリアスを作成',
 			'versions.aliases_batch_created' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, other: '${count} 件のエイリアスを作成しました', ), 
-			'versions.aliases_batch_created_one' => '{{count}} 件のエイリアスを作成しました',
+			'versions.aliases_batch_created_one' => '1 件のエイリアスを作成しました',
 			'versions.aliases_batch_created_other' => '{{count}} 件のエイリアスを作成しました',
 			'versions.aliases_batch_skipped' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, other: '${count} 件のエイリアスをスキップしました', ), 
-			'versions.aliases_batch_skipped_one' => '{{count}} 件のエイリアスをスキップしました',
+			'versions.aliases_batch_skipped_one' => '1 件のエイリアスをスキップしました',
 			'versions.aliases_batch_skipped_other' => '{{count}} 件のエイリアスをスキップしました',
 			'versions.alias_queue_duplicate' => '「{{name}}」はすでにリストにあります',
 			'versions.alias_remove' => 'エイリアスを削除',

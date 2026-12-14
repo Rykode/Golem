@@ -50,7 +50,7 @@
   "new_project_default": "Mặc định dự án mới",
   "download_folder": "Thư mục tải xuống",
   "system": "Hệ thống",
-  "12h": "12 giờ (2:30 CH)",
+  "12h": "12 giờ ({{time}})",
   "24h": "24 giờ (14:30)",
   "dd_mm_yyyy": "DD-MM-YYYY",
   "mm_dd_yyyy": "MM-DD-YYYY",

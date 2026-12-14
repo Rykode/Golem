@@ -3752,11 +3752,11 @@ class Translations$dashboard$en_US {
 	/// en-US: 's'
 	String get unit_s => 's';
 
-	/// en-US: 'AM'
-	String get time_am => 'AM';
+	/// en-US: 'h:mm a'
+	String get time_12h_pattern => 'h:mm a';
 
-	/// en-US: 'PM'
-	String get time_pm => 'PM';
+	/// en-US: 'h a'
+	String get hour_12h_pattern => 'h a';
 }
 
 // Path: git
@@ -5561,8 +5561,8 @@ class Translations$settings$en_US {
 	/// en-US: 'System'
 	String get system => 'System';
 
-	/// en-US: '12-hour (2:30 PM)'
-	String get k12h => '12-hour (2:30 PM)';
+	/// en-US: '12-hour ({{time}})'
+	String get k12h => '12-hour ({{time}})';
 
 	/// en-US: '24-hour (14:30)'
 	String get k24h => '24-hour (14:30)';
@@ -9659,8 +9659,8 @@ extension on Translations {
 			'dashboard.unit_h' => 'h',
 			'dashboard.unit_m' => 'm',
 			'dashboard.unit_s' => 's',
-			'dashboard.time_am' => 'AM',
-			'dashboard.time_pm' => 'PM',
+			'dashboard.time_12h_pattern' => 'h:mm a',
+			'dashboard.hour_12h_pattern' => 'h a',
 			'git.remove' => 'Remove',
 			'git.changes_title' => 'Changes',
 			'git.branches_title' => 'Branches',
@@ -10243,7 +10243,7 @@ extension on Translations {
 			'settings.new_project_default' => 'New project default',
 			'settings.download_folder' => 'Download folder',
 			'settings.system' => 'System',
-			'settings.k12h' => '12-hour (2:30 PM)',
+			'settings.k12h' => '12-hour ({{time}})',
 			'settings.k24h' => '24-hour (14:30)',
 			'settings.dd_mm_yyyy' => 'DD-MM-YYYY',
 			'settings.mm_dd_yyyy' => 'MM-DD-YYYY',

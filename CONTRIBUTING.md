@@ -654,15 +654,21 @@ Say you want to add **Korean** (`ko-KR`):
    can be left in English, they fall back, but try to cover the common
    namespaces first (`common`, `nav`, `settings`). Adjust each `(plural)`
    group to the plural categories of the new language.
+   In `dashboard`, use ICU patterns for `time_12h_pattern` (clock) and
+   `hour_12h_pattern` (chart). Place `a` where the day period belongs and use
+   `h` for hours 1–12 or `K` for hours 0–11. Korean uses `a h:mm` and `a h시`.
+   Keep `{{time}}` in the `12h` label in `settings`. The app inserts the formatted time.
 4. **Set a status badge.** `status` is one of:
    - `complete`, shown as "Maintained": kept up to date with every release.
    - `beta`, shown as "Occasional": updated now and then, so new strings may fall back to English.
    - `incomplete`, shown as "Unmaintained": not being maintained; falls back to English in places.
 5. **Verify** and open a PR:
    ```bash
+   node dev/tool/gen_date_fixtures.ts
    cd app
    dart run slang
    dart run ../dev/tool/i18n/check_keys.dart --check-values
+   flutter test test/i18n/intl_dates_test.dart
    flutter analyze
    ```
    If you don't have Flutter, skip this step and say so in the PR: CI

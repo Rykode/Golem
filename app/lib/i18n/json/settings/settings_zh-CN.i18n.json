@@ -50,7 +50,7 @@
   "new_project_default": "新项目默认路径",
   "download_folder": "下载文件夹",
   "system": "跟随系统",
-  "12h": "12 小时制（2:30 PM）",
+  "12h": "12 小时制（{{time}}）",
   "24h": "24 小时制（14:30）",
   "dd_mm_yyyy": "DD-MM-YYYY",
   "mm_dd_yyyy": "MM-DD-YYYY",

@@ -101,6 +101,6 @@
   "unit_h": "h",
   "unit_m": "m",
   "unit_s": "s",
-  "time_am": "AM",
-  "time_pm": "PM"
+  "time_12h_pattern": "h:mm a",
+  "hour_12h_pattern": "h a"
 }

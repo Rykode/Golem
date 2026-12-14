@@ -1326,8 +1326,8 @@ class _Translations$dashboard$vi_VN extends Translations$dashboard$en_US {
 	@override String get unit_h => 'h';
 	@override String get unit_m => 'm';
 	@override String get unit_s => 's';
-	@override String get time_am => 'AM';
-	@override String get time_pm => 'PM';
+	@override String get time_12h_pattern => 'h:mm a';
+	@override String get hour_12h_pattern => 'h a';
 }
 
 // Path: git
@@ -1962,7 +1962,7 @@ class _Translations$settings$vi_VN extends Translations$settings$en_US {
 	@override String get new_project_default => 'Mặc định dự án mới';
 	@override String get download_folder => 'Thư mục tải xuống';
 	@override String get system => 'Hệ thống';
-	@override String get k12h => '12 giờ (2:30 CH)';
+	@override String get k12h => '12 giờ ({{time}})';
 	@override String get k24h => '24 giờ (14:30)';
 	@override String get dd_mm_yyyy => 'DD-MM-YYYY';
 	@override String get mm_dd_yyyy => 'MM-DD-YYYY';
@@ -4362,8 +4362,8 @@ extension on TranslationsViVn {
 			'dashboard.unit_h' => 'h',
 			'dashboard.unit_m' => 'm',
 			'dashboard.unit_s' => 's',
-			'dashboard.time_am' => 'AM',
-			'dashboard.time_pm' => 'PM',
+			'dashboard.time_12h_pattern' => 'h:mm a',
+			'dashboard.hour_12h_pattern' => 'h a',
 			'git.remove' => 'Xóa',
 			'git.changes_title' => 'Thay đổi',
 			'git.branches_title' => 'Branches',
@@ -4946,7 +4946,7 @@ extension on TranslationsViVn {
 			'settings.new_project_default' => 'Mặc định dự án mới',
 			'settings.download_folder' => 'Thư mục tải xuống',
 			'settings.system' => 'Hệ thống',
-			'settings.k12h' => '12 giờ (2:30 CH)',
+			'settings.k12h' => '12 giờ ({{time}})',
 			'settings.k24h' => '24 giờ (14:30)',
 			'settings.dd_mm_yyyy' => 'DD-MM-YYYY',
 			'settings.mm_dd_yyyy' => 'MM-DD-YYYY',
