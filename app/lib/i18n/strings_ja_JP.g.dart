@@ -1326,8 +1326,8 @@ class _Translations$dashboard$ja_JP extends Translations$dashboard$en_US {
 	@override String get unit_h => '時間';
 	@override String get unit_m => '分';
 	@override String get unit_s => '秒';
-	@override String get time_am => 'AM';
-	@override String get time_pm => 'PM';
+	@override String get time_12h_pattern => 'h:mm a';
+	@override String get hour_12h_pattern => 'h a';
 }
 
 // Path: git
@@ -1962,7 +1962,7 @@ class _Translations$settings$ja_JP extends Translations$settings$en_US {
 	@override String get new_project_default => '新規プロジェクトの既定';
 	@override String get download_folder => 'ダウンロードフォルダ';
 	@override String get system => 'システム';
-	@override String get k12h => '12 時間制（2:30 PM）';
+	@override String get k12h => '12 時間制（{{time}}）';
 	@override String get k24h => '24 時間制（14:30）';
 	@override String get dd_mm_yyyy => '日-月-年';
 	@override String get mm_dd_yyyy => '月-日-年';
@@ -4362,8 +4362,8 @@ extension on TranslationsJaJp {
 			'dashboard.unit_h' => '時間',
 			'dashboard.unit_m' => '分',
 			'dashboard.unit_s' => '秒',
-			'dashboard.time_am' => 'AM',
-			'dashboard.time_pm' => 'PM',
+			'dashboard.time_12h_pattern' => 'h:mm a',
+			'dashboard.hour_12h_pattern' => 'h a',
 			'git.remove' => '削除',
 			'git.changes_title' => '変更',
 			'git.branches_title' => 'ブランチ',
@@ -4946,7 +4946,7 @@ extension on TranslationsJaJp {
 			'settings.new_project_default' => '新規プロジェクトの既定',
 			'settings.download_folder' => 'ダウンロードフォルダ',
 			'settings.system' => 'システム',
-			'settings.k12h' => '12 時間制（2:30 PM）',
+			'settings.k12h' => '12 時間制（{{time}}）',
 			'settings.k24h' => '24 時間制（14:30）',
 			'settings.dd_mm_yyyy' => '日-月-年',
 			'settings.mm_dd_yyyy' => '月-日-年',

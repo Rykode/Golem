@@ -50,7 +50,7 @@
   "new_project_default": "مجلد البحث الإفتراضي",
   "download_folder": "مجلد التنزيل الإفتراضي",
   "system": "النظام",
-  "12h": "12-ساعة (2:30 PM)",
+  "12h": "12-ساعة ({{time}})",
   "24h": "24-ساعة (14:30)",
   "dd_mm_yyyy": "DD-MM-YYYY",
   "mm_dd_yyyy": "MM-DD-YYYY",

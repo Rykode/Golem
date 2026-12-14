@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:intl/intl.dart' show DateFormat;
 
+import '../i18n/i18n.dart' show t;
 import '../i18n/i18n_controller.dart';
 import '../ui/core/ui_settings.dart';
 import '../ui/overlays/date_picker.dart' show ghIntlLocale, ghMonthNames;
@@ -88,6 +89,17 @@ const _knownSkeletons = {
 
 final _meridiem = RegExp(r'([ap])\.[\s\u00a0\u202f]*m\.');
 
+String _normalizeMeridiem(String text, String tag) => tag == 'es-mx' ? text.replaceAllMapped(_meridiem, (m) => '${m[1]}.m.') : text;
+
+// The jm skeleton follows the locale default, which can be a 24-hour clock.
+// The localized patterns specify the day period position and the hour cycle (K or h).
+String formatLocale12HourTime(DateTime date, {bool hourOnly = false}) {
+  final language = t.$meta.locale.languageTag;
+  final pattern = hourOnly ? t.dashboard.hour_12h_pattern : t.dashboard.time_12h_pattern;
+  final text = DateFormat(pattern, ghIntlLocale(language)).format(date.toLocal());
+  return _normalizeMeridiem(text, language.toLowerCase());
+}
+
 String _formatWith(DateTime date, GhDateFormatOptions options, String language) {
   final locale = ghIntlLocale(language);
   final tag = language.replaceAll('_', '-').toLowerCase();
@@ -99,9 +111,7 @@ String _formatWith(DateTime date, GhDateFormatOptions options, String language) 
   }
   final dateText = datePattern == null ? null : DateFormat(datePattern, locale).format(date);
   var timeText = timePattern == null ? null : DateFormat(timePattern, locale).format(date);
-  if (timeText != null && tag == 'es-mx') {
-    timeText = timeText.replaceAllMapped(_meridiem, (m) => '${m[1]}.m.');
-  }
+  if (timeText != null) timeText = _normalizeMeridiem(timeText, tag);
   final String text;
   if (dateText == null || timeText == null) {
     text = dateText ?? timeText ?? '';

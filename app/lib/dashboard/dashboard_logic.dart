@@ -37,7 +37,7 @@ String activityLabel(ActivityRange range, String key, LastOpenedTimeFormat timeF
   if (range == ActivityRange.daily) {
     final hour = key.length >= 13 ? int.tryParse(key.substring(11, 13)) ?? 0 : 0;
     if (timeFormat == LastOpenedTimeFormat.h24) return hour.toString().padLeft(2, '0');
-    final text = formatLocaleDateTime(DateTime(2026, 1, 5, hour), const GhDateFormatOptions(hour: GhDatePart.numeric));
+    final text = formatLocale12HourTime(DateTime(2026, 1, 5, hour), hourOnly: true);
     return text.replaceAll(RegExp(r'[\s\u00a0\u202f]+'), '');
   }
   final date = _keyDate(key);
