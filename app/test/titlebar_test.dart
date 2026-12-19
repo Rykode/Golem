@@ -362,13 +362,13 @@ void main() {
       expect(window.calls, ['close']);
     });
 
-    testWidgets('macOS: 44px bar, 80px start padding, no controls, double-click zooms the window', (tester) async {
+    testWidgets('macOS: 44px bar, 96px start padding, no controls, double-click zooms the window', (tester) async {
       final window = FakeWindow();
       await pumpTitleBar(tester, settingsWith(star: true), window: window, isMac: true);
 
       expect(tester.getSize(find.byKey(const ValueKey('titlebar'))).height, 44);
       expect(find.byKey(const ValueKey('window-controls')), findsNothing);
-      expect(tester.getTopLeft(find.byKey(const ValueKey('titlebar-wordmark'))).dx, 80);
+      expect(tester.getTopLeft(find.byKey(const ValueKey('titlebar-wordmark'))).dx, 96);
 
       await doubleTapAt(tester, emptyBarSpot(tester));
       expect(window.calls, contains('toggleMaximize'));
