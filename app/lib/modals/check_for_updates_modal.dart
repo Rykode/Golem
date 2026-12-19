@@ -28,7 +28,7 @@ import 'package:intl/intl.dart';
 
 export '../api/updater.dart' show AppUpdate, UpdateDownloadProgress;
 
-const latestReleaseUrl = 'https://github.com/RykoTheDev/GodotHub/releases/latest';
+const latestReleaseUrl = 'https://github.com/Rykode/Golem/releases/latest';
 const previewUpdateVersion = '1.0.0';
 const previewUpdateSize = 92 * 1024 * 1024;
 const previewReleaseNotes =

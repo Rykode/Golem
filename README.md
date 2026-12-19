@@ -14,12 +14,12 @@
 </p>
 
 <p align="center">
-  <sub>GOLEM (Godot Organizer, Launcher &amp; Engine Manager) was previously called GodotHub. The repository, package names and download files still use the old name for now.</sub>
+  <sub>GOLEM (Godot Organizer, Launcher &amp; Engine Manager) was previously called GodotHub. Package names and download files still use the old name for now.</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/RykoTheDev/GodotHub/releases/latest"><img src="https://img.shields.io/github/v/release/RykoTheDev/GodotHub?style=for-the-badge&color=457ff2&labelColor=15171c" alt="Latest release"></a>
-  <a href="https://github.com/RykoTheDev/GodotHub/releases"><img src="https://img.shields.io/github/downloads/RykoTheDev/GodotHub/total?style=for-the-badge&color=457ff2&labelColor=15171c" alt="Downloads"></a>
+  <a href="https://github.com/Rykode/Golem/releases/latest"><img src="https://img.shields.io/github/v/release/Rykode/Golem?style=for-the-badge&color=457ff2&labelColor=15171c" alt="Latest release"></a>
+  <a href="https://github.com/Rykode/Golem/releases"><img src="https://img.shields.io/github/downloads/Rykode/Golem/total?style=for-the-badge&color=457ff2&labelColor=15171c" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-457ff2?style=for-the-badge&labelColor=15171c" alt="Platforms">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-457ff2?style=for-the-badge&labelColor=15171c" alt="MIT license"></a>
 </p>
@@ -28,7 +28,7 @@
   <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
   <a href="https://ryko.is-a.dev/godothub-docs"><b>Docs</b></a> &nbsp;·&nbsp;
   <a href="https://discord.com/invite/nA7dus32Yv/"><b>Discord</b></a> &nbsp;·&nbsp;
-  <a href="https://github.com/RykoTheDev/GodotHub/releases"><b>Changelog</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Rykode/Golem/releases"><b>Changelog</b></a> &nbsp;·&nbsp;
   <a href="CONTRIBUTING.md"><b>Contribute</b></a>
 </p>
 
@@ -142,7 +142,7 @@ am -i godothub
 
 ### Download
 
-Prefer an installer? Grab one from the **[latest release](https://github.com/RykoTheDev/GodotHub/releases/latest)**:
+Prefer an installer? Grab one from the **[latest release](https://github.com/Rykode/Golem/releases/latest)**:
 
 | | Download |
 |---|---|
@@ -178,8 +178,8 @@ Install the platform-specific Flutter desktop requirements before building:
 
 ```bash
 # Clone the repository
-git clone https://github.com/RykoTheDev/godothub.git
-cd godothub
+git clone https://github.com/Rykode/Golem.git
+cd Golem
 
 # Install Flutter dependencies
 cd app
@@ -211,6 +211,8 @@ flutter build windows --release
 <br>
 
 ## Command line
+
+The command is `godothub`, and `golem` works too once the command line tool is installed from Settings.
 
 ```bash
 godothub open "Neon Drift"          # by project name, or a folder path

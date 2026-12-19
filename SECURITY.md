@@ -18,7 +18,7 @@ public. Do not open a public GitHub issue for a security vulnerability.
 Use one of these channels:
 
 - **GitHub Security Advisories (preferred).** Open a private report at
-  https://github.com/RykoTheDev/godothub/security/advisories/new
+  https://github.com/Rykode/Golem/security/advisories/new
 - **Email.** `theryko11@gmail.com`
 
 Please include as much of the following as you can:

@@ -19,7 +19,7 @@ apply_standard_settings(${BINARY_NAME})
 # Add preprocessor definitions for the application ID.
 add_definitions(-DAPPLICATION_ID="${APPLICATION_ID}")
 
-target_compile_definitions(${BINARY_NAME} PRIVATE "GODOTHUB_DISPLAY_NAME=\"GodotHub\"")
+target_compile_definitions(${BINARY_NAME} PRIVATE "GODOTHUB_DISPLAY_NAME=\"GOLEM\"")
 target_compile_definitions(${BINARY_NAME} PRIVATE "GODOTHUB_VERSION=\"${FLUTTER_VERSION_MAJOR}.${FLUTTER_VERSION_MINOR}.${FLUTTER_VERSION_PATCH}\"")
 target_link_libraries(${BINARY_NAME} PRIVATE ${CMAKE_DL_LIBS})
 

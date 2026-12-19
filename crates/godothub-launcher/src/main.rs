@@ -5,7 +5,7 @@ use std::process::Command;
 
 use godothub_launcher::{Crash, Layout};
 
-const RELEASES_URL: &str = "https://github.com/Rykode/GodotHub/releases/latest";
+const RELEASES_URL: &str = "https://github.com/Rykode/Golem/releases/latest";
 
 fn main() {
     let code = run().unwrap_or_else(|message| {

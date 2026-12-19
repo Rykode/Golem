@@ -1153,7 +1153,7 @@ mod tests {
 
     #[test]
     fn reads_the_stable_feed() {
-        assert_eq!(endpoint(), "https://github.com/RykoTheDev/godothub/releases/latest/download/latest-v2.json");
+        assert_eq!(endpoint(), "https://github.com/Rykode/Golem/releases/latest/download/latest-v2.json");
         assert!(!crate::APP.updater_public_keys.is_empty());
     }
 

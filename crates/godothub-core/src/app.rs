@@ -11,6 +11,8 @@ pub struct AppInfo {
     pub identifier: &'static str,
     pub display_name: &'static str,
     pub cli_shim_name: &'static str,
+    /// Extra command names installed beside `cli_shim_name`, pointing at the same app.
+    pub cli_alias_names: &'static [&'static str],
     pub update_endpoint: &'static str,
     pub updater_public_keys: &'static [&'static str],
     pub single_instance_key: &'static str,
@@ -22,7 +24,8 @@ pub const APP: AppInfo = AppInfo {
     identifier: "Ryko.GodotHub",
     display_name: "GOLEM",
     cli_shim_name: "godothub",
-    update_endpoint: "https://github.com/RykoTheDev/godothub/releases/latest/download/latest-v2.json",
+    cli_alias_names: &["golem"],
+    update_endpoint: "https://github.com/Rykode/Golem/releases/latest/download/latest-v2.json",
     updater_public_keys: &[UPDATER_PUBLIC_KEY_V2],
     single_instance_key: "Ryko.GodotHub",
 };

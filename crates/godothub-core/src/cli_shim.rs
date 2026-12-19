@@ -76,6 +76,13 @@ pub async fn install_cli_tool(app: AppHandle) -> Result<CliToolStatus, String> {
     let target = crate::install_mode::launch_executable().map_err(|e| e.to_string())?;
     let bin = crate::current_version::aliases_dir(&app);
     write_shim(&shim_path(&bin, crate::APP.cli_shim_name), &target)?;
+    for alias in crate::APP.cli_alias_names {
+        let shim = shim_path(&bin, alias);
+        // Never replace a file we did not write, such as a Godot version alias with the same name.
+        if !shim_exists(&shim) || is_shim_for(&shim, &target) {
+            write_shim(&shim, &target)?;
+        }
+    }
     let path_changed = add_bin_to_path(&bin, crate::APP.cli_shim_name)?;
     Ok(status_for(&app, path_changed))
 }
@@ -86,8 +93,26 @@ pub fn uninstall_cli_tool(app: AppHandle) -> Result<CliToolStatus, String> {
     if shim_exists(&shim) {
         std::fs::remove_file(&shim).map_err(|e| e.to_string())?;
     }
+    if let Ok(target) = crate::install_mode::launch_executable() {
+        for alias in crate::APP.cli_alias_names {
+            let shim = shim_path(&bin, alias);
+            if is_shim_for(&shim, &target) {
+                std::fs::remove_file(&shim).map_err(|e| e.to_string())?;
+            }
+        }
+    }
     remove_bin_from_path(&bin, crate::APP.cli_shim_name)?;
     Ok(status_for(&app, false))
+}
+
+#[cfg(windows)]
+fn is_shim_for(shim: &Path, target: &Path) -> bool {
+    std::fs::read_to_string(shim).is_ok_and(|text| text == crate::current_version::shim_script(target))
+}
+
+#[cfg(not(windows))]
+fn is_shim_for(shim: &Path, target: &Path) -> bool {
+    std::fs::read_link(shim).is_ok_and(|link| link == target)
 }
 
 #[cfg(windows)]
@@ -366,5 +391,24 @@ mod tests {
             strip_block(content, "godothub-beta"),
             "a=1\n# >>> godothub >>>\nexport PATH=\"/stable:$PATH\"\n# <<< godothub <<<\n"
         );
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn only_shims_pointing_at_the_app_count_as_ours() {
+        let dir = std::env::temp_dir().join(format!("golem-shim-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let app = dir.join("app");
+        let other = dir.join("godot");
+        std::fs::write(&app, "").unwrap();
+        std::fs::write(&other, "").unwrap();
+        let ours = dir.join("golem");
+        write_shim(&ours, &app).unwrap();
+        assert!(is_shim_for(&ours, &app));
+        let theirs = dir.join("golem-godot");
+        std::os::unix::fs::symlink(&other, &theirs).unwrap();
+        assert!(!is_shim_for(&theirs, &app));
+        assert!(!is_shim_for(&dir.join("missing"), &app));
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

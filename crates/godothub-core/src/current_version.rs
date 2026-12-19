@@ -143,7 +143,8 @@ pub fn validate_alias_name(name: &str) -> Result<String, String> {
         return Err("\"Godot\" is reserved for the current version pin".into());
     }
     // The CLI shim shares this folder, so an alias of the same name would replace it.
-    if lower.split('.').next() == Some(crate::APP.cli_shim_name.to_lowercase().as_str()) {
+    let first = lower.split('.').next().unwrap_or_default();
+    if std::iter::once(crate::APP.cli_shim_name).chain(crate::APP.cli_alias_names.iter().copied()).any(|name| name.eq_ignore_ascii_case(first)) {
         return Err("That name is reserved for the command line tool".into());
     }
     if lower.ends_with(".exe") || lower.ends_with(".cmd") {
@@ -561,4 +562,17 @@ pub fn create_version_aliases(app: AppHandle, entries: Vec<AliasRequest>) -> Ali
 
 pub fn delete_version_alias(app: AppHandle, name: String) -> Result<(), String> {
     delete_named_alias(&app, &name)
+}
+
+#[cfg(test)]
+mod cli_name_tests {
+    use super::validate_alias_name;
+
+    #[test]
+    fn command_line_names_are_reserved_for_aliases() {
+        for name in ["godothub", "GodotHub.cmd", "golem", "GOLEM"] {
+            assert_eq!(validate_alias_name(name), Err("That name is reserved for the command line tool".to_string()), "{name}");
+        }
+        assert!(validate_alias_name("golem4").is_ok());
+    }
 }

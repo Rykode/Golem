@@ -28,13 +28,13 @@ static const char* const kGlFailureMarkers[] = {
 };
 
 static const char kGlFailureAdvice[] =
-    "GodotHub could not create the OpenGL context it needs to draw its window. This usually "
-    "comes from the graphics driver or the compositor, not from GodotHub.\n\n"
+    "GOLEM could not create the OpenGL context it needs to draw its window. This usually "
+    "comes from the graphics driver or the compositor, not from GOLEM.\n\n"
     "Try starting it from a terminal with one of these:\n"
     "  GDK_BACKEND=x11 godothub\n"
     "  LIBGL_ALWAYS_SOFTWARE=1 godothub\n\n"
     "Whether one of them works or none do, please open an issue at "
-    "github.com/Rykode/GodotHub with your distro, desktop and GPU.";
+    "github.com/Rykode/Golem with your distro, desktop and GPU.";
 
 static gint gl_failure_reported = 0;
 
@@ -71,7 +71,7 @@ static gboolean show_gl_failure_dialog(gpointer data) {
   g_autofree gchar* details = static_cast<gchar*>(data);
   GtkWidget* dialog = gtk_message_dialog_new(nullptr, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR,
                                              GTK_BUTTONS_NONE, "%s",
-                                             "GodotHub couldn't start its graphics");
+                                             "GOLEM couldn't start its graphics");
   gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(dialog), "%s\n\nDetails: %s",
                                            kGlFailureAdvice, details);
   gtk_dialog_add_button(GTK_DIALOG(dialog), "Quit", GTK_RESPONSE_CLOSE);
@@ -94,11 +94,11 @@ static GLogWriterOutput gl_failure_log_writer(GLogLevelFlags log_level, const GL
         if (g_strstr_len(message, fields[i].length, marker) != nullptr &&
             g_atomic_int_compare_and_exchange(&gl_failure_reported, 0, 1)) {
           if (can_retry_on_x11()) {
-            g_printerr("\nGodotHub: could not create an OpenGL context under Wayland, "
+            g_printerr("\nGOLEM: could not create an OpenGL context under Wayland, "
                        "starting again through X11.\n\n");
             g_idle_add(retry_on_x11, nullptr);
           } else {
-            g_printerr("\nGodotHub: %s\n\n", kGlFailureAdvice);
+            g_printerr("\nGOLEM: %s\n\n", kGlFailureAdvice);
           }
           // A few seconds in, once the app has set up its own window: native window code
           // lists every top-level window, and an earlier dialog would be resized as the app's.
