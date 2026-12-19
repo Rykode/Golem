@@ -179,7 +179,12 @@ class AppWindow {
     if (Platform.isMacOS || !useOsDecorations) {
       window.titleBarStyle = TitleBarStyle.hidden;
     }
-    if (!Platform.isMacOS && !useOsDecorations) {
+    if (Platform.isMacOS) {
+      // nativeapi hides the traffic lights along with a hidden title bar. The app draws no
+      // window controls of its own on macOS, so without this the window had no close,
+      // minimize or zoom buttons at all.
+      window.isWindowControlButtonsVisible = true;
+    } else if (!useOsDecorations) {
       window.isWindowControlButtonsVisible = false;
     }
 

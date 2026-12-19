@@ -114,7 +114,7 @@ class TitleBar extends ConsumerWidget {
                 onDoubleTap: isMac || !windowUsesOsDecorations(settings) ? window.toggleMaximize : null,
               ),
               Padding(
-                padding: EdgeInsetsDirectional.only(start: isMac ? 80 : 16, end: showControls ? 0 : 16),
+                padding: EdgeInsetsDirectional.only(start: isMac ? 96 : 16, end: showControls ? 0 : 16),
                 child: Row(
                   children: [
                     if (!minimal) ...[
