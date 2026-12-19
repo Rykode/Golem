@@ -1,0 +1,37 @@
+{
+  "id": "bef64bb6-d29d-4b96-ab16-68adc232bbf9",
+  "version": "v1.6.8",
+  "date": "2026-12-19",
+  "notes": [
+    {
+      "category": "fix",
+      "text": "macOS: the close, minimise and zoom buttons are back in the title bar, with space between them and the GOLEM wordmark"
+    },
+    {
+      "category": "fix",
+      "text": "The clear button in the Projects and Versions search now clears the text and the filter"
+    },
+    {
+      "category": "fix",
+      "text": "Recently Opened on the dashboard now follows your date format setting"
+    },
+    {
+      "category": "improve",
+      "text": "AM/PM now sits where your language puts it, before or after the time, on the clock and the dashboard chart"
+    },
+    {
+      "category": "improve",
+      "text": "Windows file properties, the Linux window title and Linux graphics error messages now say GOLEM, and update and release links point to the GOLEM repository"
+    },
+    {
+      "category": "add",
+      "text": "The command line tool can now also be run as golem, next to godothub"
+    },
+    {
+      "category": "improve",
+      "text": "Updated Japanese and Chinese (Simplified) translations"
+    }
+  ],
+  "known_issues": [],
+  "created_at": 1797638400
+}

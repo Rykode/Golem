@@ -52,7 +52,7 @@ You don't have to write code to help:
 | **Report a bug** | Open an issue with steps to reproduce, expected vs. actual behavior, and your OS + app version. The in-app bug report fills in most of that for you. |
 | **Request a feature** | Open an issue describing *what* you want and *why*. Screenshots/mockups help a lot. |
 | **Translate** | Add or improve a language by editing the JSON files in `app/lib/i18n/json/`. No coding, Flutter or Dart knowledge is needed. See the [Localization section](#-localization). |
-| **Test** | The app is only heavily tested on Windows, Arch Linux (Hyprland), Fedora (Gnome) 43, and recent macOS. Try a build on your setup and report what breaks. |
+| **Test** | The app is only heavily tested on Windows, Arch Linux (Hyprland), Fedora (Gnome) 43, and macOS 27 on a MacBook Air (Apple M4, 24 GB). Try a build on your setup and report what breaks. |
 | **Write docs** | Improve the README, this file, or the [docs site](https://ryko.is-a.dev/godothub-docs). |
 | **Fix a bug / build a feature** | The traditional path, see below. |
 
