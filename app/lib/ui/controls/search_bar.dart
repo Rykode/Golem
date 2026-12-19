@@ -121,6 +121,11 @@ class _GhSearchBarState extends State<GhSearchBar> {
   }
 
   void _clear() {
+    // Callers that pass their own controller often derive `value` from it, so
+    // reporting '' alone would leave the text (and the filter) in place.
+    if (_controller.text.isNotEmpty) {
+      _controller.value = const TextEditingValue(selection: TextSelection.collapsed(offset: 0));
+    }
     widget.onChanged('');
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {

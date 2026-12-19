@@ -360,6 +360,36 @@ void main() {
       await settle(tester);
     });
 
+    testWidgets('clear button clears an external controller whose text drives value', (tester) async {
+      final calls = <String>[];
+      final controller = TextEditingController(text: 'godot');
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        StatefulBuilder(
+          builder: (context, setState) => host(
+            GhSearchBar(
+              value: controller.text,
+              controller: controller,
+              onChanged: (v) {
+                calls.add(v);
+                setState(() {});
+              },
+            ),
+          ),
+        ),
+      );
+      final clear = find.byWidgetPredicate((w) => w is GhPressable && w.semanticLabel == t.common.clear_search);
+      expect(clear, findsOneWidget);
+      await tester.tap(clear);
+      await tester.pump();
+      await tester.pump();
+      expect(calls, ['']);
+      expect(controller.text, isEmpty);
+      expect(find.text('godot'), findsNothing);
+      expect(clear, findsNothing);
+      await settle(tester);
+    });
+
     testWidgets('focus within highlights the bar and blur is reported', (tester) async {
       var blurred = 0;
       await tester.pumpWidget(
