@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/settings.dart';
 import '../design/palette.dart';
+import '../design/tokens.dart' show defaultUiDensity;
 import '../logic/pending_save.dart';
 import '../logic/platform.dart';
 import '../logic/settings_copy.dart';
@@ -27,7 +28,7 @@ const AppSettings defaultSettings = AppSettings(
   backgroundColor: defaultBackground,
   cornerRadius: defaultCornerRadius + 0.0,
   raisedContrast: defaultRaisedContrast,
-  uiDensity: 1.05,
+  uiDensity: defaultUiDensity,
   fontScale: 1.0,
   themeMode: 'dark',
   customCss: '',
@@ -114,6 +115,7 @@ const AppSettings defaultSettings = AppSettings(
   projectTodosEnabled: false,
   useMise: false,
   onyxEnabled: false,
+  itchEnabled: false,
   disabledFeatures: [],
   gitUndo: true,
   gitSafeDiscard: true,

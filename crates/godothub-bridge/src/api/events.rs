@@ -13,6 +13,7 @@ use crate::frb_generated::StreamSink;
 pub enum AppEventKind {
     ProjectLaunched,
     ProjectExited,
+    ProjectCrashed,
     ProjectConsoleExit,
     ExportStarted,
     ExportFinished,
@@ -63,6 +64,16 @@ pub struct ProjectExited {
     pub id: String,
 }
 
+/// A run that ended abnormally on its own.
+#[derive(Debug, Clone, Deserialize)]
+pub struct ProjectCrashed {
+    pub id: String,
+    pub name: String,
+    pub code: String,
+    /// Whether the run wrote to the in-app console.
+    pub console: bool,
+}
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct ConsoleExit {
     pub id: String,
@@ -98,6 +109,7 @@ pub struct AppEvent {
     pub scan_progress: Option<ScanProgress>,
     pub project_launched: Option<ProjectLaunched>,
     pub project_exited: Option<ProjectExited>,
+    pub project_crashed: Option<ProjectCrashed>,
     pub console_exit: Option<ConsoleExit>,
     pub export_run: Option<ExportRun>,
     pub download_progress: Option<DownloadProgress>,
@@ -122,6 +134,7 @@ impl AppEvent {
             scan_progress: None,
             project_launched: None,
             project_exited: None,
+            project_crashed: None,
             console_exit: None,
             export_run: None,
             download_progress: None,
@@ -141,6 +154,7 @@ fn kind_of(name: &str) -> AppEventKind {
     match name {
         "project:launched" => ProjectLaunched,
         "project:exited" => ProjectExited,
+        "project:crashed" => ProjectCrashed,
         "project:console-exit" => ProjectConsoleExit,
         "export:started" => ExportStarted,
         "export:finished" => ExportFinished,
@@ -190,6 +204,7 @@ pub(crate) fn decode(name: &str, json: &str) -> AppEvent {
     match kind {
         ProjectLaunched => event.project_launched = parse(json),
         ProjectExited => event.project_exited = parse(json),
+        ProjectCrashed => event.project_crashed = parse(json),
         ProjectConsoleExit => event.console_exit = parse(json),
         ExportStarted | ExportFinished => event.export_run = parse(json),
         GodotDownloadQueue => event.queue = parse(json),
@@ -327,6 +342,9 @@ mod tests {
     fn decodes_object_payloads() {
         let launched = decode("project:launched", r#"{"id":"p","name":"Game","version":"4.4","console":true}"#);
         assert!(launched.project_launched.unwrap().console);
+        let json = r#"{"id":"p","name":"Game","code":"0xC0000005","console":true}"#;
+        let crashed = decode("project:crashed", json).project_crashed.unwrap();
+        assert_eq!((crashed.name.as_str(), crashed.code.as_str(), crashed.console), ("Game", "0xC0000005", true));
         let exit = decode("project:console-exit", r#"{"id":"p","code":null}"#);
         assert_eq!(exit.console_exit.unwrap().code, None);
         let failure = decode("godot-download-error", r#"{"tag":"4.4","message":"checksum"}"#);

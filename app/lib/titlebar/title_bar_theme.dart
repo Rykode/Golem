@@ -80,6 +80,9 @@ class TitleBarTokens {
   double font(double base) => base * uiScale;
   double size(double base) => base * uiScale;
 
+  /// Padding and gaps inside the popups, scaled by the UI density setting.
+  double space(double px) => px * (gh?.uiDensity ?? 1);
+
   double get tagRadius => cornerRadius;
   double get smRadius => cornerRadius * 0.8;
   double get btnRadius => cornerRadius * 1.6;

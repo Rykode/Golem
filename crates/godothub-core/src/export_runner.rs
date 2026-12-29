@@ -369,6 +369,11 @@ fn validate_output(root: &Path, value: &str, overwrite: bool) -> Result<PathBuf,
     Ok(output)
 }
 
+/// The platform of the named preset, as it stands in export_presets.cfg now.
+pub(crate) fn preset_platform(root: &Path, preset: &str) -> Option<String> {
+    read_presets(root, "").ok()?.into_iter().find(|p| p.name == preset).map(|p| p.platform)
+}
+
 pub(crate) fn cli_preset_names(root: &Path) -> Result<Vec<String>, String> {
     let name = root
         .file_name()
@@ -568,6 +573,9 @@ fn start(
             version.tag,
             preset.missing_templates.join(", ")
         ));
+    }
+    if crate::itch::uploading(&id) {
+        return Err("Wait for the itch.io upload to finish before exporting.".into());
     }
     let output = validate_output(&root, &output_path, overwrite)?;
     if crate::workspace::active_workspace_dir(&app) != workspace {
@@ -784,6 +792,36 @@ pub fn open_export_artifact_folder(app: AppHandle, run_id: String) -> Result<(),
 
 pub fn open_export_in_onyx(app: AppHandle, run_id: String) -> Result<(), String> {
     crate::onyx::open_folder(&artifact_folder(app, run_id)?)
+}
+
+/// The folder and HTML file of a successful Web export.
+fn web_export(app: AppHandle, run_id: String) -> Result<(PathBuf, String), String> {
+    let folder = artifact_folder(app.clone(), run_id.clone())?;
+    let output = get_project_export(app, run_id)?.output_path;
+    let entry = html_name(&output).ok_or("Only Web exports can be played in the browser")?;
+    Ok((folder, entry.into()))
+}
+
+fn html_name(output: &str) -> Option<&str> {
+    Path::new(output).file_name()?.to_str().filter(|name| name.to_ascii_lowercase().ends_with(".html"))
+}
+
+/// Starts the local server for a Web export and returns the address to open.
+pub fn play_export_in_browser(app: AppHandle, run_id: String) -> Result<String, String> {
+    let (folder, entry) = web_export(app, run_id)?;
+    crate::web_play::start(&folder, &entry)
+}
+
+/// Whether the server is serving any export of this run's project, so it can
+/// still be stopped after a newer export, whatever that one's outcome.
+pub fn is_export_playing(app: AppHandle, run_id: String) -> bool {
+    let Ok(run) = get_project_export(app.clone(), run_id) else {
+        return false;
+    };
+    get_project_exports(app, run.project_id).iter().any(|run| {
+        let folder = Path::new(&run.output_path).parent();
+        folder.zip(html_name(&run.output_path)).is_some_and(|(folder, entry)| crate::web_play::serves(folder, entry))
+    })
 }
 
 #[cfg(test)]

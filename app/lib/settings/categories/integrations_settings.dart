@@ -23,6 +23,7 @@ import '../../versions/version_settings.dart';
 import '../settings_icon_action.dart';
 import '../settings_parts.dart';
 import 'cli_tool_section.dart';
+import 'itch_setting.dart';
 import 'onyx_setting.dart';
 import 'settings_buttons.dart';
 
@@ -192,6 +193,12 @@ class _IntegrationsSettingsState extends ConsumerState<IntegrationsSettings> {
           title: _ts('onyx_title'),
           searchText: '${_ts('onyx_title')} ${_ts('onyx_label')} ${_ts('onyx_desc')} Onyx Steam Steamworks',
           child: const OnyxSetting(),
+        ),
+        SettingsSubsection(
+          id: 'integrations-itch',
+          title: _ts('itch_title'),
+          searchText: '${_ts('itch_title')} ${_ts('itch_label')} ${_ts('itch_desc')} itch butler',
+          child: const ItchSetting(),
         ),
         const CliToolSection(),
       ],

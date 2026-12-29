@@ -25,6 +25,11 @@ void main() {
     expect(yellow.onAccent, isNot(const Color(0xFFFFFFFF)));
   });
 
+  test('Arabic text is never letter spaced', () {
+    expect(ghTextStyle(remPx: 16, letterSpacingEm: -0.025, languageCode: 'ar').letterSpacing, isNull);
+    expect(ghTextStyle(remPx: 16, letterSpacingEm: -0.025, languageCode: 'en').letterSpacing, -0.4);
+  });
+
   test('the hover fill keeps the label readable', () {
     for (final accent in ['#457ff2', '#2dd4bf', '#facc15', '#22c55e', '#ef4444']) {
       final theme = _theme(accent: accent);

@@ -23,6 +23,7 @@ import 'api/git.dart';
 import 'api/git_auth.dart';
 import 'api/godot_versions.dart';
 import 'api/install_mode.dart';
+import 'api/itch.dart';
 import 'api/mise.dart';
 import 'api/native.dart';
 import 'api/news.dart';
@@ -86,6 +87,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String dco_decode_String(dynamic raw);
+
+  @protected
+  AddonCheck dco_decode_addon_check(dynamic raw);
 
   @protected
   AddonUpdate dco_decode_addon_update(dynamic raw);
@@ -235,6 +239,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PrInfo dco_decode_box_autoadd_pr_info(dynamic raw);
 
   @protected
+  ProjectCrashed dco_decode_box_autoadd_project_crashed(dynamic raw);
+
+  @protected
   ProjectExited dco_decode_box_autoadd_project_exited(dynamic raw);
 
   @protected
@@ -329,6 +336,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CoreError dco_decode_core_error(dynamic raw);
+
+  @protected
+  CrashLog dco_decode_crash_log(dynamic raw);
 
   @protected
   CrashNotice dco_decode_crash_notice(dynamic raw);
@@ -518,10 +528,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   InstalledGodotVersion dco_decode_installed_godot_version(dynamic raw);
 
   @protected
+  ItchPreview dco_decode_itch_preview(dynamic raw);
+
+  @protected
   LargeStagedFile dco_decode_large_staged_file(dynamic raw);
 
   @protected
   List<String> dco_decode_list_String(dynamic raw);
+
+  @protected
+  List<AddonCheck> dco_decode_list_addon_check(dynamic raw);
 
   @protected
   List<AddonUpdate> dco_decode_list_addon_update(dynamic raw);
@@ -694,6 +710,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ProjectAddon> dco_decode_list_project_addon(dynamic raw);
+
+  @protected
+  List<ProjectAddonCheck> dco_decode_list_project_addon_check(dynamic raw);
 
   @protected
   List<ProjectFileEntry> dco_decode_list_project_file_entry(dynamic raw);
@@ -940,6 +959,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PrInfo? dco_decode_opt_box_autoadd_pr_info(dynamic raw);
 
   @protected
+  ProjectCrashed? dco_decode_opt_box_autoadd_project_crashed(dynamic raw);
+
+  @protected
   ProjectExited? dco_decode_opt_box_autoadd_project_exited(dynamic raw);
 
   @protected
@@ -998,6 +1020,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ProjectAddon dco_decode_project_addon(dynamic raw);
+
+  @protected
+  ProjectAddonCheck dco_decode_project_addon_check(dynamic raw);
+
+  @protected
+  ProjectCrashed dco_decode_project_crashed(dynamic raw);
 
   @protected
   ProjectExited dco_decode_project_exited(dynamic raw);
@@ -1282,6 +1310,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
+  AddonCheck sse_decode_addon_check(SseDeserializer deserializer);
+
+  @protected
   AddonUpdate sse_decode_addon_update(SseDeserializer deserializer);
 
   @protected
@@ -1463,6 +1494,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PrInfo sse_decode_box_autoadd_pr_info(SseDeserializer deserializer);
 
   @protected
+  ProjectCrashed sse_decode_box_autoadd_project_crashed(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ProjectExited sse_decode_box_autoadd_project_exited(
     SseDeserializer deserializer,
   );
@@ -1573,6 +1609,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CoreError sse_decode_core_error(SseDeserializer deserializer);
+
+  @protected
+  CrashLog sse_decode_crash_log(SseDeserializer deserializer);
 
   @protected
   CrashNotice sse_decode_crash_notice(SseDeserializer deserializer);
@@ -1786,10 +1825,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ItchPreview sse_decode_itch_preview(SseDeserializer deserializer);
+
+  @protected
   LargeStagedFile sse_decode_large_staged_file(SseDeserializer deserializer);
 
   @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer);
+
+  @protected
+  List<AddonCheck> sse_decode_list_addon_check(SseDeserializer deserializer);
 
   @protected
   List<AddonUpdate> sse_decode_list_addon_update(SseDeserializer deserializer);
@@ -2006,6 +2051,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ProjectAddon> sse_decode_list_project_addon(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ProjectAddonCheck> sse_decode_list_project_addon_check(
     SseDeserializer deserializer,
   );
 
@@ -2322,6 +2372,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PrInfo? sse_decode_opt_box_autoadd_pr_info(SseDeserializer deserializer);
 
   @protected
+  ProjectCrashed? sse_decode_opt_box_autoadd_project_crashed(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ProjectExited? sse_decode_opt_box_autoadd_project_exited(
     SseDeserializer deserializer,
   );
@@ -2398,6 +2453,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ProjectAddon sse_decode_project_addon(SseDeserializer deserializer);
+
+  @protected
+  ProjectAddonCheck sse_decode_project_addon_check(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ProjectCrashed sse_decode_project_crashed(SseDeserializer deserializer);
 
   @protected
   ProjectExited sse_decode_project_exited(SseDeserializer deserializer);
@@ -2714,6 +2777,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
+  void sse_encode_addon_check(AddonCheck self, SseSerializer serializer);
+
+  @protected
   void sse_encode_addon_update(AddonUpdate self, SseSerializer serializer);
 
   @protected
@@ -2939,6 +3005,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_pr_info(PrInfo self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_project_crashed(
+    ProjectCrashed self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_project_exited(
     ProjectExited self,
     SseSerializer serializer,
@@ -3084,6 +3156,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_core_error(CoreError self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_crash_log(CrashLog self, SseSerializer serializer);
 
   @protected
   void sse_encode_crash_notice(CrashNotice self, SseSerializer serializer);
@@ -3362,6 +3437,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_itch_preview(ItchPreview self, SseSerializer serializer);
+
+  @protected
   void sse_encode_large_staged_file(
     LargeStagedFile self,
     SseSerializer serializer,
@@ -3369,6 +3447,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_addon_check(
+    List<AddonCheck> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_addon_update(
@@ -3673,6 +3757,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_project_addon(
     List<ProjectAddon> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_project_addon_check(
+    List<ProjectAddonCheck> self,
     SseSerializer serializer,
   );
 
@@ -4070,6 +4160,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_project_crashed(
+    ProjectCrashed? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_project_exited(
     ProjectExited? self,
     SseSerializer serializer,
@@ -4164,6 +4260,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_project_addon(ProjectAddon self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_project_addon_check(
+    ProjectAddonCheck self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_project_crashed(
+    ProjectCrashed self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_project_exited(ProjectExited self, SseSerializer serializer);

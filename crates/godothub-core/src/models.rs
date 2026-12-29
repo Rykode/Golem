@@ -342,6 +342,11 @@ pub struct AppSettings {
     #[serde(default)]
     pub onyx_enabled: bool,
     #[serde(default)]
+    pub itch_enabled: bool,
+    /// A butler chosen by the user, instead of the one on PATH or in the itch app.
+    #[serde(default)]
+    pub butler_path: Option<String>,
+    #[serde(default)]
     pub disabled_features: Vec<String>,
     #[serde(default = "default_true")]
     pub git_undo: bool,
@@ -486,7 +491,7 @@ fn default_raised_contrast() -> u32 {
     8
 }
 fn default_ui_density() -> f64 {
-    1.05
+    1.0
 }
 fn default_font_scale() -> f64 {
     1.00
@@ -771,6 +776,8 @@ impl Default for AppSettings {
             project_todos_enabled: false,
             use_mise: false,
             onyx_enabled: false,
+            itch_enabled: false,
+            butler_path: None,
             disabled_features: vec![],
             git_undo: true,
             git_safe_discard: true,

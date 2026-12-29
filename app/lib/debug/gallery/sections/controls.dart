@@ -151,7 +151,7 @@ class _Sliders extends StatefulWidget {
 }
 
 class _SlidersState extends State<_Sliders> {
-  double _density = 1.05;
+  double _density = 1.0;
   double _radius = 7;
   double _plain = 40;
 
@@ -166,7 +166,7 @@ class _SlidersState extends State<_Sliders> {
           title: 'Interactive',
           children: [
             GalleryItem(
-              label: 'label, display, default 1.05',
+              label: 'label, display, default 1.0',
               child: box(
                 GhSlider(
                   label: 'Density',
@@ -174,7 +174,7 @@ class _SlidersState extends State<_Sliders> {
                   min: 0.75,
                   max: 1.25,
                   step: 0.05,
-                  defaultValue: 1.05,
+                  defaultValue: 1.0,
                   display: Text('${(_density * 100).round()}%'),
                   onChanged: (v) => setState(() => _density = v),
                 ),

@@ -19,6 +19,7 @@ pub mod git_auth;
 pub mod godot_versions;
 pub mod install_mode;
 pub mod mise;
+pub mod itch;
 pub mod onyx;
 pub mod native;
 pub mod news;

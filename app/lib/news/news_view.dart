@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/opener.dart';
 import '../design/design.dart';
 import '../logic/friendly_error.dart';
-import '../logic/locale.dart';
+import '../logic/last_opened.dart';
 import '../motion/animated_number.dart';
 import '../motion/motion.dart';
 import '../motion/reveal.dart';
@@ -25,14 +25,11 @@ import '../ui/reusables/view_header.dart';
 import '../ui/shell/overlay_scroll_area.dart';
 import '../ui/shell/view_insets.dart';
 
-String? formatNewsDate(String? iso) {
+String? formatNewsDate(String? iso, [LastOpenedDateFormat dateFormat = LastOpenedDateFormat.ddMmYyyy]) {
   if (iso == null) return null;
   final date = DateTime.tryParse(iso);
   if (date == null) return null;
-  return formatLocaleDate(
-    date.toLocal(),
-    const GhDateFormatOptions(day: GhDatePart.numeric, month: GhDatePart.short, year: GhDatePart.numeric),
-  );
+  return formatDate(date, dateFormat);
 }
 
 /// The site the feed comes from (crates/godothub-core/src/news.rs reads
@@ -273,7 +270,7 @@ class NewsFeaturedCard extends StatelessWidget {
   }
 }
 
-class _NewsText extends StatelessWidget {
+class _NewsText extends ConsumerWidget {
   const _NewsText({required this.item, required this.highlighted, required this.titleSize, required this.summaryLines});
 
   final NewsItem item;
@@ -282,10 +279,11 @@ class _NewsText extends StatelessWidget {
   final int summaryLines;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dateFormat = ref.watch(settingsProvider.select((s) => s.value?.lastOpenedDateFormat));
     final theme = GhTheme.of(context);
     final motion = GhMotion.of(context);
-    final date = formatNewsDate(item.published);
+    final date = formatNewsDate(item.published, LastOpenedDateFormat.parse(dateFormat ?? defaultSettings.lastOpenedDateFormat));
     final author = item.author;
     final hasAuthor = author != null && author.isNotEmpty;
     final summary = item.summary?.trim();

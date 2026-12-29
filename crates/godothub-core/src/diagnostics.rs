@@ -55,6 +55,15 @@ pub fn init(data_dir: &Path) {
     }
 }
 
+/// [`scrub`] with the project roots and home folder the log itself uses.
+pub fn redact(text: &str) -> String {
+    let (home, projects) = {
+        let log = lock();
+        (log.home.clone(), log.projects.clone())
+    };
+    scrub(text, &projects, home.as_deref())
+}
+
 pub fn set_project_roots(roots: impl IntoIterator<Item = String>) {
     let mut roots: Vec<String> = roots
         .into_iter()
@@ -143,8 +152,13 @@ pub fn install_panic_hook() {
     });
 }
 
+/// Windows status codes read as hex (0xC0000005), ordinary ones as numbers.
+pub fn exit_code_label(code: i64) -> String {
+    if !(0..=0xFFFF).contains(&code) { format!("{:#010X}", code as u32) } else { code.to_string() }
+}
+
 pub fn describe_crash(crash: &godothub_launcher::Crash) -> String {
-    let code = if crash.code < 0 || crash.code > 0xFFFF { format!("{:#010X}", crash.code as u32) } else { crash.code.to_string() };
+    let code = exit_code_label(crash.code);
     let mut text = format!("GOLEM {} closed unexpectedly (exit code {code})", crash.version);
     if let Some(previous) = &crash.rolled_back_to {
         text.push_str(&format!("; the launcher went back to {previous}"));

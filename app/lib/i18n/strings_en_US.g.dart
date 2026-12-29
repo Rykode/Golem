@@ -324,6 +324,30 @@ class Translations$common$en_US {
 	/// en-US: 'What happened is saved in a log on this computer. A bug report includes it, and you can read everything before you send it.'
 	String get crash_notice_log => 'What happened is saved in a log on this computer. A bug report includes it, and you can read everything before you send it.';
 
+	/// en-US: 'Project closed unexpectedly'
+	String get project_crash_title => 'Project closed unexpectedly';
+
+	/// en-US: '{{name}} exited with code {{code}}.'
+	String get project_crash_desc => '{{name}} exited with code {{code}}.';
+
+	/// en-US: 'Open console'
+	String get project_crash_open_console => 'Open console';
+
+	/// en-US: 'Copy log'
+	String get project_crash_copy_log => 'Copy log';
+
+	/// en-US: 'Add to to-do list'
+	String get project_crash_add_todo => 'Add to to-do list';
+
+	/// en-US: 'Log copied'
+	String get project_crash_copied => 'Log copied';
+
+	/// en-US: 'Added to the to-do list'
+	String get project_crash_todo_added => 'Added to the to-do list';
+
+	/// en-US: 'Crashed with exit code {{code}}'
+	String get project_crash_todo_title => 'Crashed with exit code {{code}}';
+
 	/// en-US: 'Log (personal details removed)'
 	String get bug_report_log => 'Log (personal details removed)';
 
@@ -1368,6 +1392,12 @@ class Translations$common$en_US {
 	/// en-US: 'GOLEM looks for a new version each time it opens. Turn this off to check only when you ask. You can change it later in Settings.'
 	String get onboarding_check_updates_desc => 'GOLEM looks for a new version each time it opens. Turn this off to check only when you ask. You can change it later in Settings.';
 
+	/// en-US: 'Anonymous daily ping'
+	String get onboarding_usage_ping => 'Anonymous daily ping';
+
+	/// en-US: 'Sends one message a day so we can count how many people use GOLEM: your operating system, the app version, and whether it is your first ping ever or this month. Nothing that identifies you. You can change it later in Settings.'
+	String get onboarding_usage_ping_desc => 'Sends one message a day so we can count how many people use GOLEM: your operating system, the app version, and whether it is your first ping ever or this month. Nothing that identifies you. You can change it later in Settings.';
+
 	/// en-US: 'Search versions…'
 	String get version_search_placeholder => 'Search versions…';
 
@@ -1892,6 +1922,9 @@ class Translations$common$en_US {
 
 	/// en-US: 'Check for Updates'
 	String get setting_check_updates => 'Check for Updates';
+
+	/// en-US: 'Anonymous Daily Ping'
+	String get setting_usage_ping => 'Anonymous Daily Ping';
 
 	/// en-US: 'Show support button'
 	String get setting_show_support_button => 'Show support button';
@@ -2607,6 +2640,7 @@ class Translations$common$en_US {
 	/// en-US: 'Switched to'
 	String get workspace_switched_to => 'Switched to';
 
+	late final Translations$common$addon_updates$en_US addon_updates = Translations$common$addon_updates$en_US.internal(_root);
 	late final Translations$common$project_addons$en_US project_addons = Translations$common$project_addons$en_US.internal(_root);
 
 	/// en-US: 'Reload GOLEM?'
@@ -5597,6 +5631,9 @@ class Translations$settings$en_US {
 	/// en-US: 'Check for updates on startup'
 	String get check_updates_startup_label => 'Check for updates on startup';
 
+	/// en-US: 'Anonymous daily ping'
+	String get usage_ping_label => 'Anonymous daily ping';
+
 	/// en-US: 'Code editor'
 	String get editor_path_label => 'Code editor';
 
@@ -5648,8 +5685,8 @@ class Translations$settings$en_US {
 	/// en-US: 'Testing…'
 	String get testing => 'Testing…';
 
-	/// en-US: 'Token valid! Rate limit: {{status}}'
-	String get token_valid => 'Token valid! Rate limit: {{status}}';
+	/// en-US: 'Token valid. Rate limit: {{status}}'
+	String get token_valid => 'Token valid. Rate limit: {{status}}';
 
 	/// en-US: '(resets ~{{minutes}} min)'
 	String get token_resets_in => '(resets ~{{minutes}} min)';
@@ -6209,6 +6246,39 @@ class Translations$settings$en_US {
 	/// en-US: 'mise was not found on your PATH, so this stays off until you install it.'
 	String get mise_not_found => 'mise was not found on your PATH, so this stays off until you install it.';
 
+	/// en-US: 'itch.io'
+	String get itch_title => 'itch.io';
+
+	/// en-US: 'Upload exports to itch.io with butler'
+	String get itch_label => 'Upload exports to itch.io with butler';
+
+	/// en-US: 'butler is the itch.io upload tool. With this on, a finished export can be uploaded from the Build & Export window. Sign in once with butler login. GOLEM stores no key.'
+	String get itch_desc => 'butler is the itch.io upload tool. With this on, a finished export can be uploaded from the Build & Export window. Sign in once with butler login. GOLEM stores no key.';
+
+	/// en-US: 'butler found at {{path}}'
+	String get itch_found => 'butler found at {{path}}';
+
+	/// en-US: 'butler wasn't found. Install it or choose its location to turn this on.'
+	String get itch_not_found => 'butler wasn\'t found. Install it or choose its location to turn this on.';
+
+	/// en-US: 'The chosen butler file is missing.'
+	String get itch_chosen_missing => 'The chosen butler file is missing.';
+
+	/// en-US: 'Looking for butler…'
+	String get itch_checking => 'Looking for butler…';
+
+	/// en-US: 'Get butler'
+	String get itch_get => 'Get butler';
+
+	/// en-US: 'Choose butler'
+	String get itch_choose => 'Choose butler';
+
+	/// en-US: 'Find automatically'
+	String get itch_auto => 'Find automatically';
+
+	/// en-US: 'Check again'
+	String get itch_check_again => 'Check again';
+
 	/// en-US: 'Onyx'
 	String get onyx_title => 'Onyx';
 
@@ -6530,8 +6600,8 @@ class Translations$settings$en_US {
 	/// en-US: 'An alias named "{{name}}" already exists.'
 	String get alias_name_exists => 'An alias named "{{name}}" already exists.';
 
-	/// en-US: 'Thanks for your feedback!'
-	String get survey_thanks => 'Thanks for your feedback!';
+	/// en-US: 'Thanks for your feedback'
+	String get survey_thanks => 'Thanks for your feedback';
 }
 
 // Path: todos
@@ -8036,11 +8106,71 @@ class Translations$common$build_export$en_US {
 	/// en-US: 'Open output folder'
 	String get open_folder => 'Open output folder';
 
+	/// en-US: 'Play in browser'
+	String get play_web => 'Play in browser';
+
+	/// en-US: 'Stop server'
+	String get stop_web => 'Stop server';
+
+	/// en-US: 'A local server on this computer is serving a Web export of this project. It stops when you stop it, play another export or close GOLEM.'
+	String get web_playing_hint => 'A local server on this computer is serving a Web export of this project. It stops when you stop it, play another export or close GOLEM.';
+
 	/// en-US: 'Upload to Steam with Onyx'
 	String get onyx_upload => 'Upload to Steam with Onyx';
 
 	/// en-US: 'Onyx opens the project whose content folder holds this export, or offers to create one.'
 	String get onyx_hint => 'Onyx opens the project whose content folder holds this export, or offers to create one.';
+
+	/// en-US: 'Upload to itch.io'
+	String get itch_upload => 'Upload to itch.io';
+
+	/// en-US: 'itch.io upload'
+	String get itch_console => 'itch.io upload';
+
+	/// en-US: 'Reading the export…'
+	String get itch_checking => 'Reading the export…';
+
+	/// en-US: 'itch.io project'
+	String get itch_target => 'itch.io project';
+
+	/// en-US: 'user/game'
+	String get itch_target_hint => 'user/game';
+
+	/// en-US: 'Channel'
+	String get itch_channel => 'Channel';
+
+	/// en-US: 'Folder to upload'
+	String get itch_source_folder => 'Folder to upload';
+
+	/// en-US: 'File to upload'
+	String get itch_source_file => 'File to upload';
+
+	/// en-US: 'Everything in this folder is uploaded. Items at its top level: {{count}}'
+	String get itch_folder_items => 'Everything in this folder is uploaded. Items at its top level: {{count}}';
+
+	/// en-US: 'Version {{version}}'
+	String get itch_version => 'Version {{version}}';
+
+	/// en-US: 'No usable version is set in the project settings, so itch.io numbers the build.'
+	String get itch_no_version => 'No usable version is set in the project settings, so itch.io numbers the build.';
+
+	/// en-US: 'Upload to {{target}}'
+	String get itch_summary => 'Upload to {{target}}';
+
+	/// en-US: 'Upload'
+	String get itch_confirm => 'Upload';
+
+	/// en-US: 'butler was not found. Install it, or choose its location in Settings under Integrations.'
+	String get itch_missing_butler => 'butler was not found. Install it, or choose its location in Settings under Integrations.';
+
+	/// en-US: 'How to get butler'
+	String get itch_get_butler => 'How to get butler';
+
+	/// en-US: 'butler does not look signed in. Run butler login in a terminal first.'
+	String get itch_sign_in => 'butler does not look signed in. Run butler login in a terminal first.';
+
+	/// en-US: 'itch.io plays HTML games from a file named index.html, and this export has a different name.'
+	String get itch_index => 'itch.io plays HTML games from a file named index.html, and this export has a different name.';
 
 	/// en-US: 'Replace existing export?'
 	String get overwrite_title => 'Replace existing export?';
@@ -8104,6 +8234,93 @@ class Translations$common$build_export$en_US {
 
 	/// en-US: 'Not found on PATH. Install it with: pip install gdtoolkit'
 	String get tool_reason_not_installed => 'Not found on PATH. Install it with: pip install gdtoolkit';
+}
+
+// Path: common.addon_updates
+class Translations$common$addon_updates$en_US {
+	Translations$common$addon_updates$en_US.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en-US: 'Addon updates'
+	String get title => 'Addon updates';
+
+	/// en-US: 'Checking addons in every project…'
+	String get checking => 'Checking addons in every project…';
+
+	/// en-US: 'Check again'
+	String get check_again => 'Check again';
+
+	/// en-US: 'Could not check addons'
+	String get error_title => 'Could not check addons';
+
+	/// en-US: 'No addons found in any project'
+	String get empty => 'No addons found in any project';
+
+	/// en-US: 'Installed {{version}}'
+	String get installed => 'Installed {{version}}';
+
+	/// en-US: 'Available {{version}}'
+	String get available => 'Available {{version}}';
+
+	/// en-US: 'unknown'
+	String get version_unknown => 'unknown';
+
+	/// en-US: 'Update available'
+	String get status_update => 'Update available';
+
+	/// en-US: 'Up to date'
+	String get status_current => 'Up to date';
+
+	/// en-US: 'Source unknown'
+	String get status_unknown => 'Source unknown';
+
+	/// en-US: 'Check failed'
+	String get status_failed => 'Check failed';
+
+	/// en-US: 'Cannot compare versions'
+	String get status_uncomparable => 'Cannot compare versions';
+
+	/// en-US: '(one) {${count} addon not checked} (other) {${count} addons not checked}'
+	String unchecked({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count,
+		one: '${count} addon not checked',
+		other: '${count} addons not checked',
+	);
+
+	/// en-US: '(one) {${count} project could not be read} (other) {${count} projects could not be read}'
+	String unreadable({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count,
+		one: '${count} project could not be read',
+		other: '${count} projects could not be read',
+	);
+
+	/// en-US: 'Update all'
+	String get update_all => 'Update all';
+
+	/// en-US: '(one) {Update ${count} addon?} (other) {Update ${count} addons?}'
+	String confirm_all_title({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count,
+		one: 'Update ${count} addon?',
+		other: 'Update ${count} addons?',
+	);
+
+	/// en-US: 'Folders installed from the same download are replaced too: {{folders}}.'
+	String get confirm_shared => 'Folders installed from the same download are replaced too: {{folders}}.';
+
+	/// en-US: 'Each addon folder below is replaced with the newer version from the Asset Library, and the old folder is moved to the Trash. Close these projects in Godot first.'
+	String get confirm_all_description => 'Each addon folder below is replaced with the newer version from the Asset Library, and the old folder is moved to the Trash. Close these projects in Godot first.';
+
+	/// en-US: '(one) {${count} addon matched only by name is not included. Check the match, then update it on its own.} (other) {${count} addons matched only by name are not included. Check each match, then update them one at a time.}'
+	String confirm_all_skipped({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count,
+		one: '${count} addon matched only by name is not included. Check the match, then update it on its own.',
+		other: '${count} addons matched only by name are not included. Check each match, then update them one at a time.',
+	);
+
+	/// en-US: '(one) {${count} addon updated} (other) {${count} addons updated}'
+	String updated_count({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count,
+		one: '${count} addon updated',
+		other: '${count} addons updated',
+	);
 }
 
 // Path: common.project_addons
@@ -8291,6 +8508,14 @@ extension on Translations {
 			'common.crash_notice_desc' => 'GOLEM {{version}} stopped without closing normally the last time it ran.',
 			'common.crash_notice_rolled_back' => 'The update did not start, so GOLEM went back to {{previous}}, the version you had before.',
 			'common.crash_notice_log' => 'What happened is saved in a log on this computer. A bug report includes it, and you can read everything before you send it.',
+			'common.project_crash_title' => 'Project closed unexpectedly',
+			'common.project_crash_desc' => '{{name}} exited with code {{code}}.',
+			'common.project_crash_open_console' => 'Open console',
+			'common.project_crash_copy_log' => 'Copy log',
+			'common.project_crash_add_todo' => 'Add to to-do list',
+			'common.project_crash_copied' => 'Log copied',
+			'common.project_crash_todo_added' => 'Added to the to-do list',
+			'common.project_crash_todo_title' => 'Crashed with exit code {{code}}',
 			'common.bug_report_log' => 'Log (personal details removed)',
 			'common.report_bug' => 'Report bug',
 			'common.app_error_title' => 'Something went wrong',
@@ -8635,6 +8860,8 @@ extension on Translations {
 			'common.onboarding_discord_rpc_desc' => 'Show what you\'re doing in GOLEM on your Discord profile.',
 			'common.onboarding_check_updates' => 'Check for updates on startup',
 			'common.onboarding_check_updates_desc' => 'GOLEM looks for a new version each time it opens. Turn this off to check only when you ask. You can change it later in Settings.',
+			'common.onboarding_usage_ping' => 'Anonymous daily ping',
+			'common.onboarding_usage_ping_desc' => 'Sends one message a day so we can count how many people use GOLEM: your operating system, the app version, and whether it is your first ping ever or this month. Nothing that identifies you. You can change it later in Settings.',
 			'common.version_search_placeholder' => 'Search versions…',
 			'common.version_no_installed' => 'No versions installed. Download a version from below or drag and drop your existing version folder here.',
 			'common.version_save_name_aria' => 'Save name',
@@ -8709,6 +8936,8 @@ extension on Translations {
 			'common.bug_report_diagnostics_hint' => 'Auto-collected · included in the report',
 			'common.bug_report_copied' => 'Copied',
 			'common.bug_report_copy_log' => 'Copy report',
+			_ => null,
+		} ?? switch (path) {
 			'common.bug_report_download_log' => 'Download report',
 			'common.bug_report_open_github' => 'Create GitHub issue',
 			'common.check_updates_title_modal' => 'Check for Updates',
@@ -8719,8 +8948,6 @@ extension on Translations {
 			'common.check_updates_rate_limited' => 'GitHub rate limit reached',
 			'common.check_updates_token_rejected' => 'GitHub token rejected',
 			'common.check_updates_rate_limited_hint' => 'GitHub only allows 60 anonymous requests per hour, shared with everyone on your network. Adding a personal access token in Settings raises this to 5,000 per hour and is also used for fetching Godot versions.',
-			_ => null,
-		} ?? switch (path) {
 			'common.check_updates_rate_limited_token_hint' => 'Your saved GitHub token was rejected. It may have expired or been revoked. Test it in Settings and replace it if needed.',
 			'common.check_updates_add_token' => 'Add GitHub token',
 			'common.check_updates_open_token_settings' => 'Open token settings',
@@ -8810,6 +9037,7 @@ extension on Translations {
 			'common.setting_reset_settings' => 'Reset settings',
 			'common.setting_delete_app_data' => 'Delete app data',
 			'common.setting_check_updates' => 'Check for Updates',
+			'common.setting_usage_ping' => 'Anonymous Daily Ping',
 			'common.setting_show_support_button' => 'Show support button',
 			'common.setting_show_star_button' => 'Show star button',
 			'common.setting_discord_rpc_enabled' => 'Discord Rich Presence',
@@ -9126,8 +9354,28 @@ extension on Translations {
 			'common.build_export.cancelled' => 'Export cancelled',
 			'common.build_export.cancel_hint' => 'Partial output files may remain in the output folder.',
 			'common.build_export.open_folder' => 'Open output folder',
+			'common.build_export.play_web' => 'Play in browser',
+			'common.build_export.stop_web' => 'Stop server',
+			'common.build_export.web_playing_hint' => 'A local server on this computer is serving a Web export of this project. It stops when you stop it, play another export or close GOLEM.',
 			'common.build_export.onyx_upload' => 'Upload to Steam with Onyx',
 			'common.build_export.onyx_hint' => 'Onyx opens the project whose content folder holds this export, or offers to create one.',
+			'common.build_export.itch_upload' => 'Upload to itch.io',
+			'common.build_export.itch_console' => 'itch.io upload',
+			'common.build_export.itch_checking' => 'Reading the export…',
+			'common.build_export.itch_target' => 'itch.io project',
+			'common.build_export.itch_target_hint' => 'user/game',
+			'common.build_export.itch_channel' => 'Channel',
+			'common.build_export.itch_source_folder' => 'Folder to upload',
+			'common.build_export.itch_source_file' => 'File to upload',
+			'common.build_export.itch_folder_items' => 'Everything in this folder is uploaded. Items at its top level: {{count}}',
+			'common.build_export.itch_version' => 'Version {{version}}',
+			'common.build_export.itch_no_version' => 'No usable version is set in the project settings, so itch.io numbers the build.',
+			'common.build_export.itch_summary' => 'Upload to {{target}}',
+			'common.build_export.itch_confirm' => 'Upload',
+			'common.build_export.itch_missing_butler' => 'butler was not found. Install it, or choose its location in Settings under Integrations.',
+			'common.build_export.itch_get_butler' => 'How to get butler',
+			'common.build_export.itch_sign_in' => 'butler does not look signed in. Run butler login in a terminal first.',
+			'common.build_export.itch_index' => 'itch.io plays HTML games from a file named index.html, and this export has a different name.',
 			'common.build_export.overwrite_title' => 'Replace existing export?',
 			'common.build_export.overwrite_description' => 'An output file already exists at {{path}}. Replace it with this export?',
 			'common.build_export.overwrite' => 'Replace and export',
@@ -9202,6 +9450,8 @@ extension on Translations {
 			'common.n_projects_one' => '{{count}} project',
 			'common.n_projects_other' => '{{count}} projects',
 			'common.vault_item_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: 'Item', other: 'Items', ), 
+			_ => null,
+		} ?? switch (path) {
 			'common.vault_item_count_one' => 'Item',
 			'common.vault_item_count_other' => 'Items',
 			'common.vault_search_placeholder' => 'Search vault…',
@@ -9233,8 +9483,6 @@ extension on Translations {
 			'common.vault_add_btn' => 'Add to Project',
 			'common.vault_add_title' => 'Add from Vault',
 			'common.vault_target_project_label' => 'Target project',
-			_ => null,
-		} ?? switch (path) {
 			'common.vault_target_projects_label' => 'Target projects',
 			'common.vault_adding' => 'Adding…',
 			'common.vault_overwrite_btn' => 'Overwrite files',
@@ -9261,6 +9509,27 @@ extension on Translations {
 			'common.workspace_start_fresh' => 'Start fresh',
 			'common.workspace_start_fresh_desc' => 'Walk through setup for this workspace from scratch.',
 			'common.workspace_switched_to' => 'Switched to',
+			'common.addon_updates.title' => 'Addon updates',
+			'common.addon_updates.checking' => 'Checking addons in every project…',
+			'common.addon_updates.check_again' => 'Check again',
+			'common.addon_updates.error_title' => 'Could not check addons',
+			'common.addon_updates.empty' => 'No addons found in any project',
+			'common.addon_updates.installed' => 'Installed {{version}}',
+			'common.addon_updates.available' => 'Available {{version}}',
+			'common.addon_updates.version_unknown' => 'unknown',
+			'common.addon_updates.status_update' => 'Update available',
+			'common.addon_updates.status_current' => 'Up to date',
+			'common.addon_updates.status_unknown' => 'Source unknown',
+			'common.addon_updates.status_failed' => 'Check failed',
+			'common.addon_updates.status_uncomparable' => 'Cannot compare versions',
+			'common.addon_updates.unchecked' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: '${count} addon not checked', other: '${count} addons not checked', ), 
+			'common.addon_updates.unreadable' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: '${count} project could not be read', other: '${count} projects could not be read', ), 
+			'common.addon_updates.update_all' => 'Update all',
+			'common.addon_updates.confirm_all_title' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: 'Update ${count} addon?', other: 'Update ${count} addons?', ), 
+			'common.addon_updates.confirm_shared' => 'Folders installed from the same download are replaced too: {{folders}}.',
+			'common.addon_updates.confirm_all_description' => 'Each addon folder below is replaced with the newer version from the Asset Library, and the old folder is moved to the Trash. Close these projects in Godot first.',
+			'common.addon_updates.confirm_all_skipped' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: '${count} addon matched only by name is not included. Check the match, then update it on its own.', other: '${count} addons matched only by name are not included. Check each match, then update them one at a time.', ), 
+			'common.addon_updates.updated_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: '${count} addon updated', other: '${count} addons updated', ), 
 			'common.project_addons.title' => 'Addons',
 			'common.project_addons.loading' => 'Reading addons…',
 			'common.project_addons.count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: '${count} addon installed', other: '${count} addons installed', ), 
@@ -9695,6 +9964,8 @@ extension on Translations {
 			'git.branch_created' => 'Branch created.',
 			'git.branch_deleted' => 'Branch deleted.',
 			'git.changes_stashed_ok' => 'Changes stashed.',
+			_ => null,
+		} ?? switch (path) {
 			'git.stash_applied_ok' => 'Stash applied.',
 			'git.stash_popped_ok' => 'Stash popped.',
 			'git.stash_dropped_ok' => 'Stash dropped.',
@@ -9747,8 +10018,6 @@ extension on Translations {
 			'git.worktree_branch_placeholder' => 'Branch name (optional)',
 			'git.worktree_created_ok' => 'Worktree created.',
 			'git.worktree_dirty' => 'Uncommitted changes',
-			_ => null,
-		} ?? switch (path) {
 			'git.remove_worktree' => 'Remove worktree',
 			'git.remove_worktree_confirm_desc' => 'Remove the worktree at {{path}}? Its directory will be deleted. The branch and commits are kept.',
 			'git.worktree_removed_ok' => 'Worktree removed.',
@@ -10209,6 +10478,8 @@ extension on Translations {
 			'settings.motion' => 'Motion',
 			'settings.data' => 'Data & Backup',
 			'settings.git_auth_title' => 'Sign in with {{provider}}',
+			_ => null,
+		} ?? switch (path) {
 			'settings.git_auth_copy_code' => 'Copy code',
 			'settings.git_auth_copy_link' => 'Copy link',
 			'settings.git_auth_waiting' => 'Waiting for you to authorize…',
@@ -10255,14 +10526,13 @@ extension on Translations {
 			'settings.empty_hint_projects' => 'No folders added, nothing will be scanned at startup, and new projects will ask where to save each time.',
 			'settings.empty_hint_versions' => 'No folders added, nothing will be scanned at startup, and new downloads will use the app data folder.',
 			'settings.check_updates_startup_label' => 'Check for updates on startup',
+			'settings.usage_ping_label' => 'Anonymous daily ping',
 			'settings.editor_path_label' => 'Code editor',
 			'settings.editor_path_placeholder' => 'Path to your editor, e.g. zed (empty: auto-detect)',
 			'settings.editor_path_browse' => 'Browse',
 			'settings.naming_convention_label' => 'Directory naming convention',
 			'settings.naming_keep' => 'Keep as typed (My Game)',
 			'settings.naming_kebab' => 'kebab-case (my-game)',
-			_ => null,
-		} ?? switch (path) {
 			'settings.naming_snake' => 'snake_case (my_game)',
 			'settings.naming_camel' => 'camelCase (myGame)',
 			'settings.naming_pascal' => 'PascalCase (MyGame)',
@@ -10274,7 +10544,7 @@ extension on Translations {
 			'settings.preset_dark_group' => 'Dark themes',
 			'settings.test' => 'Test',
 			'settings.testing' => 'Testing…',
-			'settings.token_valid' => 'Token valid! Rate limit: {{status}}',
+			'settings.token_valid' => 'Token valid. Rate limit: {{status}}',
 			'settings.token_resets_in' => '(resets ~{{minutes}} min)',
 			'settings.test_failed' => 'Test failed: {{error}}',
 			'settings.key_space' => 'Space',
@@ -10454,6 +10724,17 @@ extension on Translations {
 			'settings.mise_label' => 'Use mise for Godot versions',
 			'settings.mise_detected' => 'Detected mise {{version}}',
 			'settings.mise_not_found' => 'mise was not found on your PATH, so this stays off until you install it.',
+			'settings.itch_title' => 'itch.io',
+			'settings.itch_label' => 'Upload exports to itch.io with butler',
+			'settings.itch_desc' => 'butler is the itch.io upload tool. With this on, a finished export can be uploaded from the Build & Export window. Sign in once with butler login. GOLEM stores no key.',
+			'settings.itch_found' => 'butler found at {{path}}',
+			'settings.itch_not_found' => 'butler wasn\'t found. Install it or choose its location to turn this on.',
+			'settings.itch_chosen_missing' => 'The chosen butler file is missing.',
+			'settings.itch_checking' => 'Looking for butler…',
+			'settings.itch_get' => 'Get butler',
+			'settings.itch_choose' => 'Choose butler',
+			'settings.itch_auto' => 'Find automatically',
+			'settings.itch_check_again' => 'Check again',
 			'settings.onyx_title' => 'Onyx',
 			'settings.onyx_label' => 'Upload exports to Steam with Onyx',
 			'settings.onyx_desc' => 'Onyx uploads game builds to Steamworks. With this on, a finished export can be opened in Onyx from the Build & Export window.',
@@ -10560,7 +10841,7 @@ extension on Translations {
 			'settings.alias_name_reserved' => '"{{name}}" is reserved for the GOLEM command line tool.',
 			'settings.alias_name_invalid' => 'Use a name without spaces or any of \ / : * ? " < > |.',
 			'settings.alias_name_exists' => 'An alias named "{{name}}" already exists.',
-			'settings.survey_thanks' => 'Thanks for your feedback!',
+			'settings.survey_thanks' => 'Thanks for your feedback',
 			'todos.next_steps' => 'Next steps',
 			'todos.saving_tasks' => 'Saving tasks',
 			'todos.pending_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: '${count} pending', other: '${count} pending', ), 
@@ -10711,6 +10992,8 @@ extension on Translations {
 			'versions.sort_version_latest' => 'Latest',
 			'versions.sort_version_oldest' => 'Oldest',
 			'versions.sort_version_recently_installed' => 'Recently installed',
+			_ => null,
+		} ?? switch (path) {
 			'versions.sort_version_oldest_installed' => 'Oldest installed',
 			'versions.set_as_current' => 'Set as Current',
 			'versions.unset_current' => 'Unset current',
@@ -10775,8 +11058,6 @@ extension on Translations {
 			'versions.export_templates_orphan_delete_desc' => '"{{folder}}" will be deleted from disk.',
 			'versions.export_templates_orphan_deleted' => 'Template folder deleted',
 			'versions.export_templates_choose' => 'Choose export templates',
-			_ => null,
-		} ?? switch (path) {
 			'versions.export_templates_selected' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: '1 template selected', other: '${count} templates selected', ), 
 			'versions.export_templates_selected_one' => '1 template selected',
 			'versions.export_templates_selected_other' => '{{count}} templates selected',

@@ -37,6 +37,11 @@ pub async fn pick_image_file() -> Option<String> {
     show(|d| d.add_filter("Images", &["png", "svg", "jpg", "jpeg", "webp"]).pick_file()).await
 }
 
+/// One file on every system, for programs that are not app bundles.
+pub async fn pick_program_file() -> Option<String> {
+    show(|d| d.pick_file()).await
+}
+
 pub async fn pick_executable() -> Option<String> {
     #[cfg(target_os = "macos")]
     return show(|d| d.pick_folder()).await;

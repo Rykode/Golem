@@ -104,6 +104,7 @@ const _settingsSearchItems = [
   ('reset_settings', 'advanced'),
   ('delete_app_data', 'advanced'),
   ('check_updates', 'advanced'),
+  ('usage_ping', 'advanced'),
   ('show_support_button', 'advanced'),
   ('show_star_button', 'advanced'),
   ('discord_rpc_enabled', 'integrations'),

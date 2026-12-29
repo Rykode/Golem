@@ -185,10 +185,6 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     final debug = debugUnlocked.value;
     final categories = settingsRail(debug: debug);
     final cat = !debug && _cat == 'debug' ? 'appearance' : _cat;
-    FaIconData? activeIcon;
-    for (final c in categories) {
-      if (c.$1 == cat) activeIcon = c.$2;
-    }
     final insets = GhViewInsets.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -281,7 +277,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _CategoryHeader(icon: activeIcon, label: settingsCategoryLabel(cat)),
+                          _CategoryHeader(label: settingsCategoryLabel(cat)),
                           Expanded(
                             child: GhOverlayScrollArea(
                               hideThumb: !settings.showScrollbars,
@@ -419,36 +415,24 @@ class _VersionButton extends StatelessWidget {
 }
 
 class _CategoryHeader extends StatelessWidget {
-  const _CategoryHeader({required this.icon, required this.label});
+  const _CategoryHeader({required this.label});
 
-  final FaIconData? icon;
   final String label;
 
   @override
   Widget build(BuildContext context) {
     final theme = GhTheme.of(context);
-    final glyph = icon;
     return Container(
       padding: EdgeInsets.fromLTRB(theme.space(5), theme.space(4), theme.space(5), theme.space(3)),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: theme.line.withValues(alpha: 0.6))),
       ),
-      child: Row(
-        spacing: theme.space(1.5),
-        children: [
-          if (glyph != null)
-            ExcludeSemantics(
-              child: GhIcon(glyph, size: theme.space(5), color: theme.accentBright),
-            ),
-          Flexible(
-            child: Text(
-              label.toUpperCase(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.text(size: GhTextSize.x3l, weight: FontWeight.w900, color: theme.mutedText(), lineHeight: 1.25),
-            ),
-          ),
-        ],
+      child: Text(
+        label,
+        key: const ValueKey('settings-category-title'),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.text(size: GhTextSize.xl, weight: GhWeight.medium),
       ),
     );
   }

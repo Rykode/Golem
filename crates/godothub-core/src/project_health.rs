@@ -1011,11 +1011,11 @@ pub(crate) fn diagnose_local(
     })
 }
 
-fn require_closed(app: &AppHandle, project: &Project) -> Result<(), String> {
+pub(crate) fn require_closed(app: &AppHandle, project: &Project) -> Result<(), String> {
     if crate::projects::tracked_pid(app, &project.id).is_some()
         || project.session_started_at_ms.is_some()
     {
-        return Err("Close this project in Godot before applying this fix.".into());
+        return Err("Close this project in Godot before changing its files.".into());
     }
     let running = crate::process::find_running_godot_processes().map_err(|_| {
         "Could not verify that Godot is closed. Try again after closing the editor."
@@ -1024,7 +1024,7 @@ fn require_closed(app: &AppHandle, project: &Project) -> Result<(), String> {
         .iter()
         .any(|p| same_project_path(Path::new(&p.project_path), Path::new(&project.path)))
     {
-        return Err("Close this project in Godot before applying this fix.".into());
+        return Err("Close this project in Godot before changing its files.".into());
     }
     Ok(())
 }

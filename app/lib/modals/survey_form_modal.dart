@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
 import '../survey/survey.dart';
+import '../survey/survey_admin.dart';
 import '../ui/controls/checkbox.dart';
 import '../ui/controls/text_input.dart';
 import '../ui/core/button.dart';
@@ -107,7 +108,11 @@ class _SurveyFormModalState extends State<SurveyFormModal> {
             options: [
               for (final o in (q['options'] as List<Object?>? ?? const []))
                 if (o is Map<String, Object?>)
-                  _OptionDraft(id: o['id'] as String?, label: (o['label'] as String?) ?? '', description: (o['description'] as String?) ?? ''),
+                  _OptionDraft(
+                    id: o['id'] as String?,
+                    label: (o['label'] as String?) ?? '',
+                    description: (o['description'] as String?) ?? '',
+                  ),
             ],
           ),
         );
@@ -132,13 +137,17 @@ class _SurveyFormModalState extends State<SurveyFormModal> {
 
   (Map<String, Object?>?, String?) _build() {
     final id = _id.text.trim();
-    if (!_idPattern.hasMatch(id)) return (null, 'The survey id may only use letters, numbers, "_", "." and "-" (max 64).');
+    // "." and ".." match the pattern but vanish from the request path.
+    if (!_idPattern.hasMatch(id) || id == '.' || id == '..')
+      return (null, 'The survey id may only use letters, numbers, "_", "." and "-" (max 64).');
     if (_title.text.trim().isEmpty) return (null, 'Add a title.');
     final expires = _expires.text.trim();
-    if (expires.isNotEmpty && DateTime.tryParse(expires) == null) return (null, 'Expires must be a date like 2027-03-01, or empty.');
     if (_questions.isEmpty) return (null, 'Add at least one question.');
 
-    final usedQuestionIds = {for (final q in _questions) if (q.id != null) q.id!};
+    final usedQuestionIds = {
+      for (final q in _questions)
+        if (q.id != null) q.id!,
+    };
     final questions = <Map<String, Object?>>[];
     for (final (i, q) in _questions.indexed) {
       final text = q.text.text.trim();
@@ -149,7 +158,10 @@ class _SurveyFormModalState extends State<SurveyFormModal> {
         continue;
       }
       if (q.options.length < 2) return (null, 'Question ${i + 1} needs at least 2 options.');
-      final usedOptionIds = {for (final o in q.options) if (o.id != null) o.id!};
+      final usedOptionIds = {
+        for (final o in q.options)
+          if (o.id != null) o.id!,
+      };
       final options = <Map<String, Object?>>[];
       for (final (j, o) in q.options.indexed) {
         final label = o.label.text.trim();
@@ -168,6 +180,8 @@ class _SurveyFormModalState extends State<SurveyFormModal> {
       if (expires.isNotEmpty) 'expires': expires,
       'questions': questions,
     };
+    final problem = surveyLimitProblem(survey);
+    if (problem != null) return (null, problem);
     if (Survey.tryParse(survey) == null) return (null, 'This survey is not valid.');
     return (survey, null);
   }
@@ -233,7 +247,10 @@ class _SurveyFormModalState extends State<SurveyFormModal> {
           Row(
             spacing: theme.space(3),
             children: [
-              Text('Question ${index + 1}', style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: theme.muted)),
+              Text(
+                'Question ${index + 1}',
+                style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: theme.muted),
+              ),
               GhSegmented(
                 value: isChoice ? 'choice' : 'text',
                 options: [ghSegment('choice', 'Choice'), ghSegment('text', 'Text')],
@@ -301,7 +318,9 @@ class _SurveyFormModalState extends State<SurveyFormModal> {
           children: [
             GhLabelledField(
               label: 'Survey id',
-              hint: _isNew ? 'Unique. Each install sees a survey id once, so use a new id for a new survey.' : 'The id cannot change after saving.',
+              hint: _isNew
+                  ? 'Unique. Each install sees a survey id once, so use a new id for a new survey.'
+                  : 'The id cannot change after saving.',
               child: GhTextInput(controller: _id, enabled: _isNew && !_busy, mono: true),
             ),
             GhLabelledField(

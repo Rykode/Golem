@@ -392,6 +392,61 @@ pub fn get_project_console(app: AppHandle, id: String, since: Option<u64>) -> Co
     }
 }
 
+const CRASH_LOG_LINES: usize = 500;
+const CRASH_ERROR_LINES: usize = 10;
+
+/// What a crash notice keeps of a run's output, already redacted.
+#[derive(Debug, Clone, Default)]
+pub struct CrashLog {
+    pub log: String,
+    pub errors: String,
+}
+
+/// The newest Godot error lines with the `at:` line under each, or the last lines when none is marked.
+fn error_lines(lines: &[String]) -> Vec<&str> {
+    const MARKERS: [&str; 4] = ["ERROR:", "SCRIPT ERROR:", "CrashHandlerException", "handle_crash:"];
+    let mut picked = Vec::new();
+    let mut after_error = false;
+    for line in lines {
+        let marked = MARKERS.iter().any(|marker| line.contains(marker));
+        if marked || (after_error && line.trim_start().starts_with("at:")) {
+            picked.push(line.as_str());
+        }
+        after_error = marked;
+    }
+    if picked.is_empty() {
+        picked = lines.iter().map(String::as_str).filter(|line| !line.trim().is_empty()).collect();
+    }
+    picked.split_off(picked.len().saturating_sub(CRASH_ERROR_LINES))
+}
+
+fn crash_log_from(path: &Path, buffered: impl FnOnce() -> Vec<String>) -> CrashLog {
+    let (mut lines, _) = read_log_tail(path);
+    // The file is emptied once it outgrows its limit; the console still holds what came before.
+    let held = buffered();
+    if held.len() > lines.len() {
+        lines = held;
+    }
+    let tail = &lines[lines.len().saturating_sub(CRASH_LOG_LINES)..];
+    // Line by line: across a line break a redaction pattern can swallow the next line's error marker.
+    let redact = |lines: Vec<&str>| lines.into_iter().map(crate::diagnostics::redact).collect::<Vec<_>>().join("\n");
+    CrashLog {
+        log: redact(tail.iter().map(String::as_str).collect()),
+        errors: redact(error_lines(&lines)),
+    }
+}
+
+/// Only meaningful for a run that used the in-app console: an older log may still be on disk otherwise.
+pub fn crash_log(app: &AppHandle, id: &str) -> CrashLog {
+    crash_log_from(&log_path(app, id), || {
+        let Some(state) = app.try_state::<ConsoleBuffers>() else {
+            return Vec::new();
+        };
+        let map = state.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        map.get(id).map(|entry| entry.lines.iter().map(|line| line.text.clone()).collect()).unwrap_or_default()
+    })
+}
+
 pub fn clear_project_console(app: AppHandle, id: String) {
     let Some(state) = app.try_state::<ConsoleBuffers>() else {
         return;
@@ -643,5 +698,41 @@ mod buffer_cap_tests {
         assert_eq!(entry.next_seq, 1000);
         entry.clear();
         assert_eq!(entry.buffered_bytes, 0);
+    }
+}
+
+#[cfg(test)]
+mod crash_log_tests {
+    use super::*;
+
+    fn lines(text: &str) -> Vec<String> {
+        text.lines().map(str::to_string).collect()
+    }
+
+    #[test]
+    fn error_lines_are_preferred_and_keep_their_location() {
+        let output = lines("Godot Engine\nERROR: boom\n   at: run (main.gd:3)\nidle\nSCRIPT ERROR: bad call\nbye");
+        assert_eq!(error_lines(&output), ["ERROR: boom", "   at: run (main.gd:3)", "SCRIPT ERROR: bad call"]);
+    }
+
+    #[test]
+    fn unmarked_output_falls_back_to_its_last_lines() {
+        let output: Vec<String> = (0..25).map(|n| format!("line {n}")).chain([String::new()]).collect();
+        let picked = error_lines(&output);
+        assert_eq!((picked.len(), picked[0], picked[9]), (CRASH_ERROR_LINES, "line 15", "line 24"));
+        assert!(error_lines(&[]).is_empty());
+    }
+
+    #[test]
+    fn the_kept_log_is_redacted() {
+        let path = std::env::temp_dir().join(format!("gh_crash_log_{}.log", std::process::id()));
+        std::fs::write(&path, "start\nUnexpected token:\nERROR: push failed for ana@example.com token=hunter22\n").unwrap();
+        let crash = crash_log_from(&path, Vec::new);
+        assert!(crash.log.starts_with("start\n") && crash.errors.starts_with("ERROR:"), "{}", crash.log);
+        for text in [&crash.log, &crash.errors] {
+            assert!(!text.contains("ana@example.com") && !text.contains("hunter22"), "{text}");
+        }
+        let _ = std::fs::remove_file(&path);
+        assert_eq!(crash_log_from(&path, || vec!["kept".to_string()]).log, "kept");
     }
 }

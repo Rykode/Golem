@@ -8,8 +8,9 @@ import 'error.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `installer_from`, `log_line`, `set_pending`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `acquire`, `installer_from`, `log_line`, `set_pending`
+// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `DownloadGuard`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `drop`, `from`, `from`
 
 void setAppVersion({required String version}) =>
     RustLib.instance.api.crateApiUpdaterSetAppVersion(version: version);

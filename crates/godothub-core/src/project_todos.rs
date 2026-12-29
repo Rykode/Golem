@@ -233,6 +233,34 @@ pub fn save_project_todos(
     save_in(&active_dir(&app), &project_id, todos)
 }
 
+fn add_in(dir: &Path, project_id: &str, title: String, description: String) -> Result<(), String> {
+    let todo = ProjectTodo {
+        id: Uuid::new_v4().to_string(),
+        title,
+        status: TodoStatus::Todo,
+        area: crate::models::TodoArea::Programming,
+        due_date: None,
+        description: Some(description).filter(|text| !text.is_empty()),
+        created_at: chrono::Utc::now().to_rfc3339(),
+        number: None,
+        link: None,
+        source: None,
+        closed_by: None,
+        priority: None,
+        checklist: Vec::new(),
+        completed_at: None,
+    };
+    edit_project_todos(dir, project_id, |todos, _| todos.push(todo)).map(|_| ())
+}
+
+/// Appends one to-do in a single write, so an open list saved meanwhile is not read and written back.
+pub fn add_project_todo(app: AppHandle, project_id: String, title: String, description: String) -> Result<(), String> {
+    if !crate::projects::read_projects(&app).iter().any(|project| project.id == project_id) {
+        return Err("That project is in another workspace. Switch to it and add the to-do there.".into());
+    }
+    add_in(&active_dir(&app), &project_id, title, description)
+}
+
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
@@ -263,6 +291,19 @@ pub(crate) mod tests {
             checklist: Vec::new(),
             completed_at: None,
         }
+    }
+
+    #[test]
+    fn a_crash_todo_is_appended_without_touching_the_rest() {
+        let dir = temp_dir("crash");
+        save_in(&dir, "p", vec![todo("1", "First")]).unwrap();
+        add_in(&dir, "p", "Crash".into(), "ERROR: boom".into()).unwrap();
+        add_in(&dir, "p", "Silent".into(), String::new()).unwrap();
+        let todos = list_in(&dir, "p").unwrap();
+        assert_eq!(todos.iter().map(|t| t.title.as_str()).collect::<Vec<_>>(), ["First", "Crash", "Silent"]);
+        assert_eq!(todos[1].description.as_deref(), Some("ERROR: boom"));
+        assert_eq!((todos[1].number, todos[2].description.clone()), (Some(2), None));
+        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]

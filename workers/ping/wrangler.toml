@@ -1,0 +1,13 @@
+name = "golem-ping"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# Secret (never put it in this file):
+#   npx wrangler secret put ADMIN_TOKEN
+
+# Create with: npx wrangler d1 create golem-ping
+# then paste the returned database_id below and apply schema.sql (see README).
+[[d1_databases]]
+binding = "DB"
+database_name = "golem-ping"
+database_id = "63c2c4f1-30f7-4dbe-84f4-bfe2a4ccfbad"

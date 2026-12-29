@@ -12,9 +12,33 @@ String? readSurveyAdminToken([UiPrefsStore? prefs]) {
   return value == null || value.isEmpty ? null : value;
 }
 
-void saveSurveyAdminToken(String token, [UiPrefsStore? prefs]) => (prefs ?? UiPrefsStore.instance).setItem(surveyAdminTokenKey, token.trim());
+void saveSurveyAdminToken(String token, [UiPrefsStore? prefs]) =>
+    (prefs ?? UiPrefsStore.instance).setItem(surveyAdminTokenKey, token.trim());
 
 void forgetSurveyAdminToken([UiPrefsStore? prefs]) => (prefs ?? UiPrefsStore.instance).removeItem(surveyAdminTokenKey);
+
+/// The first field the relay would refuse (`validateSurvey` in workers/survey-relay), or null.
+String? surveyLimitProblem(Map<String, Object?> survey) {
+  String? tooLong(String field, Object? value, int max) =>
+      value is String && value.length > max ? '$field is ${value.length} characters; the limit is $max.' : null;
+
+  var problem = tooLong('The title', survey['title'], 100) ?? tooLong('The intro', survey['intro'], surveyMaxText);
+  final expires = survey['expires'];
+  if (problem == null && expires is String) {
+    final date = DateTime.tryParse(expires);
+    // Round-trip: DateTime rolls 2027-02-30 over into March instead of failing.
+    if (date == null || date.toIso8601String().split('T').first != expires) problem = 'Expires must be a date like 2027-03-01, or empty.';
+  }
+  for (final (i, q) in (survey['questions']! as List).cast<Map<String, Object?>>().indexed) {
+    problem ??= tooLong('Question ${i + 1}', q['text'], 200);
+    if ((q['options'] as List? ?? const []).length > 8) problem ??= 'Question ${i + 1} has more than 8 options.';
+    for (final (j, o) in (q['options'] as List? ?? const []).cast<Map<String, Object?>>().indexed) {
+      final option = 'of option ${j + 1} of question ${i + 1}';
+      problem ??= tooLong('The label $option', o['label'], 100) ?? tooLong('The description $option', o['description'], 200);
+    }
+  }
+  return problem;
+}
 
 typedef SurveyAdminList = ({String? active, List<Map<String, Object?>> surveys});
 
@@ -76,7 +100,10 @@ class SurveyAdminClient {
     final data = await _call('GET', '/admin/surveys') as Map<String, Object?>;
     return (
       active: data['active'] as String?,
-      surveys: [for (final s in (data['surveys'] as List<Object?>? ?? const [])) if (s is Map<String, Object?>) s],
+      surveys: [
+        for (final s in (data['surveys'] as List<Object?>? ?? const []))
+          if (s is Map<String, Object?>) s,
+      ],
     );
   }
 

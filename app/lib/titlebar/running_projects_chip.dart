@@ -192,8 +192,8 @@ class _RunningProjectsChipState extends ConsumerState<RunningProjectsChip> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                margin: const EdgeInsets.only(bottom: 4),
+                padding: EdgeInsets.symmetric(horizontal: tokens.space(10), vertical: tokens.space(8)),
+                margin: EdgeInsets.only(bottom: tokens.space(4)),
                 decoration: BoxDecoration(
                   border: Border(bottom: BorderSide(color: tokens.line.withValues(alpha: 0.5))),
                 ),
@@ -204,7 +204,7 @@ class _RunningProjectsChipState extends ConsumerState<RunningProjectsChip> {
                       context.tr.common.running,
                       style: TextStyle(fontSize: tokens.font(TbFontSize.xs), fontWeight: FontWeight.w600, color: tokens.muted),
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: tokens.space(2)),
                     Text(
                       runningProjectsDescription(_running.length, context.tr),
                       style: TextStyle(fontSize: tokens.font(TbFontSize.x3s), color: tokens.mutedText(0.5)),
@@ -300,7 +300,7 @@ class _RunningProjectRowState extends State<_RunningProjectRow> {
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        padding: EdgeInsets.symmetric(horizontal: tokens.space(10), vertical: tokens.space(8)),
         decoration: BoxDecoration(
           color: _hovered ? tokens.raised : Colors.transparent,
           borderRadius: BorderRadius.circular(tokens.itemRadius),
@@ -324,7 +324,7 @@ class _RunningProjectRowState extends State<_RunningProjectRow> {
                         ),
                         child: GhIcon(GhIcons.terminal, size: 14 * tokens.uiScale, color: tokens.mint),
                       ),
-                      const SizedBox(width: 4),
+                      SizedBox(width: tokens.space(4)),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -349,7 +349,7 @@ class _RunningProjectRowState extends State<_RunningProjectRow> {
                 ),
               ),
             ),
-            const SizedBox(width: 4),
+            SizedBox(width: tokens.space(4)),
             TitleBarIconButton(
               key: ValueKey('stop-${project.id}'),
               icon: GhIcons.x,

@@ -1,5 +1,6 @@
 use flutter_rust_bridge::frb;
 
+pub use godothub_core::addons::AddonCheck;
 pub use godothub_core::addons::AddonUpdate;
 pub use godothub_core::current_version::AliasBatchResult;
 pub use godothub_core::current_version::AliasInfo;
@@ -90,11 +91,13 @@ pub use godothub_core::models::InstalledGodotVersion;
 pub use godothub_core::persist::LoadStatus;
 pub use godothub_core::mise::MiseStatus;
 pub use godothub_core::onyx::OnyxStatus;
+pub use godothub_core::itch::ItchPreview;
 pub use godothub_core::models::NewsItem;
 pub use godothub_core::news::NewsResponse;
 pub use godothub_core::project_todos::OpenTodo;
 pub use godothub_core::models::Project;
 pub use godothub_core::addons::ProjectAddon;
+pub use godothub_core::addons::ProjectAddonCheck;
 pub use godothub_core::projects::ProjectFileEntry;
 pub use godothub_core::projects::ProjectSizeInfo;
 pub use godothub_core::models::ProjectTemplate;
@@ -147,6 +150,26 @@ pub struct _AddonUpdate {
     pub update_available: bool,
     pub matched_by: String,
     pub browse_url: Option<String>,
+}
+
+#[frb(mirror(AddonCheck))]
+pub struct _AddonCheck {
+    pub folder: String,
+    pub name: String,
+    pub installed_version: String,
+    pub latest_version: String,
+    pub status: String,
+    pub asset_id: Option<String>,
+    pub title: String,
+    pub matched_by: String,
+}
+
+#[frb(mirror(ProjectAddonCheck))]
+pub struct _ProjectAddonCheck {
+    pub project_id: String,
+    pub project_name: String,
+    pub error: Option<String>,
+    pub addons: Vec<AddonCheck>,
 }
 
 #[frb(mirror(AliasBatchResult))]
@@ -278,6 +301,8 @@ pub struct _AppSettings {
     pub project_todos_enabled: bool,
     pub use_mise: bool,
     pub onyx_enabled: bool,
+    pub itch_enabled: bool,
+    pub butler_path: Option<String>,
     pub disabled_features: Vec<String>,
     pub git_undo: bool,
     pub git_safe_discard: bool,
@@ -888,6 +913,18 @@ pub struct _MiseStatus {
     pub path: Option<String>,
     pub version: Option<String>,
     pub source_url: Option<String>,
+}
+
+#[frb(mirror(ItchPreview))]
+pub struct _ItchPreview {
+    pub path: String,
+    pub is_folder: bool,
+    pub items: u32,
+    pub version: Option<String>,
+    pub platform: String,
+    pub suggested_channel: String,
+    pub butler: Option<String>,
+    pub signed_in: bool,
 }
 
 #[frb(mirror(OnyxStatus))]

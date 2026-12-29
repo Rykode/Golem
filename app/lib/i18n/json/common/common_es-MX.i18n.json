@@ -75,6 +75,22 @@
   "crash_notice_desc": "GOLEM {{version}} stopped without closing normally the last time it ran.",
   "crash_notice_rolled_back": "The update did not start, so GOLEM went back to {{previous}}, the version you had before.",
   "crash_notice_log": "What happened is saved in a log on this computer. A bug report includes it, and you can read everything before you send it.",
+
+  "project_crash_title": "Project closed unexpectedly",
+
+  "project_crash_desc": "{{name}} exited with code {{code}}.",
+
+  "project_crash_open_console": "Open console",
+
+  "project_crash_copy_log": "Copy log",
+
+  "project_crash_add_todo": "Add to to-do list",
+
+  "project_crash_copied": "Log copied",
+
+  "project_crash_todo_added": "Added to the to-do list",
+
+  "project_crash_todo_title": "Crashed with exit code {{code}}",
   "bug_report_log": "Log (personal details removed)",
   "report_bug": "Reportar Bug",
   "app_error_title": "Algo salio mal.",
@@ -436,6 +452,8 @@
   "onboarding_discord_rpc_desc": "Show what you're doing in GOLEM on your Discord profile.",
   "onboarding_check_updates": "Check for updates on startup",
   "onboarding_check_updates_desc": "GOLEM looks for a new version each time it opens. Turn this off to check only when you ask. You can change it later in Settings.",
+  "onboarding_usage_ping": "Señal diaria anónima",
+  "onboarding_usage_ping_desc": "Envía un mensaje al día para saber cuántas personas usan GOLEM: tu sistema operativo, la versión de la app y si es tu primera señal o la primera del mes. Nada que te identifique. Puedes cambiarlo luego en Ajustes.",
   "version_search_placeholder": "Buscando Versiones…",
   "version_no_installed": "Version no instalada. Descarga una version desde abajo o arrastra y suelta aqui la carpeta de la version existente.",
   "version_save_name_aria": "Guardar Nombre",
@@ -617,6 +635,7 @@
   "setting_reset_settings": "Reset Settings",
   "setting_delete_app_data": "Delete App Data",
   "setting_check_updates": "Check for Updates",
+  "setting_usage_ping": "Señal diaria anónima",
   "setting_show_support_button": "Show Support Button",
   "setting_show_star_button": "Show Star Button",
   "setting_discord_rpc_enabled": "Discord Rich Presence",
@@ -960,8 +979,28 @@
     "cancelled": "Export cancelled",
     "cancel_hint": "Partial output files may remain in the output folder.",
     "open_folder": "Open output folder",
+    "play_web": "Play in browser",
+    "stop_web": "Stop server",
+    "web_playing_hint": "A local server on this computer is serving a Web export of this project. It stops when you stop it, play another export or close GOLEM.",
     "onyx_upload": "Upload to Steam with Onyx",
     "onyx_hint": "Onyx opens the project whose content folder holds this export, or offers to create one.",
+    "itch_upload": "Upload to itch.io",
+    "itch_console": "itch.io upload",
+    "itch_checking": "Reading the export…",
+    "itch_target": "itch.io project",
+    "itch_target_hint": "user/game",
+    "itch_channel": "Channel",
+    "itch_source_folder": "Folder to upload",
+    "itch_source_file": "File to upload",
+    "itch_folder_items": "Everything in this folder is uploaded. Items at its top level: {{count}}",
+    "itch_version": "Version {{version}}",
+    "itch_no_version": "No usable version is set in the project settings, so itch.io numbers the build.",
+    "itch_summary": "Upload to {{target}}",
+    "itch_confirm": "Upload",
+    "itch_missing_butler": "butler was not found. Install it, or choose its location in Settings under Integrations.",
+    "itch_get_butler": "How to get butler",
+    "itch_sign_in": "butler does not look signed in. Run butler login in a terminal first.",
+    "itch_index": "itch.io plays HTML games from a file named index.html, and this export has a different name.",
     "overwrite_title": "Replace existing export?",
     "overwrite_description": "An output file already exists at {{path}}. Replace it with this export?",
     "overwrite": "Replace and export",
@@ -1126,6 +1165,44 @@
   "workspace_start_fresh": "Start fresh",
   "workspace_start_fresh_desc": "Walk through setup for this workspace from scratch.",
   "workspace_switched_to": "Switched to",
+  "addon_updates": {
+    "title": "Addon updates",
+    "checking": "Checking addons in every project…",
+    "check_again": "Check again",
+    "error_title": "Could not check addons",
+    "empty": "No addons found in any project",
+    "installed": "Installed {{version}}",
+    "available": "Available {{version}}",
+    "version_unknown": "unknown",
+    "status_update": "Update available",
+    "status_current": "Up to date",
+    "status_unknown": "Source unknown",
+    "status_failed": "Check failed",
+    "status_uncomparable": "Cannot compare versions",
+    "unchecked(plural)": {
+      "one": "${count} addon not checked",
+      "other": "${count} addons not checked"
+    },
+    "unreadable(plural)": {
+      "one": "${count} project could not be read",
+      "other": "${count} projects could not be read"
+    },
+    "update_all": "Update all",
+    "confirm_all_title(plural)": {
+      "one": "Update ${count} addon?",
+      "other": "Update ${count} addons?"
+    },
+    "confirm_shared": "Folders installed from the same download are replaced too: {{folders}}.",
+    "confirm_all_description": "Each addon folder below is replaced with the newer version from the Asset Library, and the old folder is moved to the Trash. Close these projects in Godot first.",
+    "confirm_all_skipped(plural)": {
+      "one": "${count} addon matched only by name is not included. Check the match, then update it on its own.",
+      "other": "${count} addons matched only by name are not included. Check each match, then update them one at a time."
+    },
+    "updated_count(plural)": {
+      "one": "${count} addon updated",
+      "other": "${count} addons updated"
+    }
+  },
   "project_addons": {
     "title": "Addons",
     "loading": "Reading addons…",

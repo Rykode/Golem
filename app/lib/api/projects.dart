@@ -99,6 +99,7 @@ abstract final class ProjectsApi {
 
   static Future<void> stop(String id) => rust.stopProject(id: id);
 
+  static Future<console_rust.CrashLog> crashLog(String id) => console_rust.getCrashLog(id: id);
   static Future<types.ConsoleSnapshot> getConsole(String id, [BigInt? since]) => console_rust.getProjectConsole(id: id, since: since);
 
   static Future<void> clearConsole(String id) => console_rust.clearProjectConsole(id: id);

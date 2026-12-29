@@ -16,5 +16,27 @@ Future<ConsoleSnapshot> getProjectConsole({
 }) =>
     RustLib.instance.api.crateApiConsoleGetProjectConsole(id: id, since: since);
 
+/// The redacted output of the run that just crashed in the in-app console.
+Future<CrashLog> getCrashLog({required String id}) =>
+    RustLib.instance.api.crateApiConsoleGetCrashLog(id: id);
+
 Future<void> clearProjectConsole({required String id}) =>
     RustLib.instance.api.crateApiConsoleClearProjectConsole(id: id);
+
+class CrashLog {
+  final String log;
+  final String errors;
+
+  const CrashLog({required this.log, required this.errors});
+
+  @override
+  int get hashCode => log.hashCode ^ errors.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CrashLog &&
+          runtimeType == other.runtimeType &&
+          log == other.log &&
+          errors == other.errors;
+}

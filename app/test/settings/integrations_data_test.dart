@@ -7,6 +7,7 @@ import 'package:godothub/modals/restore_progress_modal.dart';
 import 'package:godothub/settings/categories/cli_tool_section.dart';
 import 'package:godothub/settings/categories/data_settings.dart';
 import 'package:godothub/settings/categories/integrations_settings.dart';
+import 'package:godothub/settings/categories/itch_setting.dart';
 import 'package:godothub/settings/categories/onyx_setting.dart';
 import 'package:godothub/src/rust/api/types.dart';
 import 'package:godothub/src/ui_prefs.dart';
@@ -99,6 +100,7 @@ void backend({GitAuthState? auth, GistSyncResult? gist, List<Project> projects =
     })
     ..on('crateApiMiseMiseRefreshStatus', () async => const MiseStatus(available: false))
     ..on('crateApiOnyxOnyxStatus', () async => onyx)
+    ..on('crateApiItchFindButler', ({String? chosen}) async => null)
     ..on('crateApiWorkspaceListWorkspaces', () async => const WorkspacesState(workspaces: [], activeId: ''))
     ..on('crateApiProjectsListProjects', () async => projects)
     ..on('crateApiProjectsGetProjectName', ({required String path}) async => null)
@@ -302,6 +304,24 @@ void main() {
       await base.settle(tester);
       expect(container.read(sectionSearchProvider).visible, isEmpty);
       expect(container.read(sectionSearchProvider).noResults, isTrue);
+    });
+
+    testWidgets('itch: needs butler to be turned on, and finds it again after Check again', (tester) async {
+      backend();
+      await pumpCategory(tester, const ItchSetting(), settings: copySettings(baseSettings, setupComplete: true));
+      expect(find.text(ts('itch_not_found')), findsOneWidget);
+      expect(find.text(ts('itch_get')), findsOneWidget);
+      await tester.tap(find.byType(GhToggle));
+      await base.settle(tester);
+      expect(readSettings(tester, ItchSetting).itchEnabled, isFalse);
+
+      rust.on('crateApiItchFindButler', ({String? chosen}) async => 'C:/butler/butler.exe');
+      await tester.tap(find.text(ts('itch_check_again')));
+      await base.settle(tester);
+      expect(find.text(ts('itch_found', args: {'path': 'C:/butler/butler.exe'})), findsOneWidget);
+      await tester.tap(find.byType(GhToggle));
+      await base.settle(tester, 3);
+      expect(readSettings(tester, ItchSetting).itchEnabled, isTrue);
     });
 
     testWidgets('onyx: missing links to the releases, current can be turned on, macOS is unavailable', (tester) async {

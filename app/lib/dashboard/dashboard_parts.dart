@@ -519,7 +519,9 @@ class DashQuickActions extends StatelessWidget {
               height: theme.space(11),
               padding: EdgeInsets.symmetric(horizontal: theme.space(5)),
               borderRadius: radius,
-              color: a.primary ? (states.active ? theme.accentHover : theme.accent) : (states.active ? theme.raised : theme.overlay),
+              color: a.primary
+                  ? (states.active ? theme.accentHover : theme.accent)
+                  : (states.active ? theme.raised : theme.overlay),
               border: Border.all(
                 color: !a.primary && states.active ? theme.accentDim.withValues(alpha: 0.6) : theme.outline.withValues(alpha: 0.5),
               ),

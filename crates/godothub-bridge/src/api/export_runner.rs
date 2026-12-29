@@ -34,3 +34,17 @@ pub async fn open_export_artifact_folder(run_id: String) -> Result<(), CoreError
     let app = app()?;
     crate::lane::serial(move || godothub_core::export_runner::open_export_artifact_folder(app, run_id)).await.map_err(CoreError::from)
 }
+
+pub async fn play_export_in_browser(run_id: String) -> Result<String, CoreError> {
+    let app = app()?;
+    crate::lane::serial(move || godothub_core::export_runner::play_export_in_browser(app, run_id)).await.map_err(CoreError::from)
+}
+
+pub async fn is_export_playing(run_id: String) -> Result<bool, CoreError> {
+    let app = app()?;
+    Ok(crate::lane::serial(move || godothub_core::export_runner::is_export_playing(app, run_id)).await)
+}
+
+pub async fn stop_web_play() {
+    crate::lane::serial(godothub_core::web_play::stop).await
+}

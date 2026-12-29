@@ -65,6 +65,9 @@ Future<Host> pumpSettings(WidgetTester tester, {AppSettings? settings, Widget? b
 
 Finder railItem(String id) => find.byKey(ValueKey('settings-rail:$id'));
 
+Finder categoryTitle(String label) =>
+    find.byWidgetPredicate((w) => w is Text && w.key == const ValueKey('settings-category-title') && w.data == label);
+
 void main() {
   setUpAll(() async {
     await base.loadFont('Inter', ['assets/fonts/inter-latin.ttf']);
@@ -101,28 +104,28 @@ void main() {
       expect(railItem(id), findsOneWidget);
     }
     expect(railItem('debug'), findsNothing);
-    expect(find.text(ts('appearance').toUpperCase()), findsOneWidget);
+    expect(categoryTitle(ts('appearance')), findsOneWidget);
     expect(find.text(ts('theme_preset_label')), findsOneWidget);
 
     await tester.tap(railItem('motion'));
     await base.settle(tester, 3);
-    expect(find.text(ts('motion').toUpperCase()), findsOneWidget);
+    expect(categoryTitle(ts('motion')), findsOneWidget);
     expect(find.text(ts('animation_intensity_label')), findsOneWidget);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await base.settle(tester, 3);
-    expect(find.text(ts('display').toUpperCase()), findsOneWidget);
+    expect(categoryTitle(ts('display')), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await base.settle(tester, 3);
-    expect(find.text(ts('appearance').toUpperCase()), findsOneWidget);
+    expect(categoryTitle(ts('appearance')), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await base.settle(tester, 3);
-    expect(find.text(ts('advanced').toUpperCase()), findsOneWidget);
+    expect(categoryTitle(ts('advanced')), findsOneWidget);
 
     await tester.tap(find.text(ts('app_version_label', args: {'version': '2.0.0'})));
     await base.settle(tester, 3);
-    expect(find.text(ts('credits').toUpperCase()), findsOneWidget);
+    expect(categoryTitle(ts('credits')), findsOneWidget);
   });
 
   testWidgets('search hides unmatched sections, shows the empty state and clears', (tester) async {
@@ -181,12 +184,12 @@ void main() {
   testWidgets('opens the pending category, follows the open-category signal and shows Debug once unlocked', (tester) async {
     setPendingSettingsCategory('accessibility');
     await pumpSettings(tester);
-    expect(find.text(ts('accessibility').toUpperCase()), findsOneWidget);
+    expect(categoryTitle(ts('accessibility')), findsOneWidget);
     expect(find.text(ts('ui_density_label')), findsOneWidget);
 
     AppSignals.emit(openSettingsCategorySignal, 'display');
     await base.settle(tester, 3);
-    expect(find.text(ts('display').toUpperCase()), findsOneWidget);
+    expect(categoryTitle(ts('display')), findsOneWidget);
 
     setDebugUnlocked(true);
     await base.settle(tester, 3);
@@ -194,11 +197,11 @@ void main() {
     expect(find.descendant(of: railItem('debug'), matching: find.text('Debug')), findsOneWidget);
     await tester.tap(railItem('debug'));
     await base.settle(tester, 3);
-    expect(find.text('DEBUG'), findsOneWidget);
+    expect(categoryTitle('Debug'), findsOneWidget);
     setDebugUnlocked(false);
     await base.settle(tester, 3);
     expect(railItem('debug'), findsNothing);
-    expect(find.text(ts('appearance').toUpperCase()), findsOneWidget);
+    expect(categoryTitle(ts('appearance')), findsOneWidget);
   });
 
   testWidgets('the rail with the Debug tab scrolls instead of overflowing in a short window', (tester) async {
@@ -221,7 +224,7 @@ void main() {
     expect(tester.getTopLeft(version), pinned);
     await tester.tap(railItem('debug'));
     await base.settle(tester, 3);
-    expect(find.text('DEBUG'), findsOneWidget);
+    expect(categoryTitle('Debug'), findsOneWidget);
   });
 
   testWidgets('appearance explains when Windows high contrast replaces the theme', (tester) async {

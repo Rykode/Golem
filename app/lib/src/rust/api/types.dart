@@ -7,6 +7,53 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+class AddonCheck {
+  final String folder;
+  final String name;
+  final String installedVersion;
+  final String latestVersion;
+  final String status;
+  final String? assetId;
+  final String title;
+  final String matchedBy;
+
+  const AddonCheck({
+    required this.folder,
+    required this.name,
+    required this.installedVersion,
+    required this.latestVersion,
+    required this.status,
+    this.assetId,
+    required this.title,
+    required this.matchedBy,
+  });
+
+  @override
+  int get hashCode =>
+      folder.hashCode ^
+      name.hashCode ^
+      installedVersion.hashCode ^
+      latestVersion.hashCode ^
+      status.hashCode ^
+      assetId.hashCode ^
+      title.hashCode ^
+      matchedBy.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AddonCheck &&
+          runtimeType == other.runtimeType &&
+          folder == other.folder &&
+          name == other.name &&
+          installedVersion == other.installedVersion &&
+          latestVersion == other.latestVersion &&
+          status == other.status &&
+          assetId == other.assetId &&
+          title == other.title &&
+          matchedBy == other.matchedBy;
+}
+
 class AddonUpdate {
   final String folder;
   final String assetId;
@@ -245,6 +292,8 @@ class AppSettings {
   final bool projectTodosEnabled;
   final bool useMise;
   final bool onyxEnabled;
+  final bool itchEnabled;
+  final String? butlerPath;
   final List<String> disabledFeatures;
   final bool gitUndo;
   final bool gitSafeDiscard;
@@ -360,6 +409,8 @@ class AppSettings {
     required this.projectTodosEnabled,
     required this.useMise,
     required this.onyxEnabled,
+    required this.itchEnabled,
+    this.butlerPath,
     required this.disabledFeatures,
     required this.gitUndo,
     required this.gitSafeDiscard,
@@ -477,6 +528,8 @@ class AppSettings {
       projectTodosEnabled.hashCode ^
       useMise.hashCode ^
       onyxEnabled.hashCode ^
+      itchEnabled.hashCode ^
+      butlerPath.hashCode ^
       disabledFeatures.hashCode ^
       gitUndo.hashCode ^
       gitSafeDiscard.hashCode ^
@@ -596,6 +649,8 @@ class AppSettings {
           projectTodosEnabled == other.projectTodosEnabled &&
           useMise == other.useMise &&
           onyxEnabled == other.onyxEnabled &&
+          itchEnabled == other.itchEnabled &&
+          butlerPath == other.butlerPath &&
           disabledFeatures == other.disabledFeatures &&
           gitUndo == other.gitUndo &&
           gitSafeDiscard == other.gitSafeDiscard &&
@@ -2828,6 +2883,53 @@ class InstalledGodotVersion {
           managedBy == other.managedBy;
 }
 
+class ItchPreview {
+  final String path;
+  final bool isFolder;
+  final int items;
+  final String? version;
+  final String platform;
+  final String suggestedChannel;
+  final String? butler;
+  final bool signedIn;
+
+  const ItchPreview({
+    required this.path,
+    required this.isFolder,
+    required this.items,
+    this.version,
+    required this.platform,
+    required this.suggestedChannel,
+    this.butler,
+    required this.signedIn,
+  });
+
+  @override
+  int get hashCode =>
+      path.hashCode ^
+      isFolder.hashCode ^
+      items.hashCode ^
+      version.hashCode ^
+      platform.hashCode ^
+      suggestedChannel.hashCode ^
+      butler.hashCode ^
+      signedIn.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ItchPreview &&
+          runtimeType == other.runtimeType &&
+          path == other.path &&
+          isFolder == other.isFolder &&
+          items == other.items &&
+          version == other.version &&
+          platform == other.platform &&
+          suggestedChannel == other.suggestedChannel &&
+          butler == other.butler &&
+          signedIn == other.signedIn;
+}
+
 class LargeStagedFile {
   final String path;
   final BigInt size;
@@ -3331,6 +3433,37 @@ class ProjectAddon {
           hasPlugin == other.hasPlugin &&
           enabled == other.enabled &&
           assetId == other.assetId;
+}
+
+class ProjectAddonCheck {
+  final String projectId;
+  final String projectName;
+  final String? error;
+  final List<AddonCheck> addons;
+
+  const ProjectAddonCheck({
+    required this.projectId,
+    required this.projectName,
+    this.error,
+    required this.addons,
+  });
+
+  @override
+  int get hashCode =>
+      projectId.hashCode ^
+      projectName.hashCode ^
+      error.hashCode ^
+      addons.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ProjectAddonCheck &&
+          runtimeType == other.runtimeType &&
+          projectId == other.projectId &&
+          projectName == other.projectName &&
+          error == other.error &&
+          addons == other.addons;
 }
 
 class ProjectFileEntry {
