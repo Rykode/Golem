@@ -152,6 +152,14 @@ class _Translations$common$vi_VN extends Translations$common$en_US {
 	@override String get crash_notice_desc => 'GOLEM {{version}} stopped without closing normally the last time it ran.';
 	@override String get crash_notice_rolled_back => 'The update did not start, so GOLEM went back to {{previous}}, the version you had before.';
 	@override String get crash_notice_log => 'What happened is saved in a log on this computer. A bug report includes it, and you can read everything before you send it.';
+	@override String get project_crash_title => 'Project closed unexpectedly';
+	@override String get project_crash_desc => '{{name}} exited with code {{code}}.';
+	@override String get project_crash_open_console => 'Open console';
+	@override String get project_crash_copy_log => 'Copy log';
+	@override String get project_crash_add_todo => 'Add to to-do list';
+	@override String get project_crash_copied => 'Log copied';
+	@override String get project_crash_todo_added => 'Added to the to-do list';
+	@override String get project_crash_todo_title => 'Crashed with exit code {{code}}';
 	@override String get bug_report_log => 'Log (personal details removed)';
 	@override String get report_bug => 'Báo lỗi';
 	@override String get app_error_title => 'Đã xảy ra lỗi';
@@ -505,6 +513,8 @@ class _Translations$common$vi_VN extends Translations$common$en_US {
 	@override String get onboarding_discord_rpc_desc => 'Show what you\'re doing in GOLEM on your Discord profile.';
 	@override String get onboarding_check_updates => 'Check for updates on startup';
 	@override String get onboarding_check_updates_desc => 'GOLEM looks for a new version each time it opens. Turn this off to check only when you ask. You can change it later in Settings.';
+	@override String get onboarding_usage_ping => 'Tín hiệu ẩn danh hằng ngày';
+	@override String get onboarding_usage_ping_desc => 'Mỗi ngày gửi một tin để đếm số người dùng GOLEM: hệ điều hành, phiên bản ứng dụng và đây có phải lần đầu tiên hoặc lần đầu trong tháng. Không có gì nhận diện bạn. Bạn có thể đổi sau trong Cài đặt.';
 	@override String get version_search_placeholder => 'Tìm phiên bản…';
 	@override String get version_no_installed => 'Chưa cài phiên bản nào. Tải một phiên bản từ bên dưới hoặc kéo thả thư mục phiên bản hiện có vào đây.';
 	@override String get version_save_name_aria => 'Lưu tên';
@@ -682,6 +692,7 @@ class _Translations$common$vi_VN extends Translations$common$en_US {
 	@override String get setting_reset_settings => 'Reset Settings';
 	@override String get setting_delete_app_data => 'Delete App Data';
 	@override String get setting_check_updates => 'Check for Updates';
+	@override String get setting_usage_ping => 'Tín hiệu ẩn danh hằng ngày';
 	@override String get setting_show_support_button => 'Show Support Button';
 	@override String get setting_show_star_button => 'Show Star Button';
 	@override String get setting_discord_rpc_enabled => 'Discord Rich Presence';
@@ -932,6 +943,7 @@ class _Translations$common$vi_VN extends Translations$common$en_US {
 	@override String get workspace_start_fresh => 'Start fresh';
 	@override String get workspace_start_fresh_desc => 'Walk through setup for this workspace from scratch.';
 	@override String get workspace_switched_to => 'Switched to';
+	@override late final _Translations$common$addon_updates$vi_VN addon_updates = _Translations$common$addon_updates$vi_VN._(_root);
 	@override late final _Translations$common$project_addons$vi_VN project_addons = _Translations$common$project_addons$vi_VN._(_root);
 	@override String get reload_confirm_title => 'Reload GOLEM?';
 	@override String get reload_confirm_desc => 'Any unsaved changes in open forms will be lost.';
@@ -1974,6 +1986,7 @@ class _Translations$settings$vi_VN extends Translations$settings$en_US {
 	@override String get empty_hint_projects => 'Chưa thêm thư mục nào, sẽ không quét khi khởi động, và dự án mới sẽ hỏi nơi lưu mỗi lần.';
 	@override String get empty_hint_versions => 'Chưa thêm thư mục nào, sẽ không quét khi khởi động, và tải xuống mới sẽ dùng thư mục dữ liệu ứng dụng.';
 	@override String get check_updates_startup_label => 'Check for updates on startup';
+	@override String get usage_ping_label => 'Tín hiệu ẩn danh hằng ngày';
 	@override String get editor_path_label => 'Code editor';
 	@override String get editor_path_placeholder => 'Path to your editor, e.g. zed (empty: auto-detect)';
 	@override String get editor_path_browse => 'Browse';
@@ -2185,6 +2198,17 @@ class _Translations$settings$vi_VN extends Translations$settings$en_US {
 	@override String get mise_label => 'Use mise for Godot versions';
 	@override String get mise_detected => 'Detected mise {{version}}';
 	@override String get mise_not_found => 'mise was not found on your PATH, so this stays off until you install it.';
+	@override String get itch_title => 'itch.io';
+	@override String get itch_label => 'Upload exports to itch.io with butler';
+	@override String get itch_desc => 'butler is the itch.io upload tool. With this on, a finished export can be uploaded from the Build & Export window. Sign in once with butler login. GOLEM stores no key.';
+	@override String get itch_found => 'butler found at {{path}}';
+	@override String get itch_not_found => 'butler wasn\'t found. Install it or choose its location to turn this on.';
+	@override String get itch_chosen_missing => 'The chosen butler file is missing.';
+	@override String get itch_checking => 'Looking for butler…';
+	@override String get itch_get => 'Get butler';
+	@override String get itch_choose => 'Choose butler';
+	@override String get itch_auto => 'Find automatically';
+	@override String get itch_check_again => 'Check again';
 	@override String get onyx_title => 'Onyx';
 	@override String get onyx_label => 'Upload exports to Steam with Onyx';
 	@override String get onyx_desc => 'Onyx uploads game builds to Steamworks. With this on, a finished export can be opened in Onyx from the Build & Export window.';
@@ -2293,7 +2317,7 @@ class _Translations$settings$vi_VN extends Translations$settings$en_US {
 	@override String get alias_name_reserved => '"{{name}}" is reserved for the GOLEM command line tool.';
 	@override String get alias_name_invalid => 'Use a name without spaces or any of \ / : * ? " < > |.';
 	@override String get alias_name_exists => 'An alias named "{{name}}" already exists.';
-	@override String get survey_thanks => 'Thanks for your feedback!';
+	@override String get survey_thanks => 'Thanks for your feedback';
 }
 
 // Path: todos
@@ -2838,8 +2862,28 @@ class _Translations$common$build_export$vi_VN extends Translations$common$build_
 	@override String get cancelled => 'Export cancelled';
 	@override String get cancel_hint => 'Partial output files may remain in the output folder.';
 	@override String get open_folder => 'Open output folder';
+	@override String get play_web => 'Play in browser';
+	@override String get stop_web => 'Stop server';
+	@override String get web_playing_hint => 'A local server on this computer is serving a Web export of this project. It stops when you stop it, play another export or close GOLEM.';
 	@override String get onyx_upload => 'Upload to Steam with Onyx';
 	@override String get onyx_hint => 'Onyx opens the project whose content folder holds this export, or offers to create one.';
+	@override String get itch_upload => 'Upload to itch.io';
+	@override String get itch_console => 'itch.io upload';
+	@override String get itch_checking => 'Reading the export…';
+	@override String get itch_target => 'itch.io project';
+	@override String get itch_target_hint => 'user/game';
+	@override String get itch_channel => 'Channel';
+	@override String get itch_source_folder => 'Folder to upload';
+	@override String get itch_source_file => 'File to upload';
+	@override String get itch_folder_items => 'Everything in this folder is uploaded. Items at its top level: {{count}}';
+	@override String get itch_version => 'Version {{version}}';
+	@override String get itch_no_version => 'No usable version is set in the project settings, so itch.io numbers the build.';
+	@override String get itch_summary => 'Upload to {{target}}';
+	@override String get itch_confirm => 'Upload';
+	@override String get itch_missing_butler => 'butler was not found. Install it, or choose its location in Settings under Integrations.';
+	@override String get itch_get_butler => 'How to get butler';
+	@override String get itch_sign_in => 'butler does not look signed in. Run butler login in a terminal first.';
+	@override String get itch_index => 'itch.io plays HTML games from a file named index.html, and this export has a different name.';
 	@override String get overwrite_title => 'Replace existing export?';
 	@override String get overwrite_description => 'An output file already exists at {{path}}. Replace it with this export?';
 	@override String get overwrite => 'Replace and export';
@@ -2861,6 +2905,51 @@ class _Translations$common$build_export$vi_VN extends Translations$common$build_
 	@override String get tool_reason_engine_missing => 'Install this project\'s Godot version to run tests.';
 	@override String get tool_reason_no_test_folder => 'Add a test or tests folder for gdUnit4.';
 	@override String get tool_reason_not_installed => 'Not found on PATH. Install it with: pip install gdtoolkit';
+}
+
+// Path: common.addon_updates
+class _Translations$common$addon_updates$vi_VN extends Translations$common$addon_updates$en_US {
+	_Translations$common$addon_updates$vi_VN._(TranslationsViVn root) : this._root = root, super.internal(root);
+
+	final TranslationsViVn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Addon updates';
+	@override String get checking => 'Checking addons in every project…';
+	@override String get check_again => 'Check again';
+	@override String get error_title => 'Could not check addons';
+	@override String get empty => 'No addons found in any project';
+	@override String get installed => 'Installed {{version}}';
+	@override String get available => 'Available {{version}}';
+	@override String get version_unknown => 'unknown';
+	@override String get status_update => 'Update available';
+	@override String get status_current => 'Up to date';
+	@override String get status_unknown => 'Source unknown';
+	@override String get status_failed => 'Check failed';
+	@override String get status_uncomparable => 'Cannot compare versions';
+	@override String unchecked({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('vi'))(count,
+		one: '${count} addon not checked',
+		other: '${count} addons not checked',
+	);
+	@override String unreadable({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('vi'))(count,
+		one: '${count} project could not be read',
+		other: '${count} projects could not be read',
+	);
+	@override String get update_all => 'Update all';
+	@override String confirm_all_title({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('vi'))(count,
+		one: 'Update ${count} addon?',
+		other: 'Update ${count} addons?',
+	);
+	@override String get confirm_shared => 'Folders installed from the same download are replaced too: {{folders}}.';
+	@override String get confirm_all_description => 'Each addon folder below is replaced with the newer version from the Asset Library, and the old folder is moved to the Trash. Close these projects in Godot first.';
+	@override String confirm_all_skipped({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('vi'))(count,
+		one: '${count} addon matched only by name is not included. Check the match, then update it on its own.',
+		other: '${count} addons matched only by name are not included. Check each match, then update them one at a time.',
+	);
+	@override String updated_count({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('vi'))(count,
+		one: '${count} addon updated',
+		other: '${count} addons updated',
+	);
 }
 
 // Path: common.project_addons
@@ -2994,6 +3083,14 @@ extension on TranslationsViVn {
 			'common.crash_notice_desc' => 'GOLEM {{version}} stopped without closing normally the last time it ran.',
 			'common.crash_notice_rolled_back' => 'The update did not start, so GOLEM went back to {{previous}}, the version you had before.',
 			'common.crash_notice_log' => 'What happened is saved in a log on this computer. A bug report includes it, and you can read everything before you send it.',
+			'common.project_crash_title' => 'Project closed unexpectedly',
+			'common.project_crash_desc' => '{{name}} exited with code {{code}}.',
+			'common.project_crash_open_console' => 'Open console',
+			'common.project_crash_copy_log' => 'Copy log',
+			'common.project_crash_add_todo' => 'Add to to-do list',
+			'common.project_crash_copied' => 'Log copied',
+			'common.project_crash_todo_added' => 'Added to the to-do list',
+			'common.project_crash_todo_title' => 'Crashed with exit code {{code}}',
 			'common.bug_report_log' => 'Log (personal details removed)',
 			'common.report_bug' => 'Báo lỗi',
 			'common.app_error_title' => 'Đã xảy ra lỗi',
@@ -3338,6 +3435,8 @@ extension on TranslationsViVn {
 			'common.onboarding_discord_rpc_desc' => 'Show what you\'re doing in GOLEM on your Discord profile.',
 			'common.onboarding_check_updates' => 'Check for updates on startup',
 			'common.onboarding_check_updates_desc' => 'GOLEM looks for a new version each time it opens. Turn this off to check only when you ask. You can change it later in Settings.',
+			'common.onboarding_usage_ping' => 'Tín hiệu ẩn danh hằng ngày',
+			'common.onboarding_usage_ping_desc' => 'Mỗi ngày gửi một tin để đếm số người dùng GOLEM: hệ điều hành, phiên bản ứng dụng và đây có phải lần đầu tiên hoặc lần đầu trong tháng. Không có gì nhận diện bạn. Bạn có thể đổi sau trong Cài đặt.',
 			'common.version_search_placeholder' => 'Tìm phiên bản…',
 			'common.version_no_installed' => 'Chưa cài phiên bản nào. Tải một phiên bản từ bên dưới hoặc kéo thả thư mục phiên bản hiện có vào đây.',
 			'common.version_save_name_aria' => 'Lưu tên',
@@ -3412,6 +3511,8 @@ extension on TranslationsViVn {
 			'common.bug_report_diagnostics_hint' => 'Tự động thu thập · được đưa vào báo cáo',
 			'common.bug_report_copied' => 'Đã sao chép!',
 			'common.bug_report_copy_log' => 'Sao chép báo cáo',
+			_ => null,
+		} ?? switch (path) {
 			'common.bug_report_download_log' => 'Tải báo cáo',
 			'common.bug_report_open_github' => 'Tạo Issue trên GitHub',
 			'common.check_updates_title_modal' => 'Kiểm tra cập nhật',
@@ -3422,8 +3523,6 @@ extension on TranslationsViVn {
 			'common.check_updates_rate_limited' => 'Đã đạt giới hạn tốc độ GitHub',
 			'common.check_updates_token_rejected' => 'Token GitHub bị từ chối',
 			'common.check_updates_rate_limited_hint' => 'GitHub chỉ cho phép 60 yêu cầu ẩn danh mỗi giờ, chia sẻ với mọi người trên mạng của bạn. Thêm personal access token trong Cài đặt sẽ nâng lên 5.000 mỗi giờ và cũng dùng để lấy phiên bản Godot.',
-			_ => null,
-		} ?? switch (path) {
 			'common.check_updates_rate_limited_token_hint' => 'Token GitHub đã lưu bị từ chối. Có thể đã hết hạn hoặc bị thu hồi. Kiểm tra trong Cài đặt và thay thế nếu cần.',
 			'common.check_updates_add_token' => 'Thêm token GitHub',
 			'common.check_updates_open_token_settings' => 'Mở cài đặt Token',
@@ -3513,6 +3612,7 @@ extension on TranslationsViVn {
 			'common.setting_reset_settings' => 'Reset Settings',
 			'common.setting_delete_app_data' => 'Delete App Data',
 			'common.setting_check_updates' => 'Check for Updates',
+			'common.setting_usage_ping' => 'Tín hiệu ẩn danh hằng ngày',
 			'common.setting_show_support_button' => 'Show Support Button',
 			'common.setting_show_star_button' => 'Show Star Button',
 			'common.setting_discord_rpc_enabled' => 'Discord Rich Presence',
@@ -3829,8 +3929,28 @@ extension on TranslationsViVn {
 			'common.build_export.cancelled' => 'Export cancelled',
 			'common.build_export.cancel_hint' => 'Partial output files may remain in the output folder.',
 			'common.build_export.open_folder' => 'Open output folder',
+			'common.build_export.play_web' => 'Play in browser',
+			'common.build_export.stop_web' => 'Stop server',
+			'common.build_export.web_playing_hint' => 'A local server on this computer is serving a Web export of this project. It stops when you stop it, play another export or close GOLEM.',
 			'common.build_export.onyx_upload' => 'Upload to Steam with Onyx',
 			'common.build_export.onyx_hint' => 'Onyx opens the project whose content folder holds this export, or offers to create one.',
+			'common.build_export.itch_upload' => 'Upload to itch.io',
+			'common.build_export.itch_console' => 'itch.io upload',
+			'common.build_export.itch_checking' => 'Reading the export…',
+			'common.build_export.itch_target' => 'itch.io project',
+			'common.build_export.itch_target_hint' => 'user/game',
+			'common.build_export.itch_channel' => 'Channel',
+			'common.build_export.itch_source_folder' => 'Folder to upload',
+			'common.build_export.itch_source_file' => 'File to upload',
+			'common.build_export.itch_folder_items' => 'Everything in this folder is uploaded. Items at its top level: {{count}}',
+			'common.build_export.itch_version' => 'Version {{version}}',
+			'common.build_export.itch_no_version' => 'No usable version is set in the project settings, so itch.io numbers the build.',
+			'common.build_export.itch_summary' => 'Upload to {{target}}',
+			'common.build_export.itch_confirm' => 'Upload',
+			'common.build_export.itch_missing_butler' => 'butler was not found. Install it, or choose its location in Settings under Integrations.',
+			'common.build_export.itch_get_butler' => 'How to get butler',
+			'common.build_export.itch_sign_in' => 'butler does not look signed in. Run butler login in a terminal first.',
+			'common.build_export.itch_index' => 'itch.io plays HTML games from a file named index.html, and this export has a different name.',
 			'common.build_export.overwrite_title' => 'Replace existing export?',
 			'common.build_export.overwrite_description' => 'An output file already exists at {{path}}. Replace it with this export?',
 			'common.build_export.overwrite' => 'Replace and export',
@@ -3905,6 +4025,8 @@ extension on TranslationsViVn {
 			'common.n_projects_one' => '{{count}} dự án',
 			'common.n_projects_other' => '{{count}} dự án',
 			'common.vault_item_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('vi'))(count, other: 'Items', ), 
+			_ => null,
+		} ?? switch (path) {
 			'common.vault_item_count_one' => 'Item',
 			'common.vault_item_count_other' => 'Items',
 			'common.vault_search_placeholder' => 'Search vault…',
@@ -3936,8 +4058,6 @@ extension on TranslationsViVn {
 			'common.vault_add_btn' => 'Add to Project',
 			'common.vault_add_title' => 'Add from Vault',
 			'common.vault_target_project_label' => 'Target Project',
-			_ => null,
-		} ?? switch (path) {
 			'common.vault_target_projects_label' => 'Target Projects',
 			'common.vault_adding' => 'Adding…',
 			'common.vault_overwrite_btn' => 'Overwrite files',
@@ -3964,6 +4084,27 @@ extension on TranslationsViVn {
 			'common.workspace_start_fresh' => 'Start fresh',
 			'common.workspace_start_fresh_desc' => 'Walk through setup for this workspace from scratch.',
 			'common.workspace_switched_to' => 'Switched to',
+			'common.addon_updates.title' => 'Addon updates',
+			'common.addon_updates.checking' => 'Checking addons in every project…',
+			'common.addon_updates.check_again' => 'Check again',
+			'common.addon_updates.error_title' => 'Could not check addons',
+			'common.addon_updates.empty' => 'No addons found in any project',
+			'common.addon_updates.installed' => 'Installed {{version}}',
+			'common.addon_updates.available' => 'Available {{version}}',
+			'common.addon_updates.version_unknown' => 'unknown',
+			'common.addon_updates.status_update' => 'Update available',
+			'common.addon_updates.status_current' => 'Up to date',
+			'common.addon_updates.status_unknown' => 'Source unknown',
+			'common.addon_updates.status_failed' => 'Check failed',
+			'common.addon_updates.status_uncomparable' => 'Cannot compare versions',
+			'common.addon_updates.unchecked' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('vi'))(count, one: '${count} addon not checked', other: '${count} addons not checked', ), 
+			'common.addon_updates.unreadable' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('vi'))(count, one: '${count} project could not be read', other: '${count} projects could not be read', ), 
+			'common.addon_updates.update_all' => 'Update all',
+			'common.addon_updates.confirm_all_title' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('vi'))(count, one: 'Update ${count} addon?', other: 'Update ${count} addons?', ), 
+			'common.addon_updates.confirm_shared' => 'Folders installed from the same download are replaced too: {{folders}}.',
+			'common.addon_updates.confirm_all_description' => 'Each addon folder below is replaced with the newer version from the Asset Library, and the old folder is moved to the Trash. Close these projects in Godot first.',
+			'common.addon_updates.confirm_all_skipped' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('vi'))(count, one: '${count} addon matched only by name is not included. Check the match, then update it on its own.', other: '${count} addons matched only by name are not included. Check each match, then update them one at a time.', ), 
+			'common.addon_updates.updated_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('vi'))(count, one: '${count} addon updated', other: '${count} addons updated', ), 
 			'common.project_addons.title' => 'Addons',
 			'common.project_addons.loading' => 'Reading addons…',
 			'common.project_addons.count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('vi'))(count, other: '${count} addons installed', ), 
@@ -4398,6 +4539,8 @@ extension on TranslationsViVn {
 			'git.branch_created' => 'Đã tạo branch.',
 			'git.branch_deleted' => 'Đã xóa branch.',
 			'git.changes_stashed_ok' => 'Đã stash các thay đổi.',
+			_ => null,
+		} ?? switch (path) {
 			'git.stash_applied_ok' => 'Đã apply stash.',
 			'git.stash_popped_ok' => 'Đã pop stash.',
 			'git.stash_dropped_ok' => 'Đã drop stash.',
@@ -4450,8 +4593,6 @@ extension on TranslationsViVn {
 			'git.worktree_branch_placeholder' => 'Branch name (optional)',
 			'git.worktree_created_ok' => 'Worktree created.',
 			'git.worktree_dirty' => 'Uncommitted changes',
-			_ => null,
-		} ?? switch (path) {
 			'git.remove_worktree' => 'Remove worktree',
 			'git.remove_worktree_confirm_desc' => 'Xóa worktree tại {{path}}? Thư mục sẽ bị xóa. Nhánh và các commit được giữ lại.',
 			'git.worktree_removed_ok' => 'Worktree removed.',
@@ -4912,6 +5053,8 @@ extension on TranslationsViVn {
 			'settings.motion' => 'Motion',
 			'settings.data' => 'Data & Backup',
 			'settings.git_auth_title' => 'Đăng nhập bằng {{provider}}',
+			_ => null,
+		} ?? switch (path) {
 			'settings.git_auth_copy_code' => 'Sao chép mã',
 			'settings.git_auth_copy_link' => 'Copy link',
 			'settings.git_auth_waiting' => 'Đang chờ bạn ủy quyền…',
@@ -4958,14 +5101,13 @@ extension on TranslationsViVn {
 			'settings.empty_hint_projects' => 'Chưa thêm thư mục nào, sẽ không quét khi khởi động, và dự án mới sẽ hỏi nơi lưu mỗi lần.',
 			'settings.empty_hint_versions' => 'Chưa thêm thư mục nào, sẽ không quét khi khởi động, và tải xuống mới sẽ dùng thư mục dữ liệu ứng dụng.',
 			'settings.check_updates_startup_label' => 'Check for updates on startup',
+			'settings.usage_ping_label' => 'Tín hiệu ẩn danh hằng ngày',
 			'settings.editor_path_label' => 'Code editor',
 			'settings.editor_path_placeholder' => 'Path to your editor, e.g. zed (empty: auto-detect)',
 			'settings.editor_path_browse' => 'Browse',
 			'settings.naming_convention_label' => 'Quy ước đặt tên thư mục',
 			'settings.naming_keep' => 'Giữ nguyên (My Game)',
 			'settings.naming_kebab' => 'kebab-case (my-game)',
-			_ => null,
-		} ?? switch (path) {
 			'settings.naming_snake' => 'snake_case (my_game)',
 			'settings.naming_camel' => 'camelCase (myGame)',
 			'settings.naming_pascal' => 'PascalCase (MyGame)',
@@ -5157,6 +5299,17 @@ extension on TranslationsViVn {
 			'settings.mise_label' => 'Use mise for Godot versions',
 			'settings.mise_detected' => 'Detected mise {{version}}',
 			'settings.mise_not_found' => 'mise was not found on your PATH, so this stays off until you install it.',
+			'settings.itch_title' => 'itch.io',
+			'settings.itch_label' => 'Upload exports to itch.io with butler',
+			'settings.itch_desc' => 'butler is the itch.io upload tool. With this on, a finished export can be uploaded from the Build & Export window. Sign in once with butler login. GOLEM stores no key.',
+			'settings.itch_found' => 'butler found at {{path}}',
+			'settings.itch_not_found' => 'butler wasn\'t found. Install it or choose its location to turn this on.',
+			'settings.itch_chosen_missing' => 'The chosen butler file is missing.',
+			'settings.itch_checking' => 'Looking for butler…',
+			'settings.itch_get' => 'Get butler',
+			'settings.itch_choose' => 'Choose butler',
+			'settings.itch_auto' => 'Find automatically',
+			'settings.itch_check_again' => 'Check again',
 			'settings.onyx_title' => 'Onyx',
 			'settings.onyx_label' => 'Upload exports to Steam with Onyx',
 			'settings.onyx_desc' => 'Onyx uploads game builds to Steamworks. With this on, a finished export can be opened in Onyx from the Build & Export window.',
@@ -5263,7 +5416,7 @@ extension on TranslationsViVn {
 			'settings.alias_name_reserved' => '"{{name}}" is reserved for the GOLEM command line tool.',
 			'settings.alias_name_invalid' => 'Use a name without spaces or any of \ / : * ? " < > |.',
 			'settings.alias_name_exists' => 'An alias named "{{name}}" already exists.',
-			'settings.survey_thanks' => 'Thanks for your feedback!',
+			'settings.survey_thanks' => 'Thanks for your feedback',
 			'todos.next_steps' => 'Next steps',
 			'todos.saving_tasks' => 'Saving tasks',
 			'todos.pending_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('vi'))(count, other: '${count} pending', ), 
@@ -5414,6 +5567,8 @@ extension on TranslationsViVn {
 			'versions.sort_version_latest' => 'Latest',
 			'versions.sort_version_oldest' => 'Oldest',
 			'versions.sort_version_recently_installed' => 'Recently Installed',
+			_ => null,
+		} ?? switch (path) {
 			'versions.sort_version_oldest_installed' => 'Oldest Installed',
 			'versions.set_as_current' => 'Set as Current',
 			'versions.unset_current' => 'Unset Current',
@@ -5478,8 +5633,6 @@ extension on TranslationsViVn {
 			'versions.export_templates_orphan_delete_desc' => '"{{folder}}" will be deleted from disk.',
 			'versions.export_templates_orphan_deleted' => 'Template folder deleted',
 			'versions.export_templates_choose' => 'Choose export templates',
-			_ => null,
-		} ?? switch (path) {
 			'versions.export_templates_selected' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('vi'))(count, other: '${count} templates selected', ), 
 			'versions.export_templates_selected_one' => '1 template selected',
 			'versions.export_templates_selected_other' => '{{count}} templates selected',

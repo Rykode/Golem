@@ -660,8 +660,9 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
   String _localeDate(String? value) {
     final date = parseJsDate(value)?.toLocal();
     if (date == null) return value ?? '';
-    final material = MaterialLocalizations.of(context);
-    return '${material.formatShortDate(date)}, ${material.formatTimeOfDay(TimeOfDay.fromDateTime(date))}';
+    final settings = ref.read(settingsProvider).value ?? defaultSettings;
+    final day = formatDate(date, LastOpenedDateFormat.parse(settings.lastOpenedDateFormat));
+    return '$day, ${formatTime(date, LastOpenedTimeFormat.parse(settings.lastOpenedTimeFormat))}';
   }
 
   Widget _backdrop(GhTheme theme, String? icon, String displayName) {
@@ -701,33 +702,6 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
                       restAngle: -12,
                       hoverAngle: -3,
                       child: ProjectIconImage(url: icon),
-                    ),
-                  ),
-                ),
-              )
-            else
-              PositionedDirectional(
-                end: -theme.space(3),
-                top: -theme.space(5),
-                child: Opacity(
-                  opacity: theme.projectIconAlpha,
-                  child: ShaderMask(
-                    shaderCallback: mask,
-                    blendMode: BlendMode.dstIn,
-                    child: ProjectBackdropIcon(
-                      hovered: _hovered,
-                      restAngle: -12,
-                      hoverAngle: -3,
-                      grayscale: false,
-                      child: TweenAnimationBuilder<Color?>(
-                        tween: ColorTween(end: _hovered ? theme.accentBright : theme.muted),
-                        duration: GhMotion.of(context).css(GhDurations.iconTransform),
-                        curve: GhCurves.outExpo,
-                        builder: (context, color, _) => Text(
-                          projectInitials(displayName, tileStyle: true),
-                          style: theme.text(weight: FontWeight.w900, color: color, lineHeight: 1).copyWith(fontSize: theme.rem(7)),
-                        ),
-                      ),
                     ),
                   ),
                 ),

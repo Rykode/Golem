@@ -5,6 +5,7 @@ use futures_util::{stream, StreamExt};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::fs;
+use std::future::Future;
 use std::path::{Path, PathBuf};
 use crate::AppHandle;
 
@@ -16,6 +17,9 @@ struct AddonSource {
     revision: Option<u64>,
     #[serde(default)]
     version: String,
+    /// What plugin.cfg said right after the install, to notice a folder changed outside GOLEM.
+    #[serde(default)]
+    plugin_version: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Default)]
@@ -92,6 +96,7 @@ pub(crate) fn record_install(
     let _ = crate::persist::update_json::<AddonSources, _>(&path, |sources| {
         let entry = sources.projects.entry(key).or_default();
         for folder in folders {
+            let cfg = project_dir.join("addons").join(folder).join("plugin.cfg");
             entry.insert(
                 folder.clone(),
                 AddonSource {
@@ -99,6 +104,7 @@ pub(crate) fn record_install(
                     title: detail.title().to_string(),
                     revision: detail.revision(),
                     version: detail.version_string().to_string(),
+                    plugin_version: fs::read_to_string(cfg).ok().map(|text| first(&settings(&text), "version")),
                 },
             );
         }
@@ -184,7 +190,15 @@ fn is_newer(latest: &str, current: &str) -> Option<bool> {
     let len = a.len().max(b.len());
     a.resize(len, 0);
     b.resize(len, 0);
+    // 2.0-beta1 and 2.0-beta3 have the same numbers, which says nothing about which is newer.
+    if a == b && version_suffix(latest) != version_suffix(current) {
+        return None;
+    }
     Some(a > b)
+}
+
+fn version_suffix(value: &str) -> &str {
+    value.trim().trim_start_matches(['v', 'V']).trim_start_matches(|c: char| c.is_ascii_digit() || c == '.')
 }
 
 fn normalize(name: &str) -> String {
@@ -208,19 +222,38 @@ struct SearchResponse {
     result: Vec<SearchItem>,
 }
 
-async fn find_by_name(http: &reqwest::Client, name: &str, godot: Option<&str>) -> Option<String> {
+/// `Ok(None)` when the library has no addon of that name, `Err` when it could not be asked.
+async fn find_by_name(http: &reqwest::Client, name: &str, godot: Option<&str>) -> Result<Option<String>, ()> {
     let mut params = vec![("filter", name), ("type", "addon"), ("max_results", "10")];
     if let Some(version) = godot {
         params.push(("godot_version", version));
     }
-    let url = url::Url::parse_with_params(&format!("{ASSET_LIB_API}/asset"), &params).ok()?;
-    let response: SearchResponse = http.get(url).send().await.ok()?.json().await.ok()?;
+    let url = url::Url::parse_with_params(&format!("{ASSET_LIB_API}/asset"), &params).map_err(drop)?;
+    let response = http.get(url).send().await.and_then(reqwest::Response::error_for_status).map_err(drop)?;
+    let response: SearchResponse = response.json().await.map_err(drop)?;
     let wanted = normalize(name);
-    response
+    Ok(response
         .result
         .into_iter()
         .find(|item| normalize(&item.title) == wanted)
-        .map(|item| item.asset_id)
+        .map(|item| item.asset_id))
+}
+
+/// Whether the library's release is newer than the installed one. `None` when the two cannot be compared.
+fn newer_release(detail: &AssetDetail, source: Option<&AddonSource>, installed: &str) -> Option<bool> {
+    let latest = detail.version_string();
+    let Some(source) = source else {
+        return is_newer(latest, installed);
+    };
+    // The recorded release no longer describes a folder whose plugin.cfg changed since.
+    if source.plugin_version.as_deref().is_some_and(|recorded| recorded != installed) {
+        return is_newer(latest, installed);
+    }
+    match (detail.revision(), source.revision) {
+        (Some(remote), Some(local)) => Some(remote > local),
+        _ if latest.is_empty() => None,
+        _ => Some(is_newer(latest, &source.version).unwrap_or(latest != source.version)),
+    }
 }
 
 pub async fn check_addon_updates(app: AppHandle, id: String) -> Result<Vec<AddonUpdate>, String> {
@@ -230,7 +263,7 @@ pub async fn check_addon_updates(app: AppHandle, id: String) -> Result<Vec<Addon
         .map_err(|e| e.to_string())??;
     let sources = sources_for(&app, &dir);
     let addons = inventory(&dir, &sources);
-    let godot = crate::project_health::version(&project.godot_version).map(|(a, b)| format!("{a}.{b}"));
+    let godot = godot_minor(&project.godot_version);
     let http = crate::http::client()?;
     let updates = stream::iter(addons)
         .map(|addon| {
@@ -240,17 +273,11 @@ pub async fn check_addon_updates(app: AppHandle, id: String) -> Result<Vec<Addon
             async move {
                 let (asset_id, matched_by) = match &source {
                     Some(s) => (s.asset_id.clone(), "install"),
-                    None => (find_by_name(&http, &addon.name, godot.as_deref()).await?, "name"),
+                    None => (find_by_name(&http, &addon.name, godot.as_deref()).await.ok()??, "name"),
                 };
                 let detail = fetch_detail(&http, &asset_id).await?;
                 let latest = detail.version_string().to_string();
-                let update_available = match &source {
-                    Some(s) => match (detail.revision(), s.revision) {
-                        (Some(remote), Some(local)) => remote > local,
-                        _ => !latest.is_empty() && is_newer(&latest, &s.version).unwrap_or(latest != s.version),
-                    },
-                    None => is_newer(&latest, &addon.version).unwrap_or(false),
-                };
+                let update_available = newer_release(&detail, source.as_ref(), &addon.version).unwrap_or(false);
                 Some(AddonUpdate {
                     folder: addon.folder,
                     asset_id,
@@ -267,6 +294,212 @@ pub async fn check_addon_updates(app: AppHandle, id: String) -> Result<Vec<Addon
         .collect::<Vec<_>>()
         .await;
     Ok(updates)
+}
+
+fn godot_minor(tag: &str) -> Option<String> {
+    crate::project_health::version(tag).map(|(a, b)| format!("{a}.{b}"))
+}
+
+/// Library requests in flight at once while checking every project.
+const CHECK_CONCURRENCY: usize = 4;
+
+#[derive(Serialize, Debug)]
+pub struct AddonCheck {
+    pub folder: String,
+    pub name: String,
+    pub installed_version: String,
+    pub latest_version: String,
+    /// "update", "current", "unknown" (no known source), "failed" (could not ask the library)
+    /// or "uncomparable" (the versions cannot be ordered).
+    pub status: String,
+    pub asset_id: Option<String>,
+    pub title: String,
+    /// "install" when GOLEM recorded the install, "name" when the addon was only matched by its name.
+    pub matched_by: String,
+}
+
+#[derive(Serialize, Debug)]
+pub struct ProjectAddonCheck {
+    pub project_id: String,
+    pub project_name: String,
+    pub error: Option<String>,
+    pub addons: Vec<AddonCheck>,
+}
+
+trait Library: Sync {
+    fn find(&self, name: &str, godot: Option<&str>) -> impl Future<Output = Result<Option<String>, ()>> + Send;
+    fn detail(&self, asset_id: &str) -> impl Future<Output = Option<AssetDetail>> + Send;
+}
+
+impl Library for reqwest::Client {
+    async fn find(&self, name: &str, godot: Option<&str>) -> Result<Option<String>, ()> {
+        find_by_name(self, name, godot).await
+    }
+
+    async fn detail(&self, asset_id: &str) -> Option<AssetDetail> {
+        fetch_detail(self, asset_id).await
+    }
+}
+
+/// The name as written: the library's search treats "Dialogue Manager" and "DialogueManager" differently.
+type NameKey = (String, Option<String>);
+
+struct ScannedProject {
+    project: crate::models::Project,
+    godot: Option<String>,
+    error: Option<String>,
+    addons: Vec<(ProjectAddon, Option<AddonSource>)>,
+}
+
+impl ScannedProject {
+    fn name_key(&self, addon: &ProjectAddon) -> NameKey {
+        (addon.name.clone(), self.godot.clone())
+    }
+}
+
+fn scan_projects(app: &AppHandle) -> Vec<ScannedProject> {
+    let all = sources_path(app).map(|path| crate::persist::load_json::<AddonSources>(&path).value.projects).unwrap_or_default();
+    crate::projects::read_projects(app)
+        .into_iter()
+        .map(|project| {
+            let dir = PathBuf::from(&project.path);
+            let folder = dir.join("addons");
+            let error = if !dir.is_dir() {
+                Some("The project folder no longer exists".to_string())
+            } else if folder.exists() {
+                fs::read_dir(&folder).err().map(|e| format!("Could not read the addons folder: {e}"))
+            } else {
+                None
+            };
+            let addons = if error.is_some() {
+                Vec::new()
+            } else {
+                let sources = all.get(&project_key(&dir)).cloned().unwrap_or_default();
+                inventory(&dir, &sources)
+                    .into_iter()
+                    .map(|addon| {
+                        let source = sources.get(&addon.folder).cloned();
+                        (addon, source)
+                    })
+                    .collect()
+            };
+            ScannedProject {
+                godot: godot_minor(&project.godot_version),
+                project,
+                error,
+                addons,
+            }
+        })
+        .collect()
+}
+
+/// Each name is searched once and each asset fetched once, however many projects share it.
+async fn check_projects(scanned: Vec<ScannedProject>, library: &impl Library) -> Vec<ProjectAddonCheck> {
+    let mut names: HashSet<NameKey> = HashSet::new();
+    let mut ids: HashSet<String> = HashSet::new();
+    for project in &scanned {
+        for (addon, source) in &project.addons {
+            match source {
+                Some(source) => {
+                    ids.insert(source.asset_id.clone());
+                }
+                None if !normalize(&addon.name).is_empty() => {
+                    names.insert(project.name_key(addon));
+                }
+                None => {}
+            }
+        }
+    }
+    let matches: HashMap<NameKey, Result<Option<String>, ()>> = stream::iter(names)
+        .map(|key| async move {
+            let found = library.find(&key.0, key.1.as_deref()).await;
+            (key, found)
+        })
+        .buffer_unordered(CHECK_CONCURRENCY)
+        .collect()
+        .await;
+    ids.extend(matches.values().filter_map(|found| found.clone().ok().flatten()));
+    let details: HashMap<String, Option<AssetDetail>> = stream::iter(ids)
+        .map(|id| async move {
+            let detail = library.detail(&id).await;
+            (id, detail)
+        })
+        .buffer_unordered(CHECK_CONCURRENCY)
+        .collect()
+        .await;
+    scanned
+        .into_iter()
+        .map(|scanned| {
+            let addons = scanned
+                .addons
+                .iter()
+                .map(|(addon, source)| {
+                    let (asset_id, failed) = match source {
+                        Some(source) => (Some(source.asset_id.clone()), false),
+                        None => match matches.get(&scanned.name_key(addon)) {
+                            Some(Ok(id)) => (id.clone(), false),
+                            Some(Err(())) => (None, true),
+                            None => (None, false),
+                        },
+                    };
+                    check_row(addon, source.as_ref(), asset_id, failed, &details)
+                })
+                .collect();
+            ProjectAddonCheck {
+                project_id: scanned.project.id,
+                project_name: scanned.project.name,
+                error: scanned.error,
+                addons,
+            }
+        })
+        .filter(|check| check.error.is_some() || !check.addons.is_empty())
+        .collect()
+}
+
+fn check_row(
+    addon: &ProjectAddon,
+    source: Option<&AddonSource>,
+    asset_id: Option<String>,
+    search_failed: bool,
+    details: &HashMap<String, Option<AssetDetail>>,
+) -> AddonCheck {
+    let detail = asset_id.as_ref().and_then(|id| details.get(id)).and_then(Option::as_ref);
+    let status = match (detail, &asset_id) {
+        (Some(detail), _) => match newer_release(detail, source, &addon.version) {
+            Some(true) => "update",
+            Some(false) => "current",
+            None => "uncomparable",
+        },
+        (None, Some(_)) => "failed",
+        (None, None) if search_failed => "failed",
+        (None, None) => "unknown",
+    };
+    let installed_version = match source {
+        Some(source) if addon.version.is_empty() => source.version.clone(),
+        _ => addon.version.clone(),
+    };
+    AddonCheck {
+        folder: addon.folder.clone(),
+        name: addon.name.clone(),
+        installed_version,
+        latest_version: detail.map(|d| d.version_string().to_string()).unwrap_or_default(),
+        status: status.into(),
+        title: detail.map(|d| d.title().to_string()).unwrap_or_default(),
+        matched_by: match (source, &asset_id) {
+            (Some(_), _) => "install",
+            (None, Some(_)) => "name",
+            (None, None) => "",
+        }
+        .into(),
+        asset_id,
+    }
+}
+
+/// Checks the addons of every project in the workspace. A project that cannot be read carries its own error.
+pub async fn check_all_addon_updates(app: AppHandle) -> Result<Vec<ProjectAddonCheck>, String> {
+    let scanned = tokio::task::spawn_blocking(move || scan_projects(&app)).await.map_err(|e| e.to_string())?;
+    let http = crate::http::client()?;
+    Ok(check_projects(scanned, &http).await)
 }
 
 fn restore(backup: &Path, target: &Path) -> Result<(), String> {
@@ -298,40 +531,82 @@ pub async fn update_project_addon(
         return Err("Invalid addon folder".into());
     }
     let (project, dir) = project_dir(&app, &id)?;
-    if crate::projects::tracked_pid(&app, &project.id).is_some() {
-        return Err("Close the project in Godot before updating its addons".into());
-    }
-    let target = dir.join("addons").join(&folder);
-    if !target.is_dir() {
+    let (handle, running) = (app.clone(), project.clone());
+    tokio::task::spawn_blocking(move || crate::project_health::require_closed(&handle, &running))
+        .await
+        .map_err(|e| e.to_string())??;
+    let addons = dir.join("addons");
+    if !addons.join(&folder).is_dir() {
         return Err("This addon folder no longer exists".into());
     }
-    let backup = dir.join("addons").join(format!(".{folder}.godothub-update"));
-    if backup.exists() {
+    let folders = replaced_folders(&addons, &folder, &asset_id, &sources_for(&app, &dir));
+    move_aside(&addons, &folders)?;
+    let installed = crate::asset_library::install_asset(app.clone(), asset_id, Some(id), None).await;
+    let (downloaded, failure) = match installed {
+        Ok(result) if result.addon_folders.contains(&folder) && addons.join(&folder).is_dir() => (result.addon_folders, None),
+        // The install already recorded what it did contain, so those folders stay new to match.
+        Ok(result) => (result.addon_folders, Some((format!("The new download does not contain addons/{folder}"), true))),
+        Err(error) => (Vec::new(), Some((error, false))),
+    };
+    let restored = settle_backups(&addons, &folders, &downloaded, |backup| {
+        if trash::delete(backup).is_err() {
+            let _ = crate::templates::remove_dir_force(backup);
+        }
+    });
+    match (failure, restored) {
+        (None, Ok(())) => Ok(()),
+        (None, Err((e, backup))) => Err(format!("An addon folder could not be put back ({e}); it is still at {}", backup.display())),
+        (Some((error, false)), Ok(())) => Err(error),
+        (Some((error, _)), Ok(())) => Err(rolled_back(error, Ok(()), &addons)),
+        (Some((error, _)), Err((e, backup))) => Err(rolled_back(error, Err(e), &backup)),
+    }
+}
+
+/// The folder being updated and every other one recorded from the same asset, which the install writes over too.
+fn replaced_folders(addons: &Path, folder: &str, asset_id: &str, sources: &HashMap<String, AddonSource>) -> Vec<String> {
+    let mut folders = vec![folder.to_string()];
+    folders.extend(
+        sources
+            .iter()
+            .filter(|(name, source)| name.as_str() != folder && source.asset_id == asset_id && addons.join(name).is_dir())
+            .map(|(name, _)| name.clone()),
+    );
+    folders
+}
+
+fn backup_path(addons: &Path, folder: &str) -> PathBuf {
+    addons.join(format!(".{folder}.godothub-update"))
+}
+
+fn move_aside(addons: &Path, folders: &[String]) -> Result<(), String> {
+    if let Some(folder) = folders.iter().find(|folder| backup_path(addons, folder).exists()) {
         return Err(format!(
             "A previous update of this addon was interrupted. Its old version is still in addons/.{folder}.godothub-update; restore or remove that folder first"
         ));
     }
-    fs::rename(&target, &backup).map_err(|e| format!("Could not move the old addon aside: {e}"))?;
-    let installed = crate::asset_library::install_asset(app.clone(), asset_id, Some(id), None).await;
-    match installed {
-        Ok(result) if result.addon_folders.contains(&folder) && target.is_dir() => {
-            if trash::delete(&backup).is_err() {
-                let _ = crate::templates::remove_dir_force(&backup);
+    for (moved, folder) in folders.iter().enumerate() {
+        if let Err(e) = fs::rename(addons.join(folder), backup_path(addons, folder)) {
+            for folder in &folders[..moved] {
+                let _ = restore(&backup_path(addons, folder), &addons.join(folder));
             }
-            Ok(())
-        }
-        Ok(_) => {
-            let restored = restore(&backup, &target);
-            Err(rolled_back(format!("The new download does not contain addons/{folder}"), restored, &backup))
-        }
-        Err(error) => {
-            let restored = restore(&backup, &target);
-            Err(match restored {
-                Ok(()) => error,
-                Err(_) => rolled_back(error, restored, &backup),
-            })
+            return Err(format!("Could not move the old addon aside: {e}"));
         }
     }
+    Ok(())
+}
+
+/// Discards the old copy of each folder the download replaced and puts the others back.
+fn settle_backups(addons: &Path, folders: &[String], downloaded: &[String], discard: impl Fn(&Path)) -> Result<(), (String, PathBuf)> {
+    let mut result = Ok(());
+    for folder in folders {
+        let (backup, target) = (backup_path(addons, folder), addons.join(folder));
+        if downloaded.contains(folder) && target.is_dir() {
+            discard(&backup);
+        } else if let Err(e) = restore(&backup, &target) {
+            result = Err((e, backup));
+        }
+    }
+    result
 }
 
 #[cfg(test)]
@@ -376,6 +651,185 @@ mod tests {
         assert!(cool.enabled && cool.has_plugin);
         let library = addons.iter().find(|a| a.folder == "library").unwrap();
         assert!(!library.has_plugin && !library.enabled);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    struct Silent;
+
+    impl crate::EventSink for Silent {
+        fn emit(&self, _event: &str, _payload: &serde_json::value::RawValue) {}
+    }
+
+    impl crate::Host for Silent {
+        fn show_main_window(&self) {}
+        fn hide_main_window(&self) {}
+        fn exit(&self, _code: i32) {}
+        fn refresh_menus(&self) {}
+    }
+
+    /// Knows "Cool Tool" (asset 7) and asset 9; searching "Offline" fails and asset 8 cannot be fetched.
+    #[derive(Default)]
+    struct FakeLibrary {
+        searches: std::sync::Mutex<Vec<String>>,
+        fetches: std::sync::Mutex<Vec<String>>,
+    }
+
+    impl Library for FakeLibrary {
+        async fn find(&self, name: &str, _godot: Option<&str>) -> Result<Option<String>, ()> {
+            self.searches.lock().unwrap().push(name.to_string());
+            match name {
+                "Offline" => Err(()),
+                "Cool Tool" => Ok(Some("7".into())),
+                _ => Ok(None),
+            }
+        }
+
+        async fn detail(&self, asset_id: &str) -> Option<AssetDetail> {
+            self.fetches.lock().unwrap().push(asset_id.to_string());
+            let (version_string, version) = match asset_id {
+                "7" => ("2.0", 4),
+                "9" => ("3.0", 2),
+                _ => return None,
+            };
+            Some(AssetDetail {
+                asset_id: asset_id.into(),
+                title: format!("Asset {asset_id}"),
+                version_string: version_string.into(),
+                version: version.into(),
+                ..Default::default()
+            })
+        }
+    }
+
+    fn addon(root: &Path, project: &str, folder: &str, name: &str, version: &str) {
+        let dir = root.join(project).join("addons").join(folder);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("plugin.cfg"), format!("[plugin]\nname=\"{name}\"\nversion=\"{version}\"\n")).unwrap();
+    }
+
+    fn source(asset_id: &str, revision: u64) -> AddonSource {
+        AddonSource {
+            asset_id: asset_id.into(),
+            title: String::new(),
+            revision: Some(revision),
+            version: "1.0".into(),
+            plugin_version: None,
+        }
+    }
+
+    #[test]
+    fn a_folder_changed_outside_golem_is_judged_by_what_is_there() {
+        let detail = AssetDetail {
+            version_string: "2.0".into(),
+            version: 4.into(),
+            ..Default::default()
+        };
+        let recorded = |revision| AddonSource {
+            plugin_version: Some("2.0".into()),
+            ..source("7", revision)
+        };
+        assert_eq!(newer_release(&detail, Some(&recorded(4)), "1.0"), Some(true));
+        assert_eq!(newer_release(&detail, Some(&recorded(1)), "3.0"), Some(false));
+        assert_eq!(newer_release(&detail, Some(&recorded(4)), "nightly"), None);
+        assert_eq!(newer_release(&detail, Some(&recorded(1)), "2.0"), Some(true));
+        assert_eq!(is_newer("2.0-beta3", "2.0-beta1"), None);
+        assert_eq!(is_newer("2.0", "2.0-beta"), None);
+    }
+
+    #[test]
+    fn every_folder_of_an_asset_is_backed_up_and_kept_unless_replaced() {
+        let root = std::env::temp_dir().join(format!("godothub-addon-siblings-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        for folder in ["core", "extra", "other"] {
+            addon(&root, "game", folder, folder, "1.0");
+        }
+        let addons = root.join("game/addons");
+        let sources: HashMap<String, AddonSource> =
+            [("core", "7"), ("extra", "7"), ("other", "9"), ("deleted", "7")].into_iter().map(|(f, id)| (f.to_string(), source(id, 1))).collect();
+        let folders = replaced_folders(&addons, "core", "7", &sources);
+        assert_eq!(folders, ["core", "extra"]);
+
+        move_aside(&addons, &folders).unwrap();
+        assert!(!addons.join("core").exists() && !addons.join("extra").exists() && addons.join("other").is_dir());
+        assert!(move_aside(&addons, &folders).unwrap_err().contains("interrupted"));
+
+        fs::create_dir_all(addons.join("core")).unwrap();
+        settle_backups(&addons, &folders, &["core".to_string()], |backup| fs::remove_dir_all(backup).unwrap()).unwrap();
+        assert!(!addons.join("core/plugin.cfg").exists(), "the replaced folder keeps the download");
+        assert!(addons.join("extra/plugin.cfg").is_file(), "a folder the download lacks comes back");
+        assert!(!backup_path(&addons, "core").exists() && !backup_path(&addons, "extra").exists());
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[tokio::test]
+    async fn checks_every_project_asking_once_per_addon() {
+        let root = std::env::temp_dir().join(format!("godothub-addon-check-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        for project in ["one", "two"] {
+            addon(&root, project, "cool_tool", "Cool Tool", "1.0");
+            addon(&root, project, "tracked", "Tracked", "1.0");
+        }
+        addon(&root, "one", "mine", "Home Made", "1.0");
+        addon(&root, "one", "offline", "Offline", "1.0");
+        addon(&root, "one", "gone", "Gone", "1.0");
+        addon(&root, "two", "odd", "Cool Tool", "nightly");
+        addon(&root, "two", "latest", "Latest", "3.0");
+        fs::create_dir_all(root.join("bare")).unwrap();
+
+        let data = root.join("data");
+        let app = AppHandle::new(
+            crate::Paths::at(data.clone(), data.clone(), root.join("cache")),
+            std::sync::Arc::new(Silent),
+            std::sync::Arc::new(Silent),
+        );
+        let projects: Vec<crate::models::Project> = ["missing", "one", "two", "bare"]
+            .iter()
+            .map(|id| {
+                serde_json::from_value(serde_json::json!({
+                    "id": id, "name": id, "path": root.join(id), "godot_version": "4.3",
+                    "created_at": "", "pinned": false, "sort_order": 0,
+                }))
+                .unwrap()
+            })
+            .collect();
+        crate::projects::write_projects_to(&crate::workspace::active_workspace_dir(&app), &projects).unwrap();
+        let mut sources = AddonSources::default();
+        for (project, folder, record) in [
+            ("one", "tracked", source("9", 1)),
+            ("one", "gone", source("8", 1)),
+            ("two", "tracked", source("9", 1)),
+            ("two", "latest", source("9", 2)),
+        ] {
+            sources.projects.entry(project_key(&root.join(project))).or_default().insert(folder.into(), record);
+        }
+        crate::persist::update_json::<AddonSources, _>(&sources_path(&app).unwrap(), |file| *file = sources).unwrap();
+
+        let library = FakeLibrary::default();
+        let checks = check_projects(scan_projects(&app), &library).await;
+
+        let ids: Vec<&str> = checks.iter().map(|c| c.project_id.as_str()).collect();
+        assert_eq!(ids, ["missing", "one", "two"]);
+        assert!(checks[0].error.is_some() && checks[0].addons.is_empty());
+        let status = |project: usize, folder: &str| {
+            let row = checks[project].addons.iter().find(|a| a.folder == folder).unwrap();
+            (row.status.clone(), row.matched_by.clone())
+        };
+        let expect = |status: &str, by: &str| (status.to_string(), by.to_string());
+        assert_eq!(status(1, "cool_tool"), expect("update", "name"));
+        assert_eq!(status(1, "tracked"), expect("update", "install"));
+        assert_eq!(status(1, "mine"), expect("unknown", ""));
+        assert_eq!(status(1, "offline"), expect("failed", ""));
+        assert_eq!(status(1, "gone"), expect("failed", "install"));
+        assert_eq!(status(2, "odd"), expect("uncomparable", "name"));
+        assert_eq!(status(2, "latest"), expect("current", "install"));
+
+        let sorted = |log: &std::sync::Mutex<Vec<String>>| {
+            let mut items = log.lock().unwrap().clone();
+            items.sort();
+            items
+        };
+        assert_eq!(sorted(&library.searches), ["Cool Tool", "Home Made", "Offline"]);
+        assert_eq!(sorted(&library.fetches), ["7", "8", "9"]);
         let _ = fs::remove_dir_all(&root);
     }
 }

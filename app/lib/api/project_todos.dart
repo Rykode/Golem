@@ -8,6 +8,9 @@ abstract final class ProjectTodosApi {
   static Future<List<ProjectTodo>> save(String projectId, List<ProjectTodo> projectTodos) =>
       todos.saveProjectTodos(projectId: projectId, todos: projectTodos);
 
+  static Future<void> add(String projectId, String title, String description) =>
+      todos.addProjectTodo(projectId: projectId, title: title, description: description);
+
   static Future<TodoSyncResult> sync(String projectId, bool scanComments) =>
       sync_api.syncProjectTodos(projectId: projectId, scanComments: scanComments);
 

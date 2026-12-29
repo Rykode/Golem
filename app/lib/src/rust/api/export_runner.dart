@@ -38,3 +38,12 @@ Future<void> openExportArtifactFolder({required String runId}) => RustLib
     .instance
     .api
     .crateApiExportRunnerOpenExportArtifactFolder(runId: runId);
+
+Future<String> playExportInBrowser({required String runId}) =>
+    RustLib.instance.api.crateApiExportRunnerPlayExportInBrowser(runId: runId);
+
+Future<bool> isExportPlaying({required String runId}) =>
+    RustLib.instance.api.crateApiExportRunnerIsExportPlaying(runId: runId);
+
+Future<void> stopWebPlay() =>
+    RustLib.instance.api.crateApiExportRunnerStopWebPlay();

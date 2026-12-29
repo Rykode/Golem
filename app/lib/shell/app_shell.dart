@@ -9,6 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/api.dart';
 import '../api/events.dart';
 import '../api/projects.dart';
+import '../api/project_todos.dart';
+import '../console/console_request.dart';
+import '../src/rust/api/console.dart' show CrashLog;
 import '../design/design.dart';
 import '../logic/launch_errors.dart';
 import '../logic/pending_save.dart';
@@ -24,6 +27,7 @@ import '../motion/reveal.dart';
 import '../src/rust/api/types.dart';
 import '../src/ui_prefs.dart';
 import '../survey/survey.dart';
+import '../ping/usage_ping.dart';
 import '../state/app_version.dart';
 import '../src/ui_transition.dart';
 import '../state/app_lifecycle.dart';
@@ -34,6 +38,8 @@ import '../state/news.dart';
 import '../state/open_todos_sync.dart';
 import '../state/projects.dart';
 import '../logic/features.dart';
+import '../logic/open_todos.dart';
+import '../state/project_todos.dart';
 import '../state/settings.dart';
 import '../state/shell_signals.dart';
 import '../state/update_available.dart';
@@ -66,6 +72,7 @@ import '../dashboard/dashboard_view.dart';
 import '../modals/bug_report_modal.dart';
 import '../api/diagnostics.dart';
 import '../modals/crash_notice_modal.dart';
+import '../modals/project_crash_modal.dart';
 import '../modals/check_for_updates_modal.dart';
 import '../news/news_view.dart';
 import '../onboarding/onboarding_view.dart';
@@ -128,6 +135,11 @@ class _AppShellState extends ConsumerState<AppShell> {
   bool _surveyOpen = false;
   bool _applyingUpdate = false;
   Timer? _splashTimer;
+  late final _ping = UsagePing(
+    ready: () async => (await ref.read(settingsProvider.future)).setupComplete,
+    version: () => ref.read(appVersionProvider.future),
+  );
+  Future<void> _crashNotices = Future.value();
 
   UiPrefsStore get _prefs => widget.prefs ?? UiPrefsStore.instance;
 
@@ -170,7 +182,14 @@ class _AppShellState extends ConsumerState<AppShell> {
     on(showAnnouncementSignal, (_) => _announcement.show());
     on(showRebrandSignal, _debugRebrand);
     _subscriptions.add(AppEvents.of(AppEventKind.projectExited).listen((_) => ref.read(projectsProvider.notifier).refresh().ignore()));
+    _subscriptions.add(
+      AppEvents.of(AppEventKind.projectCrashed).listen((event) {
+        final crash = event.projectCrashed;
+        if (crash != null) _queueProjectCrash(crash);
+      }),
+    );
     _announcement.start();
+    _ping.start();
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkProjectsHealth());
     // Independent of the crash notice and the survey fetch (which can wait on the network), so the pill never sits behind them.
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkRebrand().ignore());
@@ -183,6 +202,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   void dispose() {
     _splashTimer?.cancel();
+    _ping.stop();
     for (final subscription in _subscriptions) {
       subscription.cancel();
     }
@@ -408,6 +428,42 @@ class _AppShellState extends ConsumerState<AppShell> {
       ),
     );
     if (report) _openBugReport(description: notice.summary);
+  }
+
+  /// The log is read at once, before a relaunch can overwrite it. Notices show one at a time.
+  void _queueProjectCrash(ProjectCrashed crash) {
+    final log = crash.console
+        ? ProjectsApi.crashLog(crash.id).then<CrashLog?>((value) => value, onError: (Object _) => null)
+        : Future<CrashLog?>.value();
+    _crashNotices = _crashNotices.then((_) async => _showProjectCrash(crash, await log)).catchError(reportError);
+  }
+
+  /// An open to-do panel saves its whole list, so it has to reload to pick the new entry up.
+  Future<void> _addCrashTodo(String id, String title, String description) async {
+    await ProjectTodosApi.add(id, title, description);
+    await ref.read(projectTodosProvider(id).notifier).refresh();
+    notifyTodosChanged();
+  }
+
+  Future<void> _showProjectCrash(ProjectCrashed crash, CrashLog? log) async {
+    if (!mounted) return;
+    final ProjectCrashed(:id, :name, :code, :console) = crash;
+    await showGhModal<void>(
+      context,
+      (modal) => ProjectCrashModal(
+        name: name,
+        code: code,
+        log: log?.log ?? '',
+        onClose: () => Navigator.of(modal).pop(),
+        onAddTodo: () => _addCrashTodo(id, ghTr('project_crash_todo_title', args: {'code': code}), log?.errors ?? ''),
+        onOpenConsole: console
+            ? () {
+                Navigator.of(modal).pop();
+                requestOpenConsole(id, name: name);
+              }
+            : null,
+      ),
+    );
   }
 
   /// Looks for a survey to offer. It only puts a pill in the sidebar; the dialog opens when it is clicked.
@@ -773,6 +829,8 @@ class _AppShellState extends ConsumerState<AppShell> {
       // The rename announcement is for people who knew the old name, so it is not offered straight after setup.
       markRebrandSeen(_prefs);
       WidgetsBinding.instance.addPostFrameCallback((_) => _checkSurvey().ignore());
+      // The first ping also waits for setup; do not leave it to the next hourly check.
+      unawaited(_ping.check());
     }
     if (settings == null) {
       // Settings wait for the active workspace. If the workspace list failed to load, or settings

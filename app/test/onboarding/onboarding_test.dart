@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:godothub/ui/controls/toggle.dart';
+import 'package:godothub/ping/usage_ping.dart';
 import 'package:godothub/design/design.dart';
 import 'package:godothub/logic/features.dart';
 import 'package:godothub/logic/settings_copy.dart';
@@ -182,6 +184,28 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('onboarding-back')));
     await base.settle(tester, 3);
     expect(find.text(ghTr('onboarding:basics_title')), findsOneWidget);
+  });
+
+  testWidgets('the first step offers the daily ping, on by default, with an off switch', (tester) async {
+    backend(workspaces: [workspace('w1', 'Main'), workspace('w2', 'Work')]);
+    await pumpOnboarding(tester, onboardingSettings());
+    final toggle = find.byWidgetPredicate((w) => w is GhToggle && w.label == ghTr('onboarding_usage_ping'));
+    expect(tester.widget<GhToggle>(toggle).checked, isTrue);
+    await tester.ensureVisible(toggle);
+    await base.settle(tester, 2);
+    await tester.tap(toggle);
+    await base.settle(tester, 3);
+    expect(UiPrefsStore.instance.getItem(pingOffKey), '1');
+    expect(tester.widget<GhToggle>(toggle).checked, isFalse);
+  });
+
+  testWidgets('a fresh install sees the ping switch before it can skip setup', (tester) async {
+    backend();
+    await pumpOnboarding(tester, onboardingSettings());
+    await diveIn(tester);
+    final toggle = find.byWidgetPredicate((w) => w is GhToggle && w.label == ghTr('onboarding_usage_ping'));
+    expect(find.text(ghTr('skip_setup')), findsOneWidget);
+    expect(toggle, findsOneWidget);
   });
 
   testWidgets('skip setup on the first step saves only the language with setup complete', (tester) async {

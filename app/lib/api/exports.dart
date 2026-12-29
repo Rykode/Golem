@@ -17,6 +17,12 @@ abstract final class ExportsApi {
 
   static Future<void> openFolder(String runId) => rust.openExportArtifactFolder(runId: runId);
 
+  static Future<String> playInBrowser(String runId) => rust.playExportInBrowser(runId: runId);
+
+  static Future<bool> isPlaying(String runId) => rust.isExportPlaying(runId: runId);
+
+  static Future<void> stopWebPlay() => rust.stopWebPlay();
+
   static Future<List<types.ProjectTool>> tools(String id) => tools_rust.listProjectTools(id: id);
 
   static Future<String> runTool(String id, String tool) => tools_rust.runProjectTool(id: id, tool: tool);

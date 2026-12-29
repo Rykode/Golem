@@ -103,7 +103,7 @@ TextStyle ghTextStyle({
           ],
     height: lineHeight ?? size.lineHeight ?? defaultLineHeight,
     leadingDistribution: TextLeadingDistribution.even,
-    letterSpacing: letterSpacingEm == null ? null : letterSpacingEm * fontSize,
+    letterSpacing: letterSpacingEm == null || languageCode == 'ar' ? null : letterSpacingEm * fontSize,
     color: color,
   );
 }

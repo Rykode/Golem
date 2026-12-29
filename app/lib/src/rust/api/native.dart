@@ -21,6 +21,10 @@ Future<String?> pickDataFile() =>
 Future<String?> pickImageFile() =>
     RustLib.instance.api.crateApiNativePickImageFile();
 
+/// One file on every system, for programs that are not app bundles.
+Future<String?> pickProgramFile() =>
+    RustLib.instance.api.crateApiNativePickProgramFile();
+
 Future<String?> pickExecutable() =>
     RustLib.instance.api.crateApiNativePickExecutable();
 

@@ -16,6 +16,9 @@ Future<List<ProjectAddon>> listProjectAddons({required String id}) =>
 Future<List<AddonUpdate>> checkAddonUpdates({required String id}) =>
     RustLib.instance.api.crateApiAddonsCheckAddonUpdates(id: id);
 
+Future<List<ProjectAddonCheck>> checkAllAddonUpdates() =>
+    RustLib.instance.api.crateApiAddonsCheckAllAddonUpdates();
+
 Future<void> updateProjectAddon({
   required String id,
   required String folder,

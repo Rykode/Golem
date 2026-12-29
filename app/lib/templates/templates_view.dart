@@ -8,6 +8,7 @@ import '../api/templates.dart';
 import '../assets/asset_store_view.dart' show openAssetStoreTemplates;
 import '../design/design.dart';
 import '../logic/friendly_error.dart';
+import '../logic/last_opened.dart';
 import '../logic/locale.dart';
 import '../logic/pending_action.dart';
 import '../modals/create_project_modal.dart';
@@ -460,7 +461,7 @@ class _TemplatesViewState extends ConsumerState<TemplatesView> {
   }
 }
 
-class TemplateCard extends StatelessWidget {
+class TemplateCard extends ConsumerWidget {
   const TemplateCard({
     super.key,
     required this.template,
@@ -482,7 +483,9 @@ class TemplateCard extends StatelessWidget {
   final VoidCallback onCreate;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dateSetting = ref.watch(settingsProvider.select((s) => s.value?.lastOpenedDateFormat));
+    final dateFormat = LastOpenedDateFormat.parse(dateSetting ?? defaultSettings.lastOpenedDateFormat);
     final theme = GhTheme.of(context);
     final t = template;
     final created = DateTime.tryParse(t.createdAt);
@@ -508,7 +511,10 @@ class TemplateCard extends StatelessWidget {
                   child: GhIcon(GhIcons.copy, size: theme.space(4), color: theme.muted),
                 ),
                 title: t.name,
-                meta: [if (t.godotVersion.isNotEmpty) '${ghTr('godot')} ${t.godotVersion}', if (created != null) formatLocaleDate(created)],
+                meta: [
+                  if (t.godotVersion.isNotEmpty) '${ghTr('godot')} ${t.godotVersion}',
+                  if (created != null) formatDate(created, dateFormat),
+                ],
                 description: t.description,
                 badges: [
                   if (update != null)

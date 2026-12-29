@@ -8,7 +8,7 @@ import 'system_contrast.dart';
 import 'typography.dart';
 
 const double defaultCornerRadius = 7;
-const double defaultUiDensity = 1.05;
+const double defaultUiDensity = 1.0;
 const double defaultFontScale = 1.0;
 const double defaultProjectIconOpacity = 14;
 

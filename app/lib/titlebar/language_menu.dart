@@ -83,7 +83,7 @@ class _LanguageMenuState extends ConsumerState<LanguageMenu> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 6, 10, 4),
+                      padding: EdgeInsets.fromLTRB(tokens.space(10), tokens.space(6), tokens.space(10), tokens.space(4)),
                       child: Text(
                         tr.common.language_label,
                         style: TextStyle(fontSize: tokens.font(TbFontSize.x3s), fontWeight: FontWeight.w600, color: tokens.mutedText(0.5)),
@@ -160,12 +160,12 @@ class _LanguageRow extends StatelessWidget {
         final foreground = active ? tokens.accentBright : (hovered ? tokens.ink : tokens.muted);
         final background = active ? tokens.accent.withValues(alpha: 0.15) : (hovered ? tokens.raised : Colors.transparent);
         return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          padding: EdgeInsets.symmetric(horizontal: tokens.space(10), vertical: tokens.space(8)),
           decoration: BoxDecoration(color: background, borderRadius: itemRadius),
           child: Row(
             children: [
               LanguageFlag(country: language.country),
-              const SizedBox(width: 6),
+              SizedBox(width: tokens.space(6)),
               Expanded(
                 child: Row(
                   children: [
@@ -177,11 +177,14 @@ class _LanguageRow extends StatelessWidget {
                         style: TextStyle(fontSize: tokens.font(TbFontSize.xs), color: foreground),
                       ),
                     ),
-                    if (!language.isSystem) ...[const SizedBox(width: 6), LanguageStatusBadge(status: language.status, label: statusLabel)],
+                    if (!language.isSystem) ...[
+                      SizedBox(width: tokens.space(6)),
+                      LanguageStatusBadge(status: language.status, label: statusLabel),
+                    ],
                   ],
                 ),
               ),
-              if (active) ...[const SizedBox(width: 8), GhIcon(GhIcons.check, size: 14, color: foreground)],
+              if (active) ...[SizedBox(width: tokens.space(8)), GhIcon(GhIcons.check, size: 14, color: foreground)],
             ],
           ),
         );
@@ -194,7 +197,7 @@ class _LanguageRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(child: item),
-          const SizedBox(width: 2),
+          SizedBox(width: tokens.space(2)),
           TitleBarButton(
             key: const ValueKey('rtl-layout-toggle'),
             tooltip: toggleLabel,
@@ -276,7 +279,7 @@ class LanguageStatusBadge extends StatelessWidget {
       GhLanguageStatus.incomplete => (Colors.black.withValues(alpha: 0.15), tokens.muted, tokens.line.withValues(alpha: 0.4)),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: EdgeInsets.symmetric(horizontal: tokens.space(6), vertical: tokens.space(2)),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(tokens.tagRadius),

@@ -73,6 +73,22 @@
   "crash_notice_desc": "前回の実行時に GOLEM {{version}} が正常に終了せずに停止しました。",
   "crash_notice_rolled_back": "更新後のバージョンが起動しなかったため、GOLEM を以前使用していたバージョン {{previous}} に戻しました。",
   "crash_notice_log": "発生した問題のログは、このコンピューターに保存されています。ログはバグ報告に含まれ、送信前にすべての内容を確認できます。",
+
+  "project_crash_title": "Project closed unexpectedly",
+
+  "project_crash_desc": "{{name}} exited with code {{code}}.",
+
+  "project_crash_open_console": "Open console",
+
+  "project_crash_copy_log": "Copy log",
+
+  "project_crash_add_todo": "Add to to-do list",
+
+  "project_crash_copied": "Log copied",
+
+  "project_crash_todo_added": "Added to the to-do list",
+
+  "project_crash_todo_title": "Crashed with exit code {{code}}",
   "bug_report_log": "ログ（個人情報は削除済み）",
   "report_bug": "バグを報告",
   "app_error_title": "問題が発生しました",
@@ -426,6 +442,8 @@
   "onboarding_discord_rpc_desc": "GOLEM での作業内容を Discord のプロフィールに表示します。",
   "onboarding_check_updates": "起動時に更新を確認",
   "onboarding_check_updates_desc": "GOLEM は起動するたびに新しいバージョンがあるか確認します。オフにすると、手動で確認したときだけ更新を確認します。この設定は後から変更できます。",
+  "onboarding_usage_ping": "匿名の毎日の通知",
+  "onboarding_usage_ping_desc": "GOLEMの利用者数を数えるため、1日1回通知を送ります。内容はOS、アプリのバージョン、初回または今月初回かどうかだけで、個人を特定する情報はありません。後から設定で変更できます。",
   "version_search_placeholder": "バージョンを検索…",
   "version_no_installed": "インストール済みのバージョンはありません。下からバージョンをダウンロードするか、既存のバージョンフォルダをここにドラッグ＆ドロップしてください。",
   "version_save_name_aria": "名前を保存",
@@ -603,6 +621,7 @@
   "setting_reset_settings": "設定をリセット",
   "setting_delete_app_data": "アプリデータを削除",
   "setting_check_updates": "アップデートを確認",
+  "setting_usage_ping": "匿名の毎日の通知",
   "setting_show_support_button": "サポートボタンを表示",
   "setting_show_star_button": "スターボタンを表示",
   "setting_discord_rpc_enabled": "Discord リッチプレゼンス",
@@ -934,8 +953,28 @@
     "cancelled": "エクスポートをキャンセルしました",
     "cancel_hint": "出力フォルダに、書き出し途中のファイルが残っている場合があります。",
     "open_folder": "出力フォルダを開く",
+    "play_web": "Play in browser",
+    "stop_web": "Stop server",
+    "web_playing_hint": "A local server on this computer is serving a Web export of this project. It stops when you stop it, play another export or close GOLEM.",
     "onyx_upload": "Onyx で Steam にアップロード",
     "onyx_hint": "エクスポートしたファイルがコンテンツフォルダに含まれるプロジェクトを Onyx で開きます。該当するプロジェクトがない場合は、新規作成を案内します。",
+    "itch_upload": "Upload to itch.io",
+    "itch_console": "itch.io upload",
+    "itch_checking": "Reading the export…",
+    "itch_target": "itch.io project",
+    "itch_target_hint": "user/game",
+    "itch_channel": "Channel",
+    "itch_source_folder": "Folder to upload",
+    "itch_source_file": "File to upload",
+    "itch_folder_items": "Everything in this folder is uploaded. Items at its top level: {{count}}",
+    "itch_version": "Version {{version}}",
+    "itch_no_version": "No usable version is set in the project settings, so itch.io numbers the build.",
+    "itch_summary": "Upload to {{target}}",
+    "itch_confirm": "Upload",
+    "itch_missing_butler": "butler was not found. Install it, or choose its location in Settings under Integrations.",
+    "itch_get_butler": "How to get butler",
+    "itch_sign_in": "butler does not look signed in. Run butler login in a terminal first.",
+    "itch_index": "itch.io plays HTML games from a file named index.html, and this export has a different name.",
     "overwrite_title": "既存のエクスポートを置き換えますか？",
     "overwrite_description": "{{path}} にはすでに出力ファイルがあります。このエクスポートで置き換えますか？",
     "overwrite": "置き換えてエクスポート",
@@ -1084,6 +1123,44 @@
   "workspace_start_fresh": "最初から設定",
   "workspace_start_fresh_desc": "このワークスペースのセットアップを最初から行います。",
   "workspace_switched_to": "ワークスペースを切り替えました",
+  "addon_updates": {
+    "title": "Addon updates",
+    "checking": "Checking addons in every project…",
+    "check_again": "Check again",
+    "error_title": "Could not check addons",
+    "empty": "No addons found in any project",
+    "installed": "Installed {{version}}",
+    "available": "Available {{version}}",
+    "version_unknown": "unknown",
+    "status_update": "Update available",
+    "status_current": "Up to date",
+    "status_unknown": "Source unknown",
+    "status_failed": "Check failed",
+    "status_uncomparable": "Cannot compare versions",
+    "unchecked(plural)": {
+      "one": "${count} addon not checked",
+      "other": "${count} addons not checked"
+    },
+    "unreadable(plural)": {
+      "one": "${count} project could not be read",
+      "other": "${count} projects could not be read"
+    },
+    "update_all": "Update all",
+    "confirm_all_title(plural)": {
+      "one": "Update ${count} addon?",
+      "other": "Update ${count} addons?"
+    },
+    "confirm_shared": "Folders installed from the same download are replaced too: {{folders}}.",
+    "confirm_all_description": "Each addon folder below is replaced with the newer version from the Asset Library, and the old folder is moved to the Trash. Close these projects in Godot first.",
+    "confirm_all_skipped(plural)": {
+      "one": "${count} addon matched only by name is not included. Check the match, then update it on its own.",
+      "other": "${count} addons matched only by name are not included. Check each match, then update them one at a time."
+    },
+    "updated_count(plural)": {
+      "one": "${count} addon updated",
+      "other": "${count} addons updated"
+    }
+  },
   "project_addons": {
     "title": "アドオン",
     "loading": "アドオンを読み込み中…",

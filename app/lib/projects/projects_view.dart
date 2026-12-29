@@ -15,6 +15,7 @@ import '../logic/locale.dart';
 import '../logic/project_drag.dart';
 import '../logic/project_search.dart';
 import '../logic/project_sort.dart';
+import '../modals/addon_updates_modal.dart';
 import '../modals/bulk_tag_modal.dart';
 import '../modals/category_manager_modal.dart';
 import '../modals/clone_repo_modal.dart';
@@ -584,6 +585,9 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
     );
   });
 
+  Future<void> _openAddonUpdates() =>
+      showGhModal<void>(context, (modal) => AddonUpdatesModal(onClose: () => Navigator.of(modal).pop()));
+
   Future<void> _openBulkTags() {
     final projects = ref.read(projectsProvider).data;
     final selected = [for (final id in _actionIds()) ?projects.where((p) => p.id == id).firstOrNull];
@@ -959,6 +963,11 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
                         scan: () async => (await Api.scanForProjectsWithInfo(settings.projectScanDirs, settings.scanDepth)).foundDismissed,
                         onComplete: () => _projects.refresh().ignore(),
                         onReadd: (paths) => Api.reintroduceDismissedProjects(paths).then((_) => _projects.refresh()),
+                      ),
+                      GhTooltip(
+                        message: ghTr('addon_updates.title'),
+                        side: GhSide.bottom,
+                        child: _SquareToolButton(icon: GhIcons.plug, label: ghTr('addon_updates.title'), onPressed: _openAddonUpdates),
                       ),
                       if (settings.categoriesEnabled)
                         GhTooltip(

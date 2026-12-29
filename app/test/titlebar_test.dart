@@ -124,6 +124,7 @@ const baseSettings = AppSettings(
   projectTodosEnabled: false,
   useMise: false,
   onyxEnabled: false,
+  itchEnabled: false,
   disabledFeatures: [],
   gitUndo: true,
   gitSafeDiscard: true,

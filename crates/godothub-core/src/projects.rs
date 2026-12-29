@@ -25,6 +25,12 @@ pub struct TrackedProcess {
     pub kill_tree: bool,
     pub launched_at: std::time::SystemTime,
     pid_revalidated: bool,
+    /// The child is Godot itself, not a terminal or console wrapper, so its exit code is the engine's.
+    engine_child: bool,
+    /// This launch writes its output to the in-app console log.
+    console_log: bool,
+    /// Kept from launch time: the workspace may have changed by the time it exits.
+    name: String,
 }
 
 pub(crate) fn tracked_pid(app: &AppHandle, id: &str) -> Option<u32> {
@@ -62,6 +68,35 @@ impl TrackedProcess {
                 }
             },
         }
+    }
+}
+
+/// The code to report for a Godot process that did not end normally. A signal death is `128 + signal`.
+fn abnormal_exit_code(status: std::process::ExitStatus) -> Option<i32> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::ExitStatusExt;
+        if let Some(signal) = status.signal() {
+            return Some(128 + signal);
+        }
+    }
+    status.code().filter(|code| *code != 0)
+}
+
+impl TrackedProcess {
+    /// None when it ended normally or its exit code cannot be known (a bare PID or a wrapper process).
+    fn crash_code(&mut self) -> Option<i32> {
+        match &mut self.handle {
+            TrackedHandle::Child(child) if self.engine_child => child.try_wait().ok().flatten().and_then(abnormal_exit_code),
+            _ => None,
+        }
+    }
+
+    /// The name, code and console flag of a crash, handed out once however many watchers see it.
+    fn take_crash(&mut self) -> Option<(String, i32, bool)> {
+        let code = self.crash_code()?;
+        self.engine_child = false;
+        Some((self.name.clone(), code, self.console_log))
     }
 }
 
@@ -434,6 +469,9 @@ fn retrack_stale_session(app: &AppHandle, project: &Project, handle: TrackedHand
         handle,
         kill_tree: false,
         pid_revalidated: false,
+        engine_child: false,
+        console_log: false,
+        name: project.name.clone(),
         launched_at: std::time::UNIX_EPOCH
             + std::time::Duration::from_millis(
                 project
@@ -1729,6 +1767,10 @@ pub(crate) fn launch_project(
     #[cfg(unix)]
     let pid_file = launched.pid_file.clone();
     let kill_tree = launched.kill_tree;
+    #[cfg(unix)]
+    let engine_child = !kill_tree && pid_file.is_none();
+    #[cfg(not(unix))]
+    let engine_child = !kill_tree;
 
     // Track the process before touching the registry so a failed write can never leave Godot untracked.
     // A second editor on a project that is already tracked joins the running session.
@@ -1737,15 +1779,29 @@ pub(crate) fn launch_project(
         let mut active = state.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let launched_at = active.get(&id).map(|t| t.launched_at).unwrap_or_else(std::time::SystemTime::now);
         already_tracked = active.contains_key(&id);
-        active.insert(
+        let replaced = active.insert(
             id.clone(),
             TrackedProcess {
                 handle: TrackedHandle::Child(launched.child),
                 kill_tree,
                 pid_revalidated: false,
                 launched_at,
+                engine_child,
+                console_log: in_app_console,
+                name: project_name.clone(),
             },
         );
+        // A second Godot on the project takes over the entry, but the first can still crash.
+        if let Some(mut first) = replaced.filter(|tracked| tracked.engine_child) {
+            let console = first.console_log && !in_app_console;
+            let (app, id, name) = (app.clone(), id.clone(), project_name.clone());
+            std::thread::spawn(move || {
+                let TrackedHandle::Child(child) = &mut first.handle else { return };
+                if let Some(code) = child.wait().ok().and_then(abnormal_exit_code) {
+                    report_crash(&app, &id, &name, code, console);
+                }
+            });
+        }
     }
     let opened_at = chrono::Utc::now().to_rfc3339();
     if let Err(error) = update_projects(&app, |projects| {
@@ -1922,6 +1978,17 @@ fn surviving_editor(app: &AppHandle, id: &str) -> Option<(Project, TrackedHandle
     None
 }
 
+/// Tells the app a run ended abnormally, and brings a hidden window back so the notice is seen.
+fn report_crash(app: &AppHandle, id: &str, name: &str, code: i32, console: bool) {
+    let code = crate::diagnostics::exit_code_label(code.into());
+    let _ = app.emit("project:crashed", serde_json::json!({ "id": id, "name": name, "code": code, "console": console }));
+    // GOLEM also must not quit once the editors close, or the notice would never be read.
+    EXIT_WHEN_EDITORS_CLOSE.store(false, Ordering::SeqCst);
+    if app.host().main_window_visible() == Some(false) {
+        app.host().show_main_window();
+    }
+}
+
 /// Blocks until the tracked editor (and any editor that replaces it) is gone, then settles the
 /// session and, when asked, brings the main window back.
 fn wait_until_exited(app: &AppHandle, id: &str, reopen_when_closed: bool) {
@@ -1946,6 +2013,17 @@ fn wait_until_exited(app: &AppHandle, id: &str, reopen_when_closed: bool) {
             Liveness::Gone => false,
             Liveness::Revalidate { pid, project_path } => still_listed(pid, &project_path),
         };
+
+        // Reported before looking for a survivor, so another open editor or a quick relaunch cannot hide it.
+        if !running {
+            let crash = {
+                let mut active = state.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+                active.get_mut(id).and_then(TrackedProcess::take_crash)
+            };
+            if let Some((name, code, console)) = crash {
+                report_crash(app, id, &name, code, console);
+            }
+        }
 
         // The same project can be open in more than one editor. The session only ends when the
         // last of them closes, so look for a survivor before settling.
@@ -3200,5 +3278,52 @@ mod missing_project_metadata_tests {
         assert!(!crate::project_identity::write_project_identity(&project.to_string_lossy(), "id", None));
         assert!(!project.exists(), "the project folder must not be recreated");
         let _ = std::fs::remove_dir_all(&root);
+    }
+}
+
+#[cfg(test)]
+mod crash_exit_tests {
+    use super::*;
+
+    fn exiting(code: i32) -> Child {
+        #[cfg(windows)]
+        let mut command = std::process::Command::new("cmd");
+        #[cfg(windows)]
+        command.args(["/C", &format!("exit {code}")]);
+        #[cfg(unix)]
+        let mut command = std::process::Command::new("sh");
+        #[cfg(unix)]
+        command.args(["-c", &format!("exit {code}")]);
+        let mut child = command.spawn().unwrap();
+        child.wait().unwrap();
+        child
+    }
+
+    fn tracked(handle: TrackedHandle, engine_child: bool) -> TrackedProcess {
+        TrackedProcess {
+            handle,
+            kill_tree: false,
+            launched_at: std::time::SystemTime::now(),
+            pid_revalidated: false,
+            engine_child,
+            console_log: false,
+            name: "Game".to_string(),
+        }
+    }
+
+    #[test]
+    fn only_an_abnormal_exit_of_godot_itself_is_a_crash() {
+        assert_eq!(tracked(TrackedHandle::Child(exiting(3)), true).crash_code(), Some(3));
+        assert_eq!(tracked(TrackedHandle::Child(exiting(0)), true).crash_code(), None);
+        assert_eq!(tracked(TrackedHandle::Child(exiting(3)), false).crash_code(), None);
+        let by_pid = TrackedHandle::Pid { pid: 1, project_path: String::new() };
+        assert_eq!(tracked(by_pid, true).crash_code(), None);
+    }
+
+    #[test]
+    fn a_crash_is_handed_out_once() {
+        let mut run = tracked(TrackedHandle::Child(exiting(3)), true);
+        assert_eq!(run.take_crash(), Some(("Game".to_string(), 3, false)));
+        assert_eq!(run.take_crash(), None);
     }
 }

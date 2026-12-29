@@ -27,6 +27,7 @@ import '../state/workspaces.dart';
 import '../state/shell_signals.dart';
 import '../todos/todo_due_tile.dart';
 import '../ui/controls/text_input.dart';
+import '../ui/core/i18n.dart';
 import '../ui/core/interaction.dart';
 import '../ui/core/tooltip.dart';
 import '../ui/core/ui_settings.dart';
@@ -309,13 +310,12 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
   Widget _hero(GhTheme theme, AppSettings settings) {
     final displayName = dashboardDisplayName(settings.dashboardCustomName, _osName);
     final greeting = td('greeting_${greetingKey(_greetingHour)}');
-    final headline = theme.text(size: GhTextSize.x5l, weight: GhWeight.bold, color: theme.ink, lineHeight: 1.25);
+    final greetingStyle = theme.text(size: GhTextSize.base, color: theme.muted);
     final revealed = _nameHovered || _nameFocusWithin;
     final hasCustom = settings.dashboardCustomName?.isNotEmpty ?? false;
     final Widget name = _editingName
         ? _nameEditor(theme)
         : Semantics(
-            header: true,
             child: Text.rich(
               TextSpan(
                 text: greeting,
@@ -329,7 +329,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                   ],
                 ],
               ),
-              style: headline,
+              style: greetingStyle,
             ),
           );
     return Container(
@@ -347,55 +347,66 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
               spacing: theme.space(3),
               children: [
                 Expanded(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Focus(
-                      canRequestFocus: false,
-                      skipTraversal: true,
-                      onFocusChange: (focused) => setState(() => _nameFocusWithin = focused),
-                      child: MouseRegion(
-                        onEnter: (_) => setState(() => _nameHovered = true),
-                        onExit: (_) => setState(() => _nameHovered = false),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: theme.space(1.5),
-                          children: [
-                            Flexible(child: name),
-                            if (!_editingName) ...[
-                              _HoverReveal(
-                                visible: revealed,
-                                child: _iconButton(
-                                  theme,
-                                  icon: GhIcons.pencil,
-                                  label: td('dashboard_rename_aria'),
-                                  onPressed: () => _startEditingName(settings),
-                                  color: theme.muted.withValues(alpha: 0.4),
-                                  hoverColor: theme.ink,
-                                  hoverBackground: theme.surface,
-                                  side: GhSide.right,
-                                  iconSize: 3.5,
-                                ),
-                              ),
-                              if (hasCustom)
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: theme.space(1),
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          context.tr.nav.dashboard,
+                          style: theme.text(size: GhTextSize.x3l, weight: GhWeight.semibold),
+                        ),
+                      ),
+                      Focus(
+                        canRequestFocus: false,
+                        skipTraversal: true,
+                        onFocusChange: (focused) => setState(() => _nameFocusWithin = focused),
+                        child: MouseRegion(
+                          onEnter: (_) => setState(() => _nameHovered = true),
+                          onExit: (_) => setState(() => _nameHovered = false),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: theme.space(1.5),
+                            children: [
+                              Flexible(child: name),
+                              if (!_editingName) ...[
                                 _HoverReveal(
                                   visible: revealed,
                                   child: _iconButton(
                                     theme,
-                                    icon: GhIcons.x,
-                                    label: td('dashboard_rename_reset'),
-                                    onPressed: () => _saveName(settings, null),
+                                    icon: GhIcons.pencil,
+                                    label: td('dashboard_rename_aria'),
+                                    onPressed: () => _startEditingName(settings),
                                     color: theme.muted.withValues(alpha: 0.4),
-                                    hoverColor: theme.danger,
-                                    hoverBackground: theme.danger.withValues(alpha: 0.1),
+                                    hoverColor: theme.ink,
+                                    hoverBackground: theme.surface,
                                     side: GhSide.right,
                                     iconSize: 3.5,
                                   ),
                                 ),
+                                if (hasCustom)
+                                  _HoverReveal(
+                                    visible: revealed,
+                                    child: _iconButton(
+                                      theme,
+                                      icon: GhIcons.x,
+                                      label: td('dashboard_rename_reset'),
+                                      onPressed: () => _saveName(settings, null),
+                                      color: theme.muted.withValues(alpha: 0.4),
+                                      hoverColor: theme.danger,
+                                      hoverBackground: theme.danger.withValues(alpha: 0.1),
+                                      side: GhSide.right,
+                                      iconSize: 3.5,
+                                    ),
+                                  ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
                 _Clock(

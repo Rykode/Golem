@@ -73,6 +73,22 @@
   "crash_notice_desc": "GOLEM {{version}} 在上次运行时未正常关闭就停止了。",
   "crash_notice_rolled_back": "更新未启动，因此 GOLEM 已回退到 {{previous}}，即之前使用的版本。",
   "crash_notice_log": "发生的情况已保存在此计算机上的日志中。错误报告会包含该日志，你可以在发送前阅读全部内容。",
+
+  "project_crash_title": "Project closed unexpectedly",
+
+  "project_crash_desc": "{{name}} exited with code {{code}}.",
+
+  "project_crash_open_console": "Open console",
+
+  "project_crash_copy_log": "Copy log",
+
+  "project_crash_add_todo": "Add to to-do list",
+
+  "project_crash_copied": "Log copied",
+
+  "project_crash_todo_added": "Added to the to-do list",
+
+  "project_crash_todo_title": "Crashed with exit code {{code}}",
   "bug_report_log": "日志（不含个人信息）",
   "report_bug": "报告问题",
   "app_error_title": "出现问题",
@@ -425,6 +441,8 @@
   "onboarding_discord_rpc_desc": "在你的 Discord 个人资料上显示你在 GOLEM 中的操作。",
   "onboarding_check_updates": "启动时检查更新",
   "onboarding_check_updates_desc": "GOLEM 每次打开时都会查找新版本。关闭后仅在手动检查时才会查找更新，之后可随时在设置中修改。",
+  "onboarding_usage_ping": "匿名每日统计",
+  "onboarding_usage_ping_desc": "每天发送一条消息，用于统计 GOLEM 的使用人数：操作系统、应用版本，以及是否为首次或本月首次发送。不含任何可识别你身份的信息。之后可在设置中更改。",
   "version_search_placeholder": "搜索版本…",
   "version_no_installed": "尚未安装任何版本。请从下方下载版本或将现有版本文件夹拖放到此处。",
   "version_save_name_aria": "保存名称",
@@ -602,6 +620,7 @@
   "setting_reset_settings": "重置设置",
   "setting_delete_app_data": "删除应用数据",
   "setting_check_updates": "检查更新",
+  "setting_usage_ping": "匿名每日统计",
   "setting_show_support_button": "显示支持按钮",
   "setting_show_star_button": "显示星标按钮",
   "setting_discord_rpc_enabled": "Discord 活动状态",
@@ -933,8 +952,28 @@
     "cancelled": "导出已取消",
     "cancel_hint": "输出文件夹中可能残留部分输出文件。",
     "open_folder": "打开输出文件夹",
+    "play_web": "Play in browser",
+    "stop_web": "Stop server",
+    "web_playing_hint": "A local server on this computer is serving a Web export of this project. It stops when you stop it, play another export or close GOLEM.",
     "onyx_upload": "使用 Onyx 上传到 Steam",
     "onyx_hint": "Onyx 会打开其内容文件夹中包含所导出文件的项目。如果没有对应的项目，则会引导新建项目。",
+    "itch_upload": "Upload to itch.io",
+    "itch_console": "itch.io upload",
+    "itch_checking": "Reading the export…",
+    "itch_target": "itch.io project",
+    "itch_target_hint": "user/game",
+    "itch_channel": "Channel",
+    "itch_source_folder": "Folder to upload",
+    "itch_source_file": "File to upload",
+    "itch_folder_items": "Everything in this folder is uploaded. Items at its top level: {{count}}",
+    "itch_version": "Version {{version}}",
+    "itch_no_version": "No usable version is set in the project settings, so itch.io numbers the build.",
+    "itch_summary": "Upload to {{target}}",
+    "itch_confirm": "Upload",
+    "itch_missing_butler": "butler was not found. Install it, or choose its location in Settings under Integrations.",
+    "itch_get_butler": "How to get butler",
+    "itch_sign_in": "butler does not look signed in. Run butler login in a terminal first.",
+    "itch_index": "itch.io plays HTML games from a file named index.html, and this export has a different name.",
     "overwrite_title": "要替换现有导出吗？",
     "overwrite_description": "{{path}} 处已存在输出文件。要用此次导出替换它吗？",
     "overwrite": "替换并导出",
@@ -1083,6 +1122,44 @@
   "workspace_start_fresh": "重新设置",
   "workspace_start_fresh_desc": "重新开始设置此工作区。",
   "workspace_switched_to": "已切换到",
+  "addon_updates": {
+    "title": "Addon updates",
+    "checking": "Checking addons in every project…",
+    "check_again": "Check again",
+    "error_title": "Could not check addons",
+    "empty": "No addons found in any project",
+    "installed": "Installed {{version}}",
+    "available": "Available {{version}}",
+    "version_unknown": "unknown",
+    "status_update": "Update available",
+    "status_current": "Up to date",
+    "status_unknown": "Source unknown",
+    "status_failed": "Check failed",
+    "status_uncomparable": "Cannot compare versions",
+    "unchecked(plural)": {
+      "one": "${count} addon not checked",
+      "other": "${count} addons not checked"
+    },
+    "unreadable(plural)": {
+      "one": "${count} project could not be read",
+      "other": "${count} projects could not be read"
+    },
+    "update_all": "Update all",
+    "confirm_all_title(plural)": {
+      "one": "Update ${count} addon?",
+      "other": "Update ${count} addons?"
+    },
+    "confirm_shared": "Folders installed from the same download are replaced too: {{folders}}.",
+    "confirm_all_description": "Each addon folder below is replaced with the newer version from the Asset Library, and the old folder is moved to the Trash. Close these projects in Godot first.",
+    "confirm_all_skipped(plural)": {
+      "one": "${count} addon matched only by name is not included. Check the match, then update it on its own.",
+      "other": "${count} addons matched only by name are not included. Check each match, then update them one at a time."
+    },
+    "updated_count(plural)": {
+      "one": "${count} addon updated",
+      "other": "${count} addons updated"
+    }
+  },
   "project_addons": {
     "title": "插件",
     "loading": "正在读取插件…",

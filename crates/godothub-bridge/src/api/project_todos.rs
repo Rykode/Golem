@@ -10,6 +10,13 @@ pub async fn list_project_todos(project_id: String) -> Result<Vec<ProjectTodo>, 
     crate::lane::serial(move || godothub_core::project_todos::list_project_todos(app, project_id)).await.map_err(CoreError::from)
 }
 
+pub async fn add_project_todo(project_id: String, title: String, description: String) -> Result<(), CoreError> {
+    let app = app()?;
+    crate::lane::serial(move || godothub_core::project_todos::add_project_todo(app, project_id, title, description))
+        .await
+        .map_err(CoreError::from)
+}
+
 pub async fn save_project_todos(project_id: String, todos: Vec<ProjectTodo>) -> Result<Vec<ProjectTodo>, CoreError> {
     let app = app()?;
     crate::lane::serial(move || godothub_core::project_todos::save_project_todos(app, project_id, todos)).await.map_err(CoreError::from)

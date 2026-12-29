@@ -7,11 +7,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/events.dart';
 import '../api/exports.dart';
 import '../api/onyx.dart';
+import '../api/opener.dart';
 import '../api/projects.dart';
 import '../console/console_request.dart';
 import '../design/design.dart';
 import '../logic/format_bytes.dart';
 import 'export_templates_modal.dart';
+import 'itch_upload_modal.dart';
 import '../src/rust/api/dto.dart' as dto;
 import '../src/rust/api/types.dart';
 import '../state/app_lifecycle.dart';
@@ -164,6 +166,7 @@ class _ProjectBuildModalState extends ConsumerState<ProjectBuildModal> {
   bool _starting = false;
   bool _mutation = false;
   ExportRun? _run;
+  bool _playing = false;
   int _sequence = 0;
   Timer? _poll;
 
@@ -199,7 +202,11 @@ class _ProjectBuildModalState extends ConsumerState<ProjectBuildModal> {
   }
 
   void _setRun(ExportRun? run) {
-    setState(() => _run = run);
+    setState(() {
+      _run = run;
+      _playing = false;
+    });
+    _checkPlaying(run);
     _poll?.cancel();
     _poll = null;
     if (run == null || run.status != 'running') return;
@@ -209,6 +216,7 @@ class _ProjectBuildModalState extends ConsumerState<ProjectBuildModal> {
         if (!mounted || _run?.id != run.id) return;
         if (next != _run) {
           setState(() => _run = next);
+          _checkPlaying(next);
           if (next.status != 'running') {
             _poll?.cancel();
             _poll = null;
@@ -219,6 +227,31 @@ class _ProjectBuildModalState extends ConsumerState<ProjectBuildModal> {
 
     tick();
     _poll = Timer.periodic(const Duration(milliseconds: 700), (_) => tick());
+  }
+
+  bool _isWeb(ExportRun run) => run.status == 'succeeded' && run.outputPath.toLowerCase().endsWith('.html');
+
+  /// The server outlives this dialog and later exports, so ask whether one is
+  /// still running for this project.
+  Future<void> _checkPlaying(ExportRun? run) async {
+    if (run == null) return;
+    try {
+      final playing = await ExportsApi.isPlaying(run.id);
+      if (mounted && _run?.id == run.id) setState(() => _playing = playing);
+    } catch (_) {
+      // Only hides the stop button.
+    }
+  }
+
+  Future<void> _play(ExportRun run) async {
+    final url = await ExportsApi.playInBrowser(run.id);
+    if (mounted && _run?.id == run.id) setState(() => _playing = true);
+    await OpenerApi.openUrl(url);
+  }
+
+  Future<void> _stopPlaying() async {
+    await ExportsApi.stopWebPlay();
+    if (mounted) setState(() => _playing = false);
   }
 
   Future<void> _refresh() async {
@@ -332,6 +365,7 @@ class _ProjectBuildModalState extends ConsumerState<ProjectBuildModal> {
     final run = _run;
     final busy = _starting || _running;
     final onyx = ref.watch(settingsProvider.select((s) => s.value?.onyxEnabled ?? false));
+    final itch = ref.watch(settingsProvider.select((s) => s.value?.itchEnabled ?? false));
     final downloading = catalog != null && ref.watch(exportTemplateDownloadsProvider).containsKey(catalog.versionTag);
     final small = theme.text(size: GhTextSize.xs, color: theme.muted);
     final body = <Widget>[
@@ -540,11 +574,12 @@ class _ProjectBuildModalState extends ConsumerState<ProjectBuildModal> {
                   padding: EdgeInsets.only(top: theme.space(2)),
                   child: Text(_t('cancel_hint'), style: small),
                 ),
-              if (_running || run.status == 'succeeded')
+              if (_running || _playing || run.status == 'succeeded')
                 Padding(
                   padding: EdgeInsets.only(top: theme.space(3)),
-                  child: Row(
+                  child: Wrap(
                     spacing: theme.space(2),
+                    runSpacing: theme.space(2),
                     children: [
                       if (_running) GhOutlineAction(onPressed: () => _toast(ExportsApi.cancel(run.id)), label: _t('cancel_export')),
                       if (run.status == 'succeeded')
@@ -553,14 +588,31 @@ class _ProjectBuildModalState extends ConsumerState<ProjectBuildModal> {
                           icon: GhIcons.folder,
                           label: _t('open_folder'),
                         ),
+                      if (_isWeb(run))
+                        GhOutlineAction(onPressed: () => _toast(_play(run)), icon: GhIcons.play, iconSize: 3, label: _t('play_web')),
+                      if (_playing) GhOutlineAction(onPressed: () => _toast(_stopPlaying()), label: _t('stop_web')),
                       if (onyx && run.status == 'succeeded')
                         GhOutlineAction(
                           onPressed: () => _toast(OnyxApi.openExport(run.id)),
                           icon: GhIcons.externalLink,
                           label: _t('onyx_upload'),
                         ),
+                      if (itch && run.status == 'succeeded')
+                        GhOutlineAction(
+                          onPressed: () => showGhModal<void>(
+                            context,
+                            (modal) => ItchUploadModal(run: run, onStarted: widget.onClose, onClose: () => Navigator.of(modal).pop()),
+                          ).ignore(),
+                          icon: GhIcons.externalLink,
+                          label: _t('itch_upload'),
+                        ),
                     ],
                   ),
+                ),
+              if (_playing)
+                Padding(
+                  padding: EdgeInsets.only(top: theme.space(2)),
+                  child: Text(_t('web_playing_hint'), style: small),
                 ),
               if (onyx && run.status == 'succeeded')
                 Padding(

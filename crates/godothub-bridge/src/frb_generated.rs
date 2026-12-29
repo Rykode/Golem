@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -2058921908;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 262140235;
 
 // Section: executor
 
@@ -160,6 +160,49 @@ fn wire__crate__api__scan__add_custom_build_impl(
                     (move || async move {
                         let output_ok =
                             crate::api::scan::add_custom_build(api_path, api_name).await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__project_todos__add_project_todo_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "add_project_todo",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_project_id = <String>::sse_decode(&mut deserializer);
+            let api_title = <String>::sse_decode(&mut deserializer);
+            let api_description = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::error::CoreError>(
+                    (move || async move {
+                        let output_ok = crate::api::project_todos::add_project_todo(
+                            api_project_id,
+                            api_title,
+                            api_description,
+                        )
+                        .await?;
                         std::result::Result::Ok(output_ok)
                     })()
                     .await,
@@ -483,6 +526,41 @@ fn wire__crate__api__addons__check_addon_updates_impl(
                 transform_result_sse::<_, crate::api::error::CoreError>(
                     (move || async move {
                         let output_ok = crate::api::addons::check_addon_updates(api_id).await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__addons__check_all_addon_updates_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "check_all_addon_updates",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::error::CoreError>(
+                    (move || async move {
+                        let output_ok = crate::api::addons::check_all_addon_updates().await?;
                         std::result::Result::Ok(output_ok)
                     })()
                     .await,
@@ -2036,6 +2114,43 @@ fn wire__crate__api__news__fetch_godot_news_impl(
         },
     )
 }
+fn wire__crate__api__itch__find_butler_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "find_butler",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_chosen = <Option<String>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok =
+                            Ok::<_, ()>(crate::api::itch::find_butler(api_chosen).await)?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__project_health__fix_project_health_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -2250,6 +2365,42 @@ fn wire__crate__api__asset_library__get_asset_prefs_impl(
                 transform_result_sse::<_, crate::api::error::CoreError>(
                     (move || async move {
                         let output_ok = crate::api::asset_library::get_asset_prefs().await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__console__get_crash_log_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "get_crash_log",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::error::CoreError>(
+                    (move || async move {
+                        let output_ok = crate::api::console::get_crash_log(api_id).await?;
                         std::result::Result::Ok(output_ok)
                     })()
                     .await,
@@ -7197,6 +7348,43 @@ fn wire__crate__api__asset_library__install_store_asset_impl(
         },
     )
 }
+fn wire__crate__api__export_runner__is_export_playing_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "is_export_playing",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_run_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::error::CoreError>(
+                    (move || async move {
+                        let output_ok =
+                            crate::api::export_runner::is_export_playing(api_run_id).await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__install_mode__is_portable_install_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -8857,6 +9045,41 @@ fn wire__crate__api__native__pick_image_file_impl(
         },
     )
 }
+fn wire__crate__api__native__pick_program_file_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "pick_program_file",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Ok::<_, ()>(crate::api::native::pick_program_file().await)?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__native__pick_save_path_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -8887,6 +9110,43 @@ fn wire__crate__api__native__pick_save_path_impl(
                         let output_ok = Ok::<_, ()>(
                             crate::api::native::pick_save_path(api_default_name).await,
                         )?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__export_runner__play_export_in_browser_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "play_export_in_browser",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_run_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::error::CoreError>(
+                    (move || async move {
+                        let output_ok =
+                            crate::api::export_runner::play_export_in_browser(api_run_id).await?;
                         std::result::Result::Ok(output_ok)
                     })()
                     .await,
@@ -8930,6 +9190,87 @@ fn wire__crate__api__dto__poll_device_flow_impl(
                             api_device_code,
                             api_base_url,
                             api_client_id,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__itch__preview_itch_upload_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "preview_itch_upload",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_run_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::error::CoreError>(
+                    (move || async move {
+                        let output_ok = crate::api::itch::preview_itch_upload(api_run_id).await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__itch__push_export_to_itch_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "push_export_to_itch",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_run_id = <String>::sse_decode(&mut deserializer);
+            let api_target = <String>::sse_decode(&mut deserializer);
+            let api_channel = <String>::sse_decode(&mut deserializer);
+            let api_version = <Option<String>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::error::CoreError>(
+                    (move || async move {
+                        let output_ok = crate::api::itch::push_export_to_itch(
+                            api_run_id,
+                            api_target,
+                            api_channel,
+                            api_version,
                         )
                         .await?;
                         std::result::Result::Ok(output_ok)
@@ -10805,6 +11146,43 @@ fn wire__crate__api__tool_runner__stop_project_tool_impl(
         },
     )
 }
+fn wire__crate__api__export_runner__stop_web_play_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "stop_web_play",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Ok::<_, ()>({
+                            crate::api::export_runner::stop_web_play().await;
+                        })?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__workspace__switch_workspace_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -11477,6 +11855,17 @@ fn wire__crate__api__projects__write_project_tags_impl(
 #[allow(clippy::unnecessary_literal_unwrap)]
 const _: fn() = || {
     {
+        let AddonCheck = None::<crate::api::types::AddonCheck>.unwrap();
+        let _: String = AddonCheck.folder;
+        let _: String = AddonCheck.name;
+        let _: String = AddonCheck.installed_version;
+        let _: String = AddonCheck.latest_version;
+        let _: String = AddonCheck.status;
+        let _: Option<String> = AddonCheck.asset_id;
+        let _: String = AddonCheck.title;
+        let _: String = AddonCheck.matched_by;
+    }
+    {
         let AddonUpdate = None::<crate::api::types::AddonUpdate>.unwrap();
         let _: String = AddonUpdate.folder;
         let _: String = AddonUpdate.asset_id;
@@ -11613,6 +12002,8 @@ const _: fn() = || {
         let _: bool = AppSettings.project_todos_enabled;
         let _: bool = AppSettings.use_mise;
         let _: bool = AppSettings.onyx_enabled;
+        let _: bool = AppSettings.itch_enabled;
+        let _: Option<String> = AppSettings.butler_path;
         let _: Vec<String> = AppSettings.disabled_features;
         let _: bool = AppSettings.git_undo;
         let _: bool = AppSettings.git_safe_discard;
@@ -12171,6 +12562,17 @@ const _: fn() = || {
         let _: Option<String> = InstalledGodotVersion.managed_by;
     }
     {
+        let ItchPreview = None::<crate::api::types::ItchPreview>.unwrap();
+        let _: String = ItchPreview.path;
+        let _: bool = ItchPreview.is_folder;
+        let _: u32 = ItchPreview.items;
+        let _: Option<String> = ItchPreview.version;
+        let _: String = ItchPreview.platform;
+        let _: String = ItchPreview.suggested_channel;
+        let _: Option<String> = ItchPreview.butler;
+        let _: bool = ItchPreview.signed_in;
+    }
+    {
         let LargeStagedFile = None::<crate::api::types::LargeStagedFile>.unwrap();
         let _: String = LargeStagedFile.path;
         let _: u64 = LargeStagedFile.size;
@@ -12286,6 +12688,13 @@ const _: fn() = || {
         let _: bool = ProjectAddon.has_plugin;
         let _: bool = ProjectAddon.enabled;
         let _: Option<String> = ProjectAddon.asset_id;
+    }
+    {
+        let ProjectAddonCheck = None::<crate::api::types::ProjectAddonCheck>.unwrap();
+        let _: String = ProjectAddonCheck.project_id;
+        let _: String = ProjectAddonCheck.project_name;
+        let _: Option<String> = ProjectAddonCheck.error;
+        let _: Vec<crate::api::types::AddonCheck> = ProjectAddonCheck.addons;
     }
     {
         let ProjectFileEntry = None::<crate::api::types::ProjectFileEntry>.unwrap();
@@ -12798,6 +13207,30 @@ impl SseDecode for String {
     }
 }
 
+impl SseDecode for crate::api::types::AddonCheck {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_folder = <String>::sse_decode(deserializer);
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_installedVersion = <String>::sse_decode(deserializer);
+        let mut var_latestVersion = <String>::sse_decode(deserializer);
+        let mut var_status = <String>::sse_decode(deserializer);
+        let mut var_assetId = <Option<String>>::sse_decode(deserializer);
+        let mut var_title = <String>::sse_decode(deserializer);
+        let mut var_matchedBy = <String>::sse_decode(deserializer);
+        return crate::api::types::AddonCheck {
+            folder: var_folder,
+            name: var_name,
+            installed_version: var_installedVersion,
+            latest_version: var_latestVersion,
+            status: var_status,
+            asset_id: var_assetId,
+            title: var_title,
+            matched_by: var_matchedBy,
+        };
+    }
+}
+
 impl SseDecode for crate::api::types::AddonUpdate {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -12891,6 +13324,8 @@ impl SseDecode for crate::api::events::AppEvent {
             <Option<crate::api::events::ProjectLaunched>>::sse_decode(deserializer);
         let mut var_projectExited =
             <Option<crate::api::events::ProjectExited>>::sse_decode(deserializer);
+        let mut var_projectCrashed =
+            <Option<crate::api::events::ProjectCrashed>>::sse_decode(deserializer);
         let mut var_consoleExit =
             <Option<crate::api::events::ConsoleExit>>::sse_decode(deserializer);
         let mut var_exportRun = <Option<crate::api::types::ExportRun>>::sse_decode(deserializer);
@@ -12920,6 +13355,7 @@ impl SseDecode for crate::api::events::AppEvent {
             scan_progress: var_scanProgress,
             project_launched: var_projectLaunched,
             project_exited: var_projectExited,
+            project_crashed: var_projectCrashed,
             console_exit: var_consoleExit,
             export_run: var_exportRun,
             download_progress: var_downloadProgress,
@@ -12941,41 +13377,42 @@ impl SseDecode for crate::api::events::AppEventKind {
         return match inner {
             0 => crate::api::events::AppEventKind::ProjectLaunched,
             1 => crate::api::events::AppEventKind::ProjectExited,
-            2 => crate::api::events::AppEventKind::ProjectConsoleExit,
-            3 => crate::api::events::AppEventKind::ExportStarted,
-            4 => crate::api::events::AppEventKind::ExportFinished,
-            5 => crate::api::events::AppEventKind::GodotDownloadQueued,
-            6 => crate::api::events::AppEventKind::GodotDownloadQueue,
-            7 => crate::api::events::AppEventKind::GodotDownloadProgress,
-            8 => crate::api::events::AppEventKind::GodotDownloadPaused,
-            9 => crate::api::events::AppEventKind::GodotDownloadCanceled,
-            10 => crate::api::events::AppEventKind::GodotDownloadError,
-            11 => crate::api::events::AppEventKind::GodotDownloadUnverified,
-            12 => crate::api::events::AppEventKind::GodotDownloadComplete,
-            13 => crate::api::events::AppEventKind::VersionsAvailableUpdated,
-            14 => crate::api::events::AppEventKind::VersionsAliasesChanged,
-            15 => crate::api::events::AppEventKind::ExportTemplatesQueued,
-            16 => crate::api::events::AppEventKind::ExportTemplatesProgress,
-            17 => crate::api::events::AppEventKind::ExportTemplatesStage,
-            18 => crate::api::events::AppEventKind::ExportTemplatesError,
-            19 => crate::api::events::AppEventKind::ExportTemplatesCanceled,
-            20 => crate::api::events::AppEventKind::ExportTemplatesComplete,
-            21 => crate::api::events::AppEventKind::AssetDownloadQueued,
-            22 => crate::api::events::AppEventKind::AssetDownloadProgress,
-            23 => crate::api::events::AppEventKind::AssetDownloadComplete,
-            24 => crate::api::events::AppEventKind::AssetDownloadError,
-            25 => crate::api::events::AppEventKind::ProjectScanProgress,
-            26 => crate::api::events::AppEventKind::ProjectScanDone,
-            27 => crate::api::events::AppEventKind::VersionScanProgress,
-            28 => crate::api::events::AppEventKind::VersionScanDone,
-            29 => crate::api::events::AppEventKind::TemplateSynced,
-            30 => crate::api::events::AppEventKind::GitProjectChanged,
-            31 => crate::api::events::AppEventKind::SecondInstance,
-            32 => crate::api::events::AppEventKind::ShowMainWindow,
-            33 => crate::api::events::AppEventKind::HideMainWindow,
-            34 => crate::api::events::AppEventKind::RefreshMenus,
-            35 => crate::api::events::AppEventKind::ExitApp,
-            36 => crate::api::events::AppEventKind::Unknown,
+            2 => crate::api::events::AppEventKind::ProjectCrashed,
+            3 => crate::api::events::AppEventKind::ProjectConsoleExit,
+            4 => crate::api::events::AppEventKind::ExportStarted,
+            5 => crate::api::events::AppEventKind::ExportFinished,
+            6 => crate::api::events::AppEventKind::GodotDownloadQueued,
+            7 => crate::api::events::AppEventKind::GodotDownloadQueue,
+            8 => crate::api::events::AppEventKind::GodotDownloadProgress,
+            9 => crate::api::events::AppEventKind::GodotDownloadPaused,
+            10 => crate::api::events::AppEventKind::GodotDownloadCanceled,
+            11 => crate::api::events::AppEventKind::GodotDownloadError,
+            12 => crate::api::events::AppEventKind::GodotDownloadUnverified,
+            13 => crate::api::events::AppEventKind::GodotDownloadComplete,
+            14 => crate::api::events::AppEventKind::VersionsAvailableUpdated,
+            15 => crate::api::events::AppEventKind::VersionsAliasesChanged,
+            16 => crate::api::events::AppEventKind::ExportTemplatesQueued,
+            17 => crate::api::events::AppEventKind::ExportTemplatesProgress,
+            18 => crate::api::events::AppEventKind::ExportTemplatesStage,
+            19 => crate::api::events::AppEventKind::ExportTemplatesError,
+            20 => crate::api::events::AppEventKind::ExportTemplatesCanceled,
+            21 => crate::api::events::AppEventKind::ExportTemplatesComplete,
+            22 => crate::api::events::AppEventKind::AssetDownloadQueued,
+            23 => crate::api::events::AppEventKind::AssetDownloadProgress,
+            24 => crate::api::events::AppEventKind::AssetDownloadComplete,
+            25 => crate::api::events::AppEventKind::AssetDownloadError,
+            26 => crate::api::events::AppEventKind::ProjectScanProgress,
+            27 => crate::api::events::AppEventKind::ProjectScanDone,
+            28 => crate::api::events::AppEventKind::VersionScanProgress,
+            29 => crate::api::events::AppEventKind::VersionScanDone,
+            30 => crate::api::events::AppEventKind::TemplateSynced,
+            31 => crate::api::events::AppEventKind::GitProjectChanged,
+            32 => crate::api::events::AppEventKind::SecondInstance,
+            33 => crate::api::events::AppEventKind::ShowMainWindow,
+            34 => crate::api::events::AppEventKind::HideMainWindow,
+            35 => crate::api::events::AppEventKind::RefreshMenus,
+            36 => crate::api::events::AppEventKind::ExitApp,
+            37 => crate::api::events::AppEventKind::Unknown,
             _ => unreachable!("Invalid variant for AppEventKind: {}", inner),
         };
     }
@@ -13088,6 +13525,8 @@ impl SseDecode for crate::api::types::AppSettings {
         let mut var_projectTodosEnabled = <bool>::sse_decode(deserializer);
         let mut var_useMise = <bool>::sse_decode(deserializer);
         let mut var_onyxEnabled = <bool>::sse_decode(deserializer);
+        let mut var_itchEnabled = <bool>::sse_decode(deserializer);
+        let mut var_butlerPath = <Option<String>>::sse_decode(deserializer);
         let mut var_disabledFeatures = <Vec<String>>::sse_decode(deserializer);
         let mut var_gitUndo = <bool>::sse_decode(deserializer);
         let mut var_gitSafeDiscard = <bool>::sse_decode(deserializer);
@@ -13202,6 +13641,8 @@ impl SseDecode for crate::api::types::AppSettings {
             project_todos_enabled: var_projectTodosEnabled,
             use_mise: var_useMise,
             onyx_enabled: var_onyxEnabled,
+            itch_enabled: var_itchEnabled,
+            butler_path: var_butlerPath,
             disabled_features: var_disabledFeatures,
             git_undo: var_gitUndo,
             git_safe_discard: var_gitSafeDiscard,
@@ -13808,6 +14249,18 @@ impl SseDecode for crate::api::error::CoreError {
         let mut var_message = <String>::sse_decode(deserializer);
         return crate::api::error::CoreError {
             message: var_message,
+        };
+    }
+}
+
+impl SseDecode for crate::api::console::CrashLog {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_log = <String>::sse_decode(deserializer);
+        let mut var_errors = <String>::sse_decode(deserializer);
+        return crate::api::console::CrashLog {
+            log: var_log,
+            errors: var_errors,
         };
     }
 }
@@ -14722,6 +15175,30 @@ impl SseDecode for crate::api::types::InstalledGodotVersion {
     }
 }
 
+impl SseDecode for crate::api::types::ItchPreview {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_path = <String>::sse_decode(deserializer);
+        let mut var_isFolder = <bool>::sse_decode(deserializer);
+        let mut var_items = <u32>::sse_decode(deserializer);
+        let mut var_version = <Option<String>>::sse_decode(deserializer);
+        let mut var_platform = <String>::sse_decode(deserializer);
+        let mut var_suggestedChannel = <String>::sse_decode(deserializer);
+        let mut var_butler = <Option<String>>::sse_decode(deserializer);
+        let mut var_signedIn = <bool>::sse_decode(deserializer);
+        return crate::api::types::ItchPreview {
+            path: var_path,
+            is_folder: var_isFolder,
+            items: var_items,
+            version: var_version,
+            platform: var_platform,
+            suggested_channel: var_suggestedChannel,
+            butler: var_butler,
+            signed_in: var_signedIn,
+        };
+    }
+}
+
 impl SseDecode for crate::api::types::LargeStagedFile {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -14741,6 +15218,18 @@ impl SseDecode for Vec<String> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<String>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::types::AddonCheck> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::types::AddonCheck>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -15415,6 +15904,20 @@ impl SseDecode for Vec<crate::api::types::ProjectAddon> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::types::ProjectAddon>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::types::ProjectAddonCheck> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::types::ProjectAddonCheck>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
@@ -16418,6 +16921,19 @@ impl SseDecode for Option<crate::api::types::PrInfo> {
     }
 }
 
+impl SseDecode for Option<crate::api::events::ProjectCrashed> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::events::ProjectCrashed>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::api::events::ProjectExited> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -16704,6 +17220,38 @@ impl SseDecode for crate::api::types::ProjectAddon {
             has_plugin: var_hasPlugin,
             enabled: var_enabled,
             asset_id: var_assetId,
+        };
+    }
+}
+
+impl SseDecode for crate::api::types::ProjectAddonCheck {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_projectId = <String>::sse_decode(deserializer);
+        let mut var_projectName = <String>::sse_decode(deserializer);
+        let mut var_error = <Option<String>>::sse_decode(deserializer);
+        let mut var_addons = <Vec<crate::api::types::AddonCheck>>::sse_decode(deserializer);
+        return crate::api::types::ProjectAddonCheck {
+            project_id: var_projectId,
+            project_name: var_projectName,
+            error: var_error,
+            addons: var_addons,
+        };
+    }
+}
+
+impl SseDecode for crate::api::events::ProjectCrashed {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_code = <String>::sse_decode(deserializer);
+        let mut var_console = <bool>::sse_decode(deserializer);
+        return crate::api::events::ProjectCrashed {
+            id: var_id,
+            name: var_name,
+            code: var_code,
+            console: var_console,
         };
     }
 }
@@ -18036,814 +18584,846 @@ fn pde_ffi_dispatcher_primary_impl(
             wire__crate__api__changelog__add_changelog_entry_impl(port, ptr, rust_vec_len, data_len)
         }
         3 => wire__crate__api__scan__add_custom_build_impl(port, ptr, rust_vec_len, data_len),
-        4 => wire__crate__api__vault__add_vault_item_to_projects_impl(
+        4 => wire__crate__api__project_todos__add_project_todo_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        5 => wire__crate__api__events__app_events_impl(port, ptr, rust_vec_len, data_len),
-        8 => wire__crate__api__git__batch_git_status_impl(port, ptr, rust_vec_len, data_len),
-        9 => wire__crate__api__godot_versions__cancel_download_impl(
+        5 => wire__crate__api__vault__add_vault_item_to_projects_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        10 => wire__crate__api__export_templates__cancel_export_templates_download_impl(
+        6 => wire__crate__api__events__app_events_impl(port, ptr, rust_vec_len, data_len),
+        9 => wire__crate__api__git__batch_git_status_impl(port, ptr, rust_vec_len, data_len),
+        10 => wire__crate__api__godot_versions__cancel_download_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        11 => wire__crate__api__export_runner__cancel_project_export_impl(
+        11 => wire__crate__api__export_templates__cancel_export_templates_download_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        12 => wire__crate__api__addons__check_addon_updates_impl(port, ptr, rust_vec_len, data_len),
-        13 => wire__crate__api__updater__check_for_update_impl(port, ptr, rust_vec_len, data_len),
-        14 => wire__crate__api__asset_library__check_template_updates_impl(
+        12 => wire__crate__api__export_runner__cancel_project_export_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        15 => wire__crate__api__current_version__clear_current_version_impl(
+        13 => wire__crate__api__addons__check_addon_updates_impl(port, ptr, rust_vec_len, data_len),
+        14 => wire__crate__api__addons__check_all_addon_updates_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        16 => {
+        15 => wire__crate__api__updater__check_for_update_impl(port, ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__asset_library__check_template_updates_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        17 => wire__crate__api__current_version__clear_current_version_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        18 => {
             wire__crate__api__console__clear_project_console_impl(port, ptr, rust_vec_len, data_len)
         }
-        17 => {
+        19 => {
             wire__crate__api__time_stats__clear_time_stats_impl(port, ptr, rust_vec_len, data_len)
         }
-        18 => wire__crate__api__cli_shim__cli_tool_status_impl(port, ptr, rust_vec_len, data_len),
-        19 => wire__crate__api__git__clone_repo_impl(port, ptr, rust_vec_len, data_len),
-        20 => wire__crate__api__updater__confirm_launch_impl(port, ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__categories__create_category_impl(port, ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__projects__create_project_impl(port, ptr, rust_vec_len, data_len),
-        23 => {
+        20 => wire__crate__api__cli_shim__cli_tool_status_impl(port, ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__git__clone_repo_impl(port, ptr, rust_vec_len, data_len),
+        22 => wire__crate__api__updater__confirm_launch_impl(port, ptr, rust_vec_len, data_len),
+        23 => wire__crate__api__categories__create_category_impl(port, ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__projects__create_project_impl(port, ptr, rust_vec_len, data_len),
+        25 => {
             wire__crate__api__git_auth__create_remote_repo_impl(port, ptr, rust_vec_len, data_len)
         }
-        24 => wire__crate__api__current_version__create_version_aliases_impl(
+        26 => wire__crate__api__current_version__create_version_aliases_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        25 => wire__crate__api__workspace__create_workspace_impl(port, ptr, rust_vec_len, data_len),
-        26 => wire__crate__api__diagnostics__debug_abort_impl(port, ptr, rust_vec_len, data_len),
-        27 => wire__crate__api__diagnostics__debug_panic_impl(port, ptr, rust_vec_len, data_len),
-        28 => wire__crate__api__categories__delete_category_impl(port, ptr, rust_vec_len, data_len),
-        29 => wire__crate__api__changelog__delete_changelog_entry_impl(
+        27 => wire__crate__api__workspace__create_workspace_impl(port, ptr, rust_vec_len, data_len),
+        28 => wire__crate__api__diagnostics__debug_abort_impl(port, ptr, rust_vec_len, data_len),
+        29 => wire__crate__api__diagnostics__debug_panic_impl(port, ptr, rust_vec_len, data_len),
+        30 => wire__crate__api__categories__delete_category_impl(port, ptr, rust_vec_len, data_len),
+        31 => wire__crate__api__changelog__delete_changelog_entry_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        30 => wire__crate__api__export_templates__delete_export_templates_impl(
+        32 => wire__crate__api__export_templates__delete_export_templates_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        31 => wire__crate__api__godot_versions__delete_godot_version_impl(
+        33 => wire__crate__api__godot_versions__delete_godot_version_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        32 => wire__crate__api__templates__delete_template_impl(port, ptr, rust_vec_len, data_len),
-        33 => wire__crate__api__vault__delete_vault_item_impl(port, ptr, rust_vec_len, data_len),
-        34 => wire__crate__api__current_version__delete_version_alias_impl(
+        34 => wire__crate__api__templates__delete_template_impl(port, ptr, rust_vec_len, data_len),
+        35 => wire__crate__api__vault__delete_vault_item_impl(port, ptr, rust_vec_len, data_len),
+        36 => wire__crate__api__current_version__delete_version_alias_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        35 => wire__crate__api__workspace__delete_workspace_impl(port, ptr, rust_vec_len, data_len),
-        36 => wire__crate__api__discovery__detect_godot_installs_impl(
+        37 => wire__crate__api__workspace__delete_workspace_impl(port, ptr, rust_vec_len, data_len),
+        38 => wire__crate__api__discovery__detect_godot_installs_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        37 => wire__crate__api__dto__diagnose_project_impl(port, ptr, rust_vec_len, data_len),
-        38 => wire__crate__api__diagnostics__diagnostic_log_dir_impl(
+        39 => wire__crate__api__dto__diagnose_project_impl(port, ptr, rust_vec_len, data_len),
+        40 => wire__crate__api__diagnostics__diagnostic_log_dir_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        39 => wire__crate__api__diagnostics__diagnostic_log_tail_impl(
+        41 => wire__crate__api__diagnostics__diagnostic_log_tail_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        40 => {
+        42 => {
             wire__crate__api__git_auth__disconnect_git_auth_impl(port, ptr, rust_vec_len, data_len)
         }
-        41 => {
+        43 => {
             wire__crate__api__asset_library__download_asset_impl(port, ptr, rust_vec_len, data_len)
         }
-        42 => wire__crate__api__godot_versions__download_godot_version_impl(
+        44 => wire__crate__api__godot_versions__download_godot_version_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        43 => wire__crate__api__asset_library__download_store_asset_impl(
+        45 => wire__crate__api__asset_library__download_store_asset_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        44 => wire__crate__api__updater__download_update_impl(port, ptr, rust_vec_len, data_len),
-        45 => wire__crate__api__godot_versions__download_version_for_tag_impl(
+        46 => wire__crate__api__updater__download_update_impl(port, ptr, rust_vec_len, data_len),
+        47 => wire__crate__api__godot_versions__download_version_for_tag_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        46 => wire__crate__api__projects__duplicate_project_impl(port, ptr, rust_vec_len, data_len),
-        47 => wire__crate__api__app__emit_event_for_test_impl(port, ptr, rust_vec_len, data_len),
-        48 => wire__crate__api__backup__export_app_backup_impl(port, ptr, rust_vec_len, data_len),
-        49 => {
+        48 => wire__crate__api__projects__duplicate_project_impl(port, ptr, rust_vec_len, data_len),
+        49 => wire__crate__api__app__emit_event_for_test_impl(port, ptr, rust_vec_len, data_len),
+        50 => wire__crate__api__backup__export_app_backup_impl(port, ptr, rust_vec_len, data_len),
+        51 => {
             wire__crate__api__projects__export_project_stats_impl(port, ptr, rust_vec_len, data_len)
         }
-        50 => wire__crate__api__settings__export_settings_impl(port, ptr, rust_vec_len, data_len),
-        51 => wire__crate__api__backup__export_workspace_backup_impl(
+        52 => wire__crate__api__settings__export_settings_impl(port, ptr, rust_vec_len, data_len),
+        53 => wire__crate__api__backup__export_workspace_backup_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        52 => wire__crate__api__godot_versions__fetch_available_godot_versions_impl(
+        54 => wire__crate__api__godot_versions__fetch_available_godot_versions_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        53 => wire__crate__api__news__fetch_godot_news_impl(port, ptr, rust_vec_len, data_len),
-        54 => wire__crate__api__project_health__fix_project_health_impl(
+        55 => wire__crate__api__news__fetch_godot_news_impl(port, ptr, rust_vec_len, data_len),
+        56 => wire__crate__api__itch__find_butler_impl(port, ptr, rust_vec_len, data_len),
+        57 => wire__crate__api__project_health__fix_project_health_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        55 => wire__crate__api__changelog__generate_changelog_draft_impl(
+        58 => wire__crate__api__changelog__generate_changelog_draft_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        56 => wire__crate__api__time_stats__get_activity_impl(port, ptr, rust_vec_len, data_len),
-        57 => {
+        59 => wire__crate__api__time_stats__get_activity_impl(port, ptr, rust_vec_len, data_len),
+        60 => {
             wire__crate__api__asset_library__get_asset_info_impl(port, ptr, rust_vec_len, data_len)
         }
-        58 => wire__crate__api__asset_library__get_asset_library_categories_impl(
+        61 => wire__crate__api__asset_library__get_asset_library_categories_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        59 => {
+        62 => {
             wire__crate__api__asset_library__get_asset_prefs_impl(port, ptr, rust_vec_len, data_len)
         }
-        60 => wire__crate__api__current_version__get_current_version_impl(
+        63 => wire__crate__api__console__get_crash_log_impl(port, ptr, rust_vec_len, data_len),
+        64 => wire__crate__api__current_version__get_current_version_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        61 => wire__crate__api__export_templates__get_export_template_options_impl(
+        65 => wire__crate__api__export_templates__get_export_template_options_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        62 => wire__crate__api__export_templates__get_export_templates_state_impl(
+        66 => wire__crate__api__export_templates__get_export_templates_state_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        63 => {
+        67 => {
             wire__crate__api__git_auth__get_git_auth_state_impl(port, ptr, rust_vec_len, data_len)
         }
-        64 => wire__crate__api__git__get_git_status_impl(port, ptr, rust_vec_len, data_len),
-        65 => wire__crate__api__godot_versions__get_github_rate_limit_impl(
+        68 => wire__crate__api__git__get_git_status_impl(port, ptr, rust_vec_len, data_len),
+        69 => wire__crate__api__godot_versions__get_github_rate_limit_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        66 => wire__crate__api__app__get_os_username_impl(port, ptr, rust_vec_len, data_len),
-        67 => wire__crate__api__time_stats__get_project_activity_impl(
+        70 => wire__crate__api__app__get_os_username_impl(port, ptr, rust_vec_len, data_len),
+        71 => wire__crate__api__time_stats__get_project_activity_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        68 => {
+        72 => {
             wire__crate__api__console__get_project_console_impl(port, ptr, rust_vec_len, data_len)
         }
-        69 => wire__crate__api__export_runner__get_project_export_impl(
+        73 => wire__crate__api__export_runner__get_project_export_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        70 => wire__crate__api__dto__get_project_export_presets_impl(
+        74 => wire__crate__api__dto__get_project_export_presets_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        71 => wire__crate__api__export_runner__get_project_exports_impl(
+        75 => wire__crate__api__export_runner__get_project_exports_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        72 => wire__crate__api__projects__get_project_file_tree_impl(
+        76 => wire__crate__api__projects__get_project_file_tree_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        73 => wire__crate__api__projects__get_project_icon_impl(port, ptr, rust_vec_len, data_len),
-        74 => wire__crate__api__projects__get_project_name_impl(port, ptr, rust_vec_len, data_len),
-        75 => wire__crate__api__projects__get_project_size_impl(port, ptr, rust_vec_len, data_len),
-        76 => wire__crate__api__time_stats__get_project_time_sessions_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        77 => {
-            wire__crate__api__projects__get_projects_health_impl(port, ptr, rust_vec_len, data_len)
-        }
-        78 => wire__crate__api__settings__get_settings_impl(port, ptr, rust_vec_len, data_len),
-        79 => wire__crate__api__storage__get_storage_report_impl(port, ptr, rust_vec_len, data_len),
-        80 => wire__crate__api__templates__get_template_preview_impl(
+        77 => wire__crate__api__projects__get_project_icon_impl(port, ptr, rust_vec_len, data_len),
+        78 => wire__crate__api__projects__get_project_name_impl(port, ptr, rust_vec_len, data_len),
+        79 => wire__crate__api__projects__get_project_size_impl(port, ptr, rust_vec_len, data_len),
+        80 => wire__crate__api__time_stats__get_project_time_sessions_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
         81 => {
+            wire__crate__api__projects__get_projects_health_impl(port, ptr, rust_vec_len, data_len)
+        }
+        82 => wire__crate__api__settings__get_settings_impl(port, ptr, rust_vec_len, data_len),
+        83 => wire__crate__api__storage__get_storage_report_impl(port, ptr, rust_vec_len, data_len),
+        84 => wire__crate__api__templates__get_template_preview_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        85 => {
             wire__crate__api__time_stats__get_time_insights_impl(port, ptr, rust_vec_len, data_len)
         }
-        82 => wire__crate__api__dto__get_ui_pref_impl(port, ptr, rust_vec_len, data_len),
-        83 => wire__crate__api__dto__get_ui_prefs_impl(port, ptr, rust_vec_len, data_len),
-        84 => {
+        86 => wire__crate__api__dto__get_ui_pref_impl(port, ptr, rust_vec_len, data_len),
+        87 => wire__crate__api__dto__get_ui_prefs_impl(port, ptr, rust_vec_len, data_len),
+        88 => {
             wire__crate__api__sync__gist_sync_fetch_backup_impl(port, ptr, rust_vec_len, data_len)
         }
-        85 => wire__crate__api__sync__gist_sync_get_info_impl(port, ptr, rust_vec_len, data_len),
-        86 => wire__crate__api__sync__gist_sync_pull_impl(port, ptr, rust_vec_len, data_len),
-        87 => wire__crate__api__sync__gist_sync_pull_by_url_impl(port, ptr, rust_vec_len, data_len),
-        88 => wire__crate__api__sync__gist_sync_push_impl(port, ptr, rust_vec_len, data_len),
-        89 => {
+        89 => wire__crate__api__sync__gist_sync_get_info_impl(port, ptr, rust_vec_len, data_len),
+        90 => wire__crate__api__sync__gist_sync_pull_impl(port, ptr, rust_vec_len, data_len),
+        91 => wire__crate__api__sync__gist_sync_pull_by_url_impl(port, ptr, rust_vec_len, data_len),
+        92 => wire__crate__api__sync__gist_sync_push_impl(port, ptr, rust_vec_len, data_len),
+        93 => {
             wire__crate__api__sync__gist_sync_save_gist_url_impl(port, ptr, rust_vec_len, data_len)
         }
-        90 => wire__crate__api__git__git_abort_merge_impl(port, ptr, rust_vec_len, data_len),
-        91 => wire__crate__api__git__git_ahead_behind_impl(port, ptr, rust_vec_len, data_len),
-        92 => wire__crate__api__git__git_blame_impl(port, ptr, rust_vec_len, data_len),
-        93 => wire__crate__api__git__git_blob_at_impl(port, ptr, rust_vec_len, data_len),
-        94 => wire__crate__api__git_auth__git_branch_protection_impl(
+        94 => wire__crate__api__git__git_abort_merge_impl(port, ptr, rust_vec_len, data_len),
+        95 => wire__crate__api__git__git_ahead_behind_impl(port, ptr, rust_vec_len, data_len),
+        96 => wire__crate__api__git__git_blame_impl(port, ptr, rust_vec_len, data_len),
+        97 => wire__crate__api__git__git_blob_at_impl(port, ptr, rust_vec_len, data_len),
+        98 => wire__crate__api__git_auth__git_branch_protection_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        95 => wire__crate__api__git__git_branch_publish_impl(port, ptr, rust_vec_len, data_len),
-        96 => wire__crate__api__git__git_changed_files_impl(port, ptr, rust_vec_len, data_len),
-        97 => {
+        99 => wire__crate__api__git__git_branch_publish_impl(port, ptr, rust_vec_len, data_len),
+        100 => wire__crate__api__git__git_changed_files_impl(port, ptr, rust_vec_len, data_len),
+        101 => {
             wire__crate__api__git_auth__git_checks_for_ref_impl(port, ptr, rust_vec_len, data_len)
         }
-        98 => wire__crate__api__git__git_cherry_pick_impl(port, ptr, rust_vec_len, data_len),
-        99 => wire__crate__api__git__git_commit_impl(port, ptr, rust_vec_len, data_len),
-        100 => wire__crate__api__git__git_commit_times_impl(port, ptr, rust_vec_len, data_len),
-        101 => wire__crate__api__git__git_create_branch_impl(port, ptr, rust_vec_len, data_len),
-        102 => wire__crate__api__git__git_create_tag_impl(port, ptr, rust_vec_len, data_len),
-        103 => wire__crate__api__git__git_delete_branch_impl(port, ptr, rust_vec_len, data_len),
-        104 => wire__crate__api__git__git_delete_remote_tag_impl(port, ptr, rust_vec_len, data_len),
-        105 => wire__crate__api__git__git_delete_tag_impl(port, ptr, rust_vec_len, data_len),
-        106 => wire__crate__api__git__git_discard_changes_impl(port, ptr, rust_vec_len, data_len),
-        107 => wire__crate__api__git__git_discard_file_impl(port, ptr, rust_vec_len, data_len),
-        108 => wire__crate__api__git__git_discard_safe_impl(port, ptr, rust_vec_len, data_len),
-        109 => wire__crate__api__git__git_discard_snapshots_impl(port, ptr, rust_vec_len, data_len),
-        110 => wire__crate__api__git__git_fetch_impl(port, ptr, rust_vec_len, data_len),
-        111 => wire__crate__api__git__git_file_diff_impl(port, ptr, rust_vec_len, data_len),
-        112 => wire__crate__api__git__git_file_diff_side_impl(port, ptr, rust_vec_len, data_len),
-        113 => wire__crate__api__git__git_identity_get_impl(port, ptr, rust_vec_len, data_len),
-        114 => wire__crate__api__git__git_identity_set_impl(port, ptr, rust_vec_len, data_len),
-        115 => wire__crate__api__git__git_ignore_add_impl(port, ptr, rust_vec_len, data_len),
-        116 => wire__crate__api__git__git_init_project_impl(port, ptr, rust_vec_len, data_len),
-        117 => wire__crate__api__git__git_is_available_impl(port, ptr, rust_vec_len, data_len),
-        118 => wire__crate__api__git__git_is_merging_impl(port, ptr, rust_vec_len, data_len),
-        119 => wire__crate__api__git__git_large_pending_impl(port, ptr, rust_vec_len, data_len),
-        120 => wire__crate__api__git__git_large_staged_impl(port, ptr, rust_vec_len, data_len),
-        121 => wire__crate__api__git__git_list_branches_impl(port, ptr, rust_vec_len, data_len),
-        122 => wire__crate__api__git__git_list_remotes_impl(port, ptr, rust_vec_len, data_len),
-        123 => wire__crate__api__git__git_list_tags_impl(port, ptr, rust_vec_len, data_len),
-        124 => wire__crate__api__git__git_list_upgrade_snapshots_impl(
+        102 => wire__crate__api__git__git_cherry_pick_impl(port, ptr, rust_vec_len, data_len),
+        103 => wire__crate__api__git__git_commit_impl(port, ptr, rust_vec_len, data_len),
+        104 => wire__crate__api__git__git_commit_times_impl(port, ptr, rust_vec_len, data_len),
+        105 => wire__crate__api__git__git_create_branch_impl(port, ptr, rust_vec_len, data_len),
+        106 => wire__crate__api__git__git_create_tag_impl(port, ptr, rust_vec_len, data_len),
+        107 => wire__crate__api__git__git_delete_branch_impl(port, ptr, rust_vec_len, data_len),
+        108 => wire__crate__api__git__git_delete_remote_tag_impl(port, ptr, rust_vec_len, data_len),
+        109 => wire__crate__api__git__git_delete_tag_impl(port, ptr, rust_vec_len, data_len),
+        110 => wire__crate__api__git__git_discard_changes_impl(port, ptr, rust_vec_len, data_len),
+        111 => wire__crate__api__git__git_discard_file_impl(port, ptr, rust_vec_len, data_len),
+        112 => wire__crate__api__git__git_discard_safe_impl(port, ptr, rust_vec_len, data_len),
+        113 => wire__crate__api__git__git_discard_snapshots_impl(port, ptr, rust_vec_len, data_len),
+        114 => wire__crate__api__git__git_fetch_impl(port, ptr, rust_vec_len, data_len),
+        115 => wire__crate__api__git__git_file_diff_impl(port, ptr, rust_vec_len, data_len),
+        116 => wire__crate__api__git__git_file_diff_side_impl(port, ptr, rust_vec_len, data_len),
+        117 => wire__crate__api__git__git_identity_get_impl(port, ptr, rust_vec_len, data_len),
+        118 => wire__crate__api__git__git_identity_set_impl(port, ptr, rust_vec_len, data_len),
+        119 => wire__crate__api__git__git_ignore_add_impl(port, ptr, rust_vec_len, data_len),
+        120 => wire__crate__api__git__git_init_project_impl(port, ptr, rust_vec_len, data_len),
+        121 => wire__crate__api__git__git_is_available_impl(port, ptr, rust_vec_len, data_len),
+        122 => wire__crate__api__git__git_is_merging_impl(port, ptr, rust_vec_len, data_len),
+        123 => wire__crate__api__git__git_large_pending_impl(port, ptr, rust_vec_len, data_len),
+        124 => wire__crate__api__git__git_large_staged_impl(port, ptr, rust_vec_len, data_len),
+        125 => wire__crate__api__git__git_list_branches_impl(port, ptr, rust_vec_len, data_len),
+        126 => wire__crate__api__git__git_list_remotes_impl(port, ptr, rust_vec_len, data_len),
+        127 => wire__crate__api__git__git_list_tags_impl(port, ptr, rust_vec_len, data_len),
+        128 => wire__crate__api__git__git_list_upgrade_snapshots_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        125 => wire__crate__api__git__git_log_entries_impl(port, ptr, rust_vec_len, data_len),
-        126 => wire__crate__api__git__git_log_refs_impl(port, ptr, rust_vec_len, data_len),
-        127 => wire__crate__api__git__git_merge_impl(port, ptr, rust_vec_len, data_len),
-        128 => {
+        129 => wire__crate__api__git__git_log_entries_impl(port, ptr, rust_vec_len, data_len),
+        130 => wire__crate__api__git__git_log_refs_impl(port, ptr, rust_vec_len, data_len),
+        131 => wire__crate__api__git__git_merge_impl(port, ptr, rust_vec_len, data_len),
+        132 => {
             wire__crate__api__git__git_merge_conflict_files_impl(port, ptr, rust_vec_len, data_len)
         }
-        129 => wire__crate__api__git_auth__git_open_pull_request_impl(
+        133 => wire__crate__api__git_auth__git_open_pull_request_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        130 => wire__crate__api__git__git_operation_abort_impl(port, ptr, rust_vec_len, data_len),
-        131 => {
+        134 => wire__crate__api__git__git_operation_abort_impl(port, ptr, rust_vec_len, data_len),
+        135 => {
             wire__crate__api__git__git_operation_continue_impl(port, ptr, rust_vec_len, data_len)
         }
-        132 => wire__crate__api__git__git_operation_state_impl(port, ptr, rust_vec_len, data_len),
-        133 => wire__crate__api__git__git_pull_impl(port, ptr, rust_vec_len, data_len),
-        134 => wire__crate__api__git_auth__git_pull_request_for_branch_impl(
+        136 => wire__crate__api__git__git_operation_state_impl(port, ptr, rust_vec_len, data_len),
+        137 => wire__crate__api__git__git_pull_impl(port, ptr, rust_vec_len, data_len),
+        138 => wire__crate__api__git_auth__git_pull_request_for_branch_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        135 => wire__crate__api__git__git_push_impl(port, ptr, rust_vec_len, data_len),
-        136 => wire__crate__api__git__git_push_tag_impl(port, ptr, rust_vec_len, data_len),
-        137 => wire__crate__api__git__git_rebase_impl(port, ptr, rust_vec_len, data_len),
-        138 => wire__crate__api__git__git_rebase_abort_impl(port, ptr, rust_vec_len, data_len),
-        139 => wire__crate__api__git__git_rebase_continue_impl(port, ptr, rust_vec_len, data_len),
-        140 => wire__crate__api__git__git_rebase_progress_impl(port, ptr, rust_vec_len, data_len),
-        141 => wire__crate__api__git__git_rebase_skip_impl(port, ptr, rust_vec_len, data_len),
-        142 => wire__crate__api__git__git_reflog_impl(port, ptr, rust_vec_len, data_len),
-        143 => wire__crate__api__git__git_remote_add_impl(port, ptr, rust_vec_len, data_len),
-        144 => wire__crate__api__git__git_remote_details_impl(port, ptr, rust_vec_len, data_len),
-        145 => wire__crate__api__git__git_remote_remove_impl(port, ptr, rust_vec_len, data_len),
-        146 => wire__crate__api__git__git_remote_rename_impl(port, ptr, rust_vec_len, data_len),
-        147 => wire__crate__api__git__git_remote_set_url_impl(port, ptr, rust_vec_len, data_len),
-        148 => wire__crate__api__git__git_reset_impl(port, ptr, rust_vec_len, data_len),
-        149 => wire__crate__api__git__git_reset_target_is_ancestor_impl(
+        139 => wire__crate__api__git__git_push_impl(port, ptr, rust_vec_len, data_len),
+        140 => wire__crate__api__git__git_push_tag_impl(port, ptr, rust_vec_len, data_len),
+        141 => wire__crate__api__git__git_rebase_impl(port, ptr, rust_vec_len, data_len),
+        142 => wire__crate__api__git__git_rebase_abort_impl(port, ptr, rust_vec_len, data_len),
+        143 => wire__crate__api__git__git_rebase_continue_impl(port, ptr, rust_vec_len, data_len),
+        144 => wire__crate__api__git__git_rebase_progress_impl(port, ptr, rust_vec_len, data_len),
+        145 => wire__crate__api__git__git_rebase_skip_impl(port, ptr, rust_vec_len, data_len),
+        146 => wire__crate__api__git__git_reflog_impl(port, ptr, rust_vec_len, data_len),
+        147 => wire__crate__api__git__git_remote_add_impl(port, ptr, rust_vec_len, data_len),
+        148 => wire__crate__api__git__git_remote_details_impl(port, ptr, rust_vec_len, data_len),
+        149 => wire__crate__api__git__git_remote_remove_impl(port, ptr, rust_vec_len, data_len),
+        150 => wire__crate__api__git__git_remote_rename_impl(port, ptr, rust_vec_len, data_len),
+        151 => wire__crate__api__git__git_remote_set_url_impl(port, ptr, rust_vec_len, data_len),
+        152 => wire__crate__api__git__git_reset_impl(port, ptr, rust_vec_len, data_len),
+        153 => wire__crate__api__git__git_reset_target_is_ancestor_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        150 => wire__crate__api__git__git_resolve_conflict_manual_impl(
+        154 => wire__crate__api__git__git_resolve_conflict_manual_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        151 => {
+        155 => {
             wire__crate__api__git__git_resolve_conflict_ours_impl(port, ptr, rust_vec_len, data_len)
         }
-        152 => wire__crate__api__git__git_resolve_conflict_theirs_impl(
+        156 => wire__crate__api__git__git_resolve_conflict_theirs_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        153 => wire__crate__api__git__git_restore_snapshot_impl(port, ptr, rust_vec_len, data_len),
-        154 => wire__crate__api__git__git_revert_impl(port, ptr, rust_vec_len, data_len),
-        155 => wire__crate__api__git__git_rollback_upgrade_impl(port, ptr, rust_vec_len, data_len),
-        156 => wire__crate__api__git__git_scene_diff_impl(port, ptr, rust_vec_len, data_len),
-        157 => wire__crate__api__git__git_scene_merge_apply_impl(port, ptr, rust_vec_len, data_len),
-        158 => {
+        157 => wire__crate__api__git__git_restore_snapshot_impl(port, ptr, rust_vec_len, data_len),
+        158 => wire__crate__api__git__git_revert_impl(port, ptr, rust_vec_len, data_len),
+        159 => wire__crate__api__git__git_rollback_upgrade_impl(port, ptr, rust_vec_len, data_len),
+        160 => wire__crate__api__git__git_scene_diff_impl(port, ptr, rust_vec_len, data_len),
+        161 => wire__crate__api__git__git_scene_merge_apply_impl(port, ptr, rust_vec_len, data_len),
+        162 => {
             wire__crate__api__git__git_scene_merge_preview_impl(port, ptr, rust_vec_len, data_len)
         }
-        159 => wire__crate__api__git__git_show_commit_impl(port, ptr, rust_vec_len, data_len),
-        160 => {
+        163 => wire__crate__api__git__git_show_commit_impl(port, ptr, rust_vec_len, data_len),
+        164 => {
             wire__crate__api__git__git_snapshot_for_upgrade_impl(port, ptr, rust_vec_len, data_len)
         }
-        161 => wire__crate__api__git__git_stage_file_impl(port, ptr, rust_vec_len, data_len),
-        162 => wire__crate__api__git__git_stage_patch_impl(port, ptr, rust_vec_len, data_len),
-        163 => wire__crate__api__git__git_stash_apply_impl(port, ptr, rust_vec_len, data_len),
-        164 => wire__crate__api__git__git_stash_drop_impl(port, ptr, rust_vec_len, data_len),
-        165 => wire__crate__api__git__git_stash_list_impl(port, ptr, rust_vec_len, data_len),
-        166 => wire__crate__api__git__git_stash_pop_impl(port, ptr, rust_vec_len, data_len),
-        167 => wire__crate__api__git__git_stash_push_impl(port, ptr, rust_vec_len, data_len),
-        168 => wire__crate__api__git__git_stash_show_impl(port, ptr, rust_vec_len, data_len),
-        169 => wire__crate__api__git__git_switch_branch_impl(port, ptr, rust_vec_len, data_len),
-        170 => wire__crate__api__git__git_undo_impl(port, ptr, rust_vec_len, data_len),
-        171 => wire__crate__api__git__git_undo_commit_impl(port, ptr, rust_vec_len, data_len),
-        172 => wire__crate__api__git__git_undo_pull_impl(port, ptr, rust_vec_len, data_len),
-        173 => wire__crate__api__git__git_unstage_file_impl(port, ptr, rust_vec_len, data_len),
-        174 => wire__crate__api__git__git_worktree_add_impl(port, ptr, rust_vec_len, data_len),
-        175 => wire__crate__api__git__git_worktree_list_impl(port, ptr, rust_vec_len, data_len),
-        176 => wire__crate__api__git__git_worktree_remove_impl(port, ptr, rust_vec_len, data_len),
-        177 => wire__crate__api__git__git_worktree_switch_impl(port, ptr, rust_vec_len, data_len),
-        178 => wire__crate__api__backup__import_app_backup_impl(port, ptr, rust_vec_len, data_len),
-        179 => wire__crate__api__discovery__import_detected_install_impl(
+        165 => wire__crate__api__git__git_stage_file_impl(port, ptr, rust_vec_len, data_len),
+        166 => wire__crate__api__git__git_stage_patch_impl(port, ptr, rust_vec_len, data_len),
+        167 => wire__crate__api__git__git_stash_apply_impl(port, ptr, rust_vec_len, data_len),
+        168 => wire__crate__api__git__git_stash_drop_impl(port, ptr, rust_vec_len, data_len),
+        169 => wire__crate__api__git__git_stash_list_impl(port, ptr, rust_vec_len, data_len),
+        170 => wire__crate__api__git__git_stash_pop_impl(port, ptr, rust_vec_len, data_len),
+        171 => wire__crate__api__git__git_stash_push_impl(port, ptr, rust_vec_len, data_len),
+        172 => wire__crate__api__git__git_stash_show_impl(port, ptr, rust_vec_len, data_len),
+        173 => wire__crate__api__git__git_switch_branch_impl(port, ptr, rust_vec_len, data_len),
+        174 => wire__crate__api__git__git_undo_impl(port, ptr, rust_vec_len, data_len),
+        175 => wire__crate__api__git__git_undo_commit_impl(port, ptr, rust_vec_len, data_len),
+        176 => wire__crate__api__git__git_undo_pull_impl(port, ptr, rust_vec_len, data_len),
+        177 => wire__crate__api__git__git_unstage_file_impl(port, ptr, rust_vec_len, data_len),
+        178 => wire__crate__api__git__git_worktree_add_impl(port, ptr, rust_vec_len, data_len),
+        179 => wire__crate__api__git__git_worktree_list_impl(port, ptr, rust_vec_len, data_len),
+        180 => wire__crate__api__git__git_worktree_remove_impl(port, ptr, rust_vec_len, data_len),
+        181 => wire__crate__api__git__git_worktree_switch_impl(port, ptr, rust_vec_len, data_len),
+        182 => wire__crate__api__backup__import_app_backup_impl(port, ptr, rust_vec_len, data_len),
+        183 => wire__crate__api__discovery__import_detected_install_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        180 => wire__crate__api__projects__import_project_impl(port, ptr, rust_vec_len, data_len),
-        181 => {
+        184 => wire__crate__api__projects__import_project_impl(port, ptr, rust_vec_len, data_len),
+        185 => {
             wire__crate__api__projects__import_project_stats_impl(port, ptr, rust_vec_len, data_len)
         }
-        182 => wire__crate__api__settings__import_settings_impl(port, ptr, rust_vec_len, data_len),
-        183 => wire__crate__api__scan__import_version_impl(port, ptr, rust_vec_len, data_len),
-        184 => wire__crate__api__backup__import_workspace_backup_impl(
+        186 => wire__crate__api__settings__import_settings_impl(port, ptr, rust_vec_len, data_len),
+        187 => wire__crate__api__scan__import_version_impl(port, ptr, rust_vec_len, data_len),
+        188 => wire__crate__api__backup__import_workspace_backup_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        185 => wire__crate__api__app__init_app_impl(port, ptr, rust_vec_len, data_len),
-        186 => {
+        189 => wire__crate__api__app__init_app_impl(port, ptr, rust_vec_len, data_len),
+        190 => {
             wire__crate__api__asset_library__install_asset_impl(port, ptr, rust_vec_len, data_len)
         }
-        187 => wire__crate__api__asset_library__install_asset_as_template_impl(
+        191 => wire__crate__api__asset_library__install_asset_as_template_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        188 => wire__crate__api__cli_shim__install_cli_tool_impl(port, ptr, rust_vec_len, data_len),
-        189 => wire__crate__api__export_templates__install_export_templates_impl(
+        192 => wire__crate__api__cli_shim__install_cli_tool_impl(port, ptr, rust_vec_len, data_len),
+        193 => wire__crate__api__export_templates__install_export_templates_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        190 => wire__crate__api__asset_library__install_store_asset_impl(
+        194 => wire__crate__api__asset_library__install_store_asset_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        191 => wire__crate__api__install_mode__is_portable_install_impl(
+        195 => wire__crate__api__export_runner__is_export_playing_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        192 => wire__crate__api__asset_library__list_asset_files_impl(
+        196 => wire__crate__api__install_mode__is_portable_install_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        193 => wire__crate__api__asset_library__list_asset_installations_impl(
+        197 => wire__crate__api__asset_library__list_asset_files_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        194 => {
+        198 => wire__crate__api__asset_library__list_asset_installations_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        199 => {
             wire__crate__api__categories__list_categories_impl(port, ptr, rust_vec_len, data_len)
         }
-        195 => wire__crate__api__changelog__list_changelog_entries_impl(
+        200 => wire__crate__api__changelog__list_changelog_entries_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        196 => wire__crate__api__changelog__list_git_tags_impl(port, ptr, rust_vec_len, data_len),
-        197 => wire__crate__api__godot_versions__list_installed_godot_versions_impl(
+        201 => wire__crate__api__changelog__list_git_tags_impl(port, ptr, rust_vec_len, data_len),
+        202 => wire__crate__api__godot_versions__list_installed_godot_versions_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        198 => {
+        203 => {
             wire__crate__api__project_todos__list_open_todos_impl(port, ptr, rust_vec_len, data_len)
         }
-        199 => {
+        204 => {
             wire__crate__api__addons__list_project_addons_impl(port, ptr, rust_vec_len, data_len)
         }
-        200 => wire__crate__api__todo_sync__list_project_resources_impl(
+        205 => wire__crate__api__todo_sync__list_project_resources_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        201 => wire__crate__api__project_todos__list_project_todos_impl(
+        206 => wire__crate__api__project_todos__list_project_todos_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        202 => wire__crate__api__tool_runner__list_project_tools_impl(
+        207 => wire__crate__api__tool_runner__list_project_tools_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        203 => wire__crate__api__projects__list_projects_impl(port, ptr, rust_vec_len, data_len),
-        204 => wire__crate__api__projects__list_running_projects_impl(
+        208 => wire__crate__api__projects__list_projects_impl(port, ptr, rust_vec_len, data_len),
+        209 => wire__crate__api__projects__list_running_projects_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        205 => wire__crate__api__templates__list_templates_impl(port, ptr, rust_vec_len, data_len),
-        206 => wire__crate__api__git_auth__list_user_repos_impl(port, ptr, rust_vec_len, data_len),
-        207 => wire__crate__api__vault__list_vault_items_impl(port, ptr, rust_vec_len, data_len),
-        208 => wire__crate__api__current_version__list_version_aliases_impl(
+        210 => wire__crate__api__templates__list_templates_impl(port, ptr, rust_vec_len, data_len),
+        211 => wire__crate__api__git_auth__list_user_repos_impl(port, ptr, rust_vec_len, data_len),
+        212 => wire__crate__api__vault__list_vault_items_impl(port, ptr, rust_vec_len, data_len),
+        213 => wire__crate__api__current_version__list_version_aliases_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        209 => wire__crate__api__workspace__list_workspace_scan_dirs_impl(
+        214 => wire__crate__api__workspace__list_workspace_scan_dirs_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        210 => wire__crate__api__workspace__list_workspaces_impl(port, ptr, rust_vec_len, data_len),
-        211 => wire__crate__api__window__load_window_state_impl(port, ptr, rust_vec_len, data_len),
-        212 => wire__crate__api__mise__mise_install_godot_version_impl(
+        215 => wire__crate__api__workspace__list_workspaces_impl(port, ptr, rust_vec_len, data_len),
+        216 => wire__crate__api__window__load_window_state_impl(port, ptr, rust_vec_len, data_len),
+        217 => wire__crate__api__mise__mise_install_godot_version_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        213 => wire__crate__api__mise__mise_refresh_status_impl(port, ptr, rust_vec_len, data_len),
-        214 => wire__crate__api__mise__mise_status_impl(port, ptr, rust_vec_len, data_len),
-        215 => {
+        218 => wire__crate__api__mise__mise_refresh_status_impl(port, ptr, rust_vec_len, data_len),
+        219 => wire__crate__api__mise__mise_status_impl(port, ptr, rust_vec_len, data_len),
+        220 => {
             wire__crate__api__mise__mise_sync_godot_versions_impl(port, ptr, rust_vec_len, data_len)
         }
-        216 => wire__crate__api__mise__mise_uninstall_godot_version_impl(
+        221 => wire__crate__api__mise__mise_uninstall_godot_version_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        217 => wire__crate__api__native__notify_impl(port, ptr, rust_vec_len, data_len),
-        218 => wire__crate__api__onyx__onyx_status_impl(port, ptr, rust_vec_len, data_len),
-        219 => wire__crate__api__export_runner__open_export_artifact_folder_impl(
+        222 => wire__crate__api__native__notify_impl(port, ptr, rust_vec_len, data_len),
+        223 => wire__crate__api__onyx__onyx_status_impl(port, ptr, rust_vec_len, data_len),
+        224 => wire__crate__api__export_runner__open_export_artifact_folder_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        220 => wire__crate__api__export_runner__open_export_in_onyx_impl(
+        225 => wire__crate__api__export_runner__open_export_in_onyx_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        221 => wire__crate__api__export_templates__open_export_templates_folder_impl(
+        226 => wire__crate__api__export_templates__open_export_templates_folder_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        222 => wire__crate__api__window__open_from_args_impl(port, ptr, rust_vec_len, data_len),
-        223 => wire__crate__api__godot_versions__open_godot_version_impl(
+        227 => wire__crate__api__window__open_from_args_impl(port, ptr, rust_vec_len, data_len),
+        228 => wire__crate__api__godot_versions__open_godot_version_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        224 => wire__crate__api__projects__open_in_editor_impl(port, ptr, rust_vec_len, data_len),
-        225 => wire__crate__api__window__open_launch_args_impl(port, ptr, rust_vec_len, data_len),
-        226 => wire__crate__api__projects__open_project_impl(port, ptr, rust_vec_len, data_len),
-        227 => {
+        229 => wire__crate__api__projects__open_in_editor_impl(port, ptr, rust_vec_len, data_len),
+        230 => wire__crate__api__window__open_launch_args_impl(port, ptr, rust_vec_len, data_len),
+        231 => wire__crate__api__projects__open_project_impl(port, ptr, rust_vec_len, data_len),
+        232 => {
             wire__crate__api__projects__open_project_folder_impl(port, ptr, rust_vec_len, data_len)
         }
-        228 => {
+        233 => {
             wire__crate__api__native__open_recent_project_impl(port, ptr, rust_vec_len, data_len)
         }
-        229 => wire__crate__api__git__open_terminal_impl(port, ptr, rust_vec_len, data_len),
-        230 => wire__crate__api__todo_sync__open_todo_link_impl(port, ptr, rust_vec_len, data_len),
-        231 => wire__crate__api__godot_versions__open_versions_folder_impl(
+        234 => wire__crate__api__git__open_terminal_impl(port, ptr, rust_vec_len, data_len),
+        235 => wire__crate__api__todo_sync__open_todo_link_impl(port, ptr, rust_vec_len, data_len),
+        236 => wire__crate__api__godot_versions__open_versions_folder_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        232 => {
+        237 => {
             wire__crate__api__godot_versions__pause_download_impl(port, ptr, rust_vec_len, data_len)
         }
-        233 => wire__crate__api__native__pick_data_file_impl(port, ptr, rust_vec_len, data_len),
-        234 => wire__crate__api__native__pick_executable_impl(port, ptr, rust_vec_len, data_len),
-        235 => wire__crate__api__native__pick_folder_impl(port, ptr, rust_vec_len, data_len),
-        236 => wire__crate__api__native__pick_image_file_impl(port, ptr, rust_vec_len, data_len),
-        237 => wire__crate__api__native__pick_save_path_impl(port, ptr, rust_vec_len, data_len),
-        238 => wire__crate__api__dto__poll_device_flow_impl(port, ptr, rust_vec_len, data_len),
-        239 => wire__crate__api__projects__read_image_file_impl(port, ptr, rust_vec_len, data_len),
-        240 => wire__crate__api__dto__reclaim_storage_impl(port, ptr, rust_vec_len, data_len),
-        242 => wire__crate__api__native__refresh_recent_projects_impl(
+        238 => wire__crate__api__native__pick_data_file_impl(port, ptr, rust_vec_len, data_len),
+        239 => wire__crate__api__native__pick_executable_impl(port, ptr, rust_vec_len, data_len),
+        240 => wire__crate__api__native__pick_folder_impl(port, ptr, rust_vec_len, data_len),
+        241 => wire__crate__api__native__pick_image_file_impl(port, ptr, rust_vec_len, data_len),
+        242 => wire__crate__api__native__pick_program_file_impl(port, ptr, rust_vec_len, data_len),
+        243 => wire__crate__api__native__pick_save_path_impl(port, ptr, rust_vec_len, data_len),
+        244 => wire__crate__api__export_runner__play_export_in_browser_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        243 => wire__crate__api__projects__reintroduce_dismissed_projects_impl(
+        245 => wire__crate__api__dto__poll_device_flow_impl(port, ptr, rust_vec_len, data_len),
+        246 => wire__crate__api__itch__preview_itch_upload_impl(port, ptr, rust_vec_len, data_len),
+        247 => wire__crate__api__itch__push_export_to_itch_impl(port, ptr, rust_vec_len, data_len),
+        248 => wire__crate__api__projects__read_image_file_impl(port, ptr, rust_vec_len, data_len),
+        249 => wire__crate__api__dto__reclaim_storage_impl(port, ptr, rust_vec_len, data_len),
+        251 => wire__crate__api__native__refresh_recent_projects_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        244 => wire__crate__api__native__relaunch_impl(port, ptr, rust_vec_len, data_len),
-        245 => wire__crate__api__categories__remove_category_folder_impl(
+        252 => wire__crate__api__projects__reintroduce_dismissed_projects_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        246 => wire__crate__api__git_auth__remove_git_pat_impl(port, ptr, rust_vec_len, data_len),
-        247 => wire__crate__api__projects__remove_project_impl(port, ptr, rust_vec_len, data_len),
-        248 => wire__crate__api__ui_prefs__remove_ui_pref_impl(port, ptr, rust_vec_len, data_len),
-        249 => {
+        253 => wire__crate__api__native__relaunch_impl(port, ptr, rust_vec_len, data_len),
+        254 => wire__crate__api__categories__remove_category_folder_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        255 => wire__crate__api__git_auth__remove_git_pat_impl(port, ptr, rust_vec_len, data_len),
+        256 => wire__crate__api__projects__remove_project_impl(port, ptr, rust_vec_len, data_len),
+        257 => wire__crate__api__ui_prefs__remove_ui_pref_impl(port, ptr, rust_vec_len, data_len),
+        258 => {
             wire__crate__api__categories__rename_category_impl(port, ptr, rust_vec_len, data_len)
         }
-        250 => wire__crate__api__godot_versions__rename_godot_version_impl(
+        259 => wire__crate__api__godot_versions__rename_godot_version_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        251 => {
+        260 => {
             wire__crate__api__categories__reorder_categories_impl(port, ptr, rust_vec_len, data_len)
         }
-        252 => wire__crate__api__godot_versions__reorder_download_queue_impl(
+        261 => wire__crate__api__godot_versions__reorder_download_queue_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        253 => wire__crate__api__projects__reorder_projects_impl(port, ptr, rust_vec_len, data_len),
-        254 => wire__crate__api__settings__reset_app_data_impl(port, ptr, rust_vec_len, data_len),
-        255 => wire__crate__api__settings__reset_settings_impl(port, ptr, rust_vec_len, data_len),
-        256 => wire__crate__api__updater__restart_to_update_impl(port, ptr, rust_vec_len, data_len),
-        257 => wire__crate__api__watcher__restart_watchers_impl(port, ptr, rust_vec_len, data_len),
-        258 => wire__crate__api__projects__restore_projects_from_backup_impl(
+        262 => wire__crate__api__projects__reorder_projects_impl(port, ptr, rust_vec_len, data_len),
+        263 => wire__crate__api__settings__reset_app_data_impl(port, ptr, rust_vec_len, data_len),
+        264 => wire__crate__api__settings__reset_settings_impl(port, ptr, rust_vec_len, data_len),
+        265 => wire__crate__api__updater__restart_to_update_impl(port, ptr, rust_vec_len, data_len),
+        266 => wire__crate__api__watcher__restart_watchers_impl(port, ptr, rust_vec_len, data_len),
+        267 => wire__crate__api__projects__restore_projects_from_backup_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        259 => wire__crate__api__godot_versions__resume_download_impl(
+        268 => wire__crate__api__godot_versions__resume_download_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        260 => wire__crate__api__git__run_precommit_impl(port, ptr, rust_vec_len, data_len),
-        261 => {
+        269 => wire__crate__api__git__run_precommit_impl(port, ptr, rust_vec_len, data_len),
+        270 => {
             wire__crate__api__tool_runner__run_project_tool_impl(port, ptr, rust_vec_len, data_len)
         }
-        262 => wire__crate__api__git_auth__save_git_pat_impl(port, ptr, rust_vec_len, data_len),
-        263 => wire__crate__api__templates__save_project_as_template_impl(
+        271 => wire__crate__api__git_auth__save_git_pat_impl(port, ptr, rust_vec_len, data_len),
+        272 => wire__crate__api__templates__save_project_as_template_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        264 => wire__crate__api__project_todos__save_project_todos_impl(
+        273 => wire__crate__api__project_todos__save_project_todos_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        265 => wire__crate__api__vault__save_to_vault_impl(port, ptr, rust_vec_len, data_len),
-        266 => wire__crate__api__window__save_window_state_impl(port, ptr, rust_vec_len, data_len),
-        267 => wire__crate__api__scan__scan_for_projects_impl(port, ptr, rust_vec_len, data_len),
-        268 => wire__crate__api__scan__scan_for_projects_with_info_impl(
+        274 => wire__crate__api__vault__save_to_vault_impl(port, ptr, rust_vec_len, data_len),
+        275 => wire__crate__api__window__save_window_state_impl(port, ptr, rust_vec_len, data_len),
+        276 => wire__crate__api__scan__scan_for_projects_impl(port, ptr, rust_vec_len, data_len),
+        277 => wire__crate__api__scan__scan_for_projects_with_info_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        269 => wire__crate__api__scan__scan_for_versions_impl(port, ptr, rust_vec_len, data_len),
-        270 => wire__crate__api__discovery__scan_godot_recent_projects_impl(
+        278 => wire__crate__api__scan__scan_for_versions_impl(port, ptr, rust_vec_len, data_len),
+        279 => wire__crate__api__discovery__scan_godot_recent_projects_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        271 => wire__crate__api__asset_library__search_asset_library_impl(
+        280 => wire__crate__api__asset_library__search_asset_library_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        272 => wire__crate__api__asset_library__search_asset_store_impl(
+        281 => wire__crate__api__asset_library__search_asset_store_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        274 => wire__crate__api__asset_library__set_asset_favorite_impl(
+        283 => wire__crate__api__asset_library__set_asset_favorite_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        275 => wire__crate__api__asset_library__set_asset_hidden_impl(
+        284 => wire__crate__api__asset_library__set_asset_hidden_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        276 => wire__crate__api__current_version__set_current_version_impl(
+        285 => wire__crate__api__current_version__set_current_version_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        278 => wire__crate__api__dto__set_ui_pref_impl(port, ptr, rust_vec_len, data_len),
-        280 => wire__crate__api__app__start_core_impl(port, ptr, rust_vec_len, data_len),
-        281 => wire__crate__api__app__start_core_in_impl(port, ptr, rust_vec_len, data_len),
-        282 => {
+        287 => wire__crate__api__dto__set_ui_pref_impl(port, ptr, rust_vec_len, data_len),
+        289 => wire__crate__api__app__start_core_impl(port, ptr, rust_vec_len, data_len),
+        290 => wire__crate__api__app__start_core_in_impl(port, ptr, rust_vec_len, data_len),
+        291 => {
             wire__crate__api__git_auth__start_device_flow_impl(port, ptr, rust_vec_len, data_len)
         }
-        283 => {
+        292 => {
             wire__crate__api__watcher__start_git_fs_watcher_impl(port, ptr, rust_vec_len, data_len)
         }
-        284 => wire__crate__api__export_runner__start_project_export_impl(
+        293 => wire__crate__api__export_runner__start_project_export_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        285 => {
+        294 => {
             wire__crate__api__watcher__stop_git_fs_watcher_impl(port, ptr, rust_vec_len, data_len)
         }
-        286 => wire__crate__api__projects__stop_project_impl(port, ptr, rust_vec_len, data_len),
-        287 => {
+        295 => wire__crate__api__projects__stop_project_impl(port, ptr, rust_vec_len, data_len),
+        296 => {
             wire__crate__api__tool_runner__stop_project_tool_impl(port, ptr, rust_vec_len, data_len)
         }
-        288 => {
+        297 => {
+            wire__crate__api__export_runner__stop_web_play_impl(port, ptr, rust_vec_len, data_len)
+        }
+        298 => {
             wire__crate__api__workspace__switch_workspace_impl(port, ptr, rust_vec_len, data_len)
         }
-        289 => {
+        299 => {
             wire__crate__api__todo_sync__sync_project_todos_impl(port, ptr, rust_vec_len, data_len)
         }
-        290 => wire__crate__api__templates__sync_templates_with_scan_dir_impl(
+        300 => wire__crate__api__templates__sync_templates_with_scan_dir_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        291 => {
+        301 => {
             wire__crate__api__diagnostics__take_crash_notice_impl(port, ptr, rust_vec_len, data_len)
         }
-        292 => wire__crate__api__godot_versions__test_github_token_impl(
+        302 => wire__crate__api__godot_versions__test_github_token_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        293 => {
+        303 => {
             wire__crate__api__todo_sync__todo_git_activity_impl(port, ptr, rust_vec_len, data_len)
         }
-        294 => {
+        304 => {
             wire__crate__api__cli_shim__uninstall_cli_tool_impl(port, ptr, rust_vec_len, data_len)
         }
-        295 => wire__crate__api__export_templates__uninstall_export_template_files_impl(
+        305 => wire__crate__api__export_templates__uninstall_export_template_files_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        296 => {
+        306 => {
             wire__crate__api__categories__update_category_impl(port, ptr, rust_vec_len, data_len)
         }
-        297 => wire__crate__api__changelog__update_changelog_entry_impl(
+        307 => wire__crate__api__changelog__update_changelog_entry_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        298 => wire__crate__api__projects__update_project_impl(port, ptr, rust_vec_len, data_len),
-        299 => {
+        308 => wire__crate__api__projects__update_project_impl(port, ptr, rust_vec_len, data_len),
+        309 => {
             wire__crate__api__addons__update_project_addon_impl(port, ptr, rust_vec_len, data_len)
         }
-        300 => wire__crate__api__settings__update_settings_impl(port, ptr, rust_vec_len, data_len),
-        301 => wire__crate__api__asset_library__update_template_from_asset_impl(
+        310 => wire__crate__api__settings__update_settings_impl(port, ptr, rust_vec_len, data_len),
+        311 => wire__crate__api__asset_library__update_template_from_asset_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        302 => wire__crate__api__vault__update_vault_item_impl(port, ptr, rust_vec_len, data_len),
-        303 => {
+        312 => wire__crate__api__vault__update_vault_item_impl(port, ptr, rust_vec_len, data_len),
+        313 => {
             wire__crate__api__workspace__update_workspace_impl(port, ptr, rust_vec_len, data_len)
         }
-        304 => {
+        314 => {
             wire__crate__api__projects__write_project_tags_impl(port, ptr, rust_vec_len, data_len)
         }
         _ => unreachable!(),
@@ -18858,12 +19438,12 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        6 => wire__crate__api__app__app_identifier_impl(ptr, rust_vec_len, data_len),
-        7 => wire__crate__api__app__app_version_impl(ptr, rust_vec_len, data_len),
-        241 => wire__crate__api__diagnostics__record_diagnostic_impl(ptr, rust_vec_len, data_len),
-        273 => wire__crate__api__updater__set_app_version_impl(ptr, rust_vec_len, data_len),
-        277 => wire__crate__api__native__set_main_window_visible_impl(ptr, rust_vec_len, data_len),
-        279 => {
+        7 => wire__crate__api__app__app_identifier_impl(ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__app__app_version_impl(ptr, rust_vec_len, data_len),
+        250 => wire__crate__api__diagnostics__record_diagnostic_impl(ptr, rust_vec_len, data_len),
+        282 => wire__crate__api__updater__set_app_version_impl(ptr, rust_vec_len, data_len),
+        286 => wire__crate__api__native__set_main_window_visible_impl(ptr, rust_vec_len, data_len),
+        288 => {
             wire__crate__api__updater__set_updater_test_overrides_impl(ptr, rust_vec_len, data_len)
         }
         _ => unreachable!(),
@@ -18872,6 +19452,33 @@ fn pde_ffi_dispatcher_sync_impl(
 
 // Section: rust2dart
 
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::types::AddonCheck> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.folder.into_into_dart().into_dart(),
+            self.0.name.into_into_dart().into_dart(),
+            self.0.installed_version.into_into_dart().into_dart(),
+            self.0.latest_version.into_into_dart().into_dart(),
+            self.0.status.into_into_dart().into_dart(),
+            self.0.asset_id.into_into_dart().into_dart(),
+            self.0.title.into_into_dart().into_dart(),
+            self.0.matched_by.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::types::AddonCheck>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::types::AddonCheck>>
+    for crate::api::types::AddonCheck
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::types::AddonCheck> {
+        self.into()
+    }
+}
 // Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::types::AddonUpdate> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
@@ -18999,6 +19606,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::events::AppEvent {
             self.scan_progress.into_into_dart().into_dart(),
             self.project_launched.into_into_dart().into_dart(),
             self.project_exited.into_into_dart().into_dart(),
+            self.project_crashed.into_into_dart().into_dart(),
             self.console_exit.into_into_dart().into_dart(),
             self.export_run.into_into_dart().into_dart(),
             self.download_progress.into_into_dart().into_dart(),
@@ -19027,41 +19635,42 @@ impl flutter_rust_bridge::IntoDart for crate::api::events::AppEventKind {
         match self {
             Self::ProjectLaunched => 0.into_dart(),
             Self::ProjectExited => 1.into_dart(),
-            Self::ProjectConsoleExit => 2.into_dart(),
-            Self::ExportStarted => 3.into_dart(),
-            Self::ExportFinished => 4.into_dart(),
-            Self::GodotDownloadQueued => 5.into_dart(),
-            Self::GodotDownloadQueue => 6.into_dart(),
-            Self::GodotDownloadProgress => 7.into_dart(),
-            Self::GodotDownloadPaused => 8.into_dart(),
-            Self::GodotDownloadCanceled => 9.into_dart(),
-            Self::GodotDownloadError => 10.into_dart(),
-            Self::GodotDownloadUnverified => 11.into_dart(),
-            Self::GodotDownloadComplete => 12.into_dart(),
-            Self::VersionsAvailableUpdated => 13.into_dart(),
-            Self::VersionsAliasesChanged => 14.into_dart(),
-            Self::ExportTemplatesQueued => 15.into_dart(),
-            Self::ExportTemplatesProgress => 16.into_dart(),
-            Self::ExportTemplatesStage => 17.into_dart(),
-            Self::ExportTemplatesError => 18.into_dart(),
-            Self::ExportTemplatesCanceled => 19.into_dart(),
-            Self::ExportTemplatesComplete => 20.into_dart(),
-            Self::AssetDownloadQueued => 21.into_dart(),
-            Self::AssetDownloadProgress => 22.into_dart(),
-            Self::AssetDownloadComplete => 23.into_dart(),
-            Self::AssetDownloadError => 24.into_dart(),
-            Self::ProjectScanProgress => 25.into_dart(),
-            Self::ProjectScanDone => 26.into_dart(),
-            Self::VersionScanProgress => 27.into_dart(),
-            Self::VersionScanDone => 28.into_dart(),
-            Self::TemplateSynced => 29.into_dart(),
-            Self::GitProjectChanged => 30.into_dart(),
-            Self::SecondInstance => 31.into_dart(),
-            Self::ShowMainWindow => 32.into_dart(),
-            Self::HideMainWindow => 33.into_dart(),
-            Self::RefreshMenus => 34.into_dart(),
-            Self::ExitApp => 35.into_dart(),
-            Self::Unknown => 36.into_dart(),
+            Self::ProjectCrashed => 2.into_dart(),
+            Self::ProjectConsoleExit => 3.into_dart(),
+            Self::ExportStarted => 4.into_dart(),
+            Self::ExportFinished => 5.into_dart(),
+            Self::GodotDownloadQueued => 6.into_dart(),
+            Self::GodotDownloadQueue => 7.into_dart(),
+            Self::GodotDownloadProgress => 8.into_dart(),
+            Self::GodotDownloadPaused => 9.into_dart(),
+            Self::GodotDownloadCanceled => 10.into_dart(),
+            Self::GodotDownloadError => 11.into_dart(),
+            Self::GodotDownloadUnverified => 12.into_dart(),
+            Self::GodotDownloadComplete => 13.into_dart(),
+            Self::VersionsAvailableUpdated => 14.into_dart(),
+            Self::VersionsAliasesChanged => 15.into_dart(),
+            Self::ExportTemplatesQueued => 16.into_dart(),
+            Self::ExportTemplatesProgress => 17.into_dart(),
+            Self::ExportTemplatesStage => 18.into_dart(),
+            Self::ExportTemplatesError => 19.into_dart(),
+            Self::ExportTemplatesCanceled => 20.into_dart(),
+            Self::ExportTemplatesComplete => 21.into_dart(),
+            Self::AssetDownloadQueued => 22.into_dart(),
+            Self::AssetDownloadProgress => 23.into_dart(),
+            Self::AssetDownloadComplete => 24.into_dart(),
+            Self::AssetDownloadError => 25.into_dart(),
+            Self::ProjectScanProgress => 26.into_dart(),
+            Self::ProjectScanDone => 27.into_dart(),
+            Self::VersionScanProgress => 28.into_dart(),
+            Self::VersionScanDone => 29.into_dart(),
+            Self::TemplateSynced => 30.into_dart(),
+            Self::GitProjectChanged => 31.into_dart(),
+            Self::SecondInstance => 32.into_dart(),
+            Self::ShowMainWindow => 33.into_dart(),
+            Self::HideMainWindow => 34.into_dart(),
+            Self::RefreshMenus => 35.into_dart(),
+            Self::ExitApp => 36.into_dart(),
+            Self::Unknown => 37.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -19210,6 +19819,8 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::types::AppSettings
             self.0.project_todos_enabled.into_into_dart().into_dart(),
             self.0.use_mise.into_into_dart().into_dart(),
             self.0.onyx_enabled.into_into_dart().into_dart(),
+            self.0.itch_enabled.into_into_dart().into_dart(),
+            self.0.butler_path.into_into_dart().into_dart(),
             self.0.disabled_features.into_into_dart().into_dart(),
             self.0.git_undo.into_into_dart().into_dart(),
             self.0.git_safe_discard.into_into_dart().into_dart(),
@@ -20020,6 +20631,24 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::error::CoreError>
     for crate::api::error::CoreError
 {
     fn into_into_dart(self) -> crate::api::error::CoreError {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::console::CrashLog {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.log.into_into_dart().into_dart(),
+            self.errors.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::console::CrashLog {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::console::CrashLog>
+    for crate::api::console::CrashLog
+{
+    fn into_into_dart(self) -> crate::api::console::CrashLog {
         self
     }
 }
@@ -21312,6 +21941,33 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::types::InstalledGo
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::types::ItchPreview> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.path.into_into_dart().into_dart(),
+            self.0.is_folder.into_into_dart().into_dart(),
+            self.0.items.into_into_dart().into_dart(),
+            self.0.version.into_into_dart().into_dart(),
+            self.0.platform.into_into_dart().into_dart(),
+            self.0.suggested_channel.into_into_dart().into_dart(),
+            self.0.butler.into_into_dart().into_dart(),
+            self.0.signed_in.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::types::ItchPreview>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::types::ItchPreview>>
+    for crate::api::types::ItchPreview
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::types::ItchPreview> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::types::LargeStagedFile> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -21818,6 +22474,52 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::types::ProjectAddo
 {
     fn into_into_dart(self) -> FrbWrapper<crate::api::types::ProjectAddon> {
         self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::types::ProjectAddonCheck> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.project_id.into_into_dart().into_dart(),
+            self.0.project_name.into_into_dart().into_dart(),
+            self.0.error.into_into_dart().into_dart(),
+            self.0.addons.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::types::ProjectAddonCheck>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::types::ProjectAddonCheck>>
+    for crate::api::types::ProjectAddonCheck
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::types::ProjectAddonCheck> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::events::ProjectCrashed {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.name.into_into_dart().into_dart(),
+            self.code.into_into_dart().into_dart(),
+            self.console.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::events::ProjectCrashed
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::events::ProjectCrashed>
+    for crate::api::events::ProjectCrashed
+{
+    fn into_into_dart(self) -> crate::api::events::ProjectCrashed {
+        self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -23606,6 +24308,20 @@ impl SseEncode for String {
     }
 }
 
+impl SseEncode for crate::api::types::AddonCheck {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.folder, serializer);
+        <String>::sse_encode(self.name, serializer);
+        <String>::sse_encode(self.installed_version, serializer);
+        <String>::sse_encode(self.latest_version, serializer);
+        <String>::sse_encode(self.status, serializer);
+        <Option<String>>::sse_encode(self.asset_id, serializer);
+        <String>::sse_encode(self.title, serializer);
+        <String>::sse_encode(self.matched_by, serializer);
+    }
+}
+
 impl SseEncode for crate::api::types::AddonUpdate {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -23670,6 +24386,7 @@ impl SseEncode for crate::api::events::AppEvent {
             serializer,
         );
         <Option<crate::api::events::ProjectExited>>::sse_encode(self.project_exited, serializer);
+        <Option<crate::api::events::ProjectCrashed>>::sse_encode(self.project_crashed, serializer);
         <Option<crate::api::events::ConsoleExit>>::sse_encode(self.console_exit, serializer);
         <Option<crate::api::types::ExportRun>>::sse_encode(self.export_run, serializer);
         <Option<crate::api::types::DownloadProgress>>::sse_encode(
@@ -23714,41 +24431,42 @@ impl SseEncode for crate::api::events::AppEventKind {
             match self {
                 crate::api::events::AppEventKind::ProjectLaunched => 0,
                 crate::api::events::AppEventKind::ProjectExited => 1,
-                crate::api::events::AppEventKind::ProjectConsoleExit => 2,
-                crate::api::events::AppEventKind::ExportStarted => 3,
-                crate::api::events::AppEventKind::ExportFinished => 4,
-                crate::api::events::AppEventKind::GodotDownloadQueued => 5,
-                crate::api::events::AppEventKind::GodotDownloadQueue => 6,
-                crate::api::events::AppEventKind::GodotDownloadProgress => 7,
-                crate::api::events::AppEventKind::GodotDownloadPaused => 8,
-                crate::api::events::AppEventKind::GodotDownloadCanceled => 9,
-                crate::api::events::AppEventKind::GodotDownloadError => 10,
-                crate::api::events::AppEventKind::GodotDownloadUnverified => 11,
-                crate::api::events::AppEventKind::GodotDownloadComplete => 12,
-                crate::api::events::AppEventKind::VersionsAvailableUpdated => 13,
-                crate::api::events::AppEventKind::VersionsAliasesChanged => 14,
-                crate::api::events::AppEventKind::ExportTemplatesQueued => 15,
-                crate::api::events::AppEventKind::ExportTemplatesProgress => 16,
-                crate::api::events::AppEventKind::ExportTemplatesStage => 17,
-                crate::api::events::AppEventKind::ExportTemplatesError => 18,
-                crate::api::events::AppEventKind::ExportTemplatesCanceled => 19,
-                crate::api::events::AppEventKind::ExportTemplatesComplete => 20,
-                crate::api::events::AppEventKind::AssetDownloadQueued => 21,
-                crate::api::events::AppEventKind::AssetDownloadProgress => 22,
-                crate::api::events::AppEventKind::AssetDownloadComplete => 23,
-                crate::api::events::AppEventKind::AssetDownloadError => 24,
-                crate::api::events::AppEventKind::ProjectScanProgress => 25,
-                crate::api::events::AppEventKind::ProjectScanDone => 26,
-                crate::api::events::AppEventKind::VersionScanProgress => 27,
-                crate::api::events::AppEventKind::VersionScanDone => 28,
-                crate::api::events::AppEventKind::TemplateSynced => 29,
-                crate::api::events::AppEventKind::GitProjectChanged => 30,
-                crate::api::events::AppEventKind::SecondInstance => 31,
-                crate::api::events::AppEventKind::ShowMainWindow => 32,
-                crate::api::events::AppEventKind::HideMainWindow => 33,
-                crate::api::events::AppEventKind::RefreshMenus => 34,
-                crate::api::events::AppEventKind::ExitApp => 35,
-                crate::api::events::AppEventKind::Unknown => 36,
+                crate::api::events::AppEventKind::ProjectCrashed => 2,
+                crate::api::events::AppEventKind::ProjectConsoleExit => 3,
+                crate::api::events::AppEventKind::ExportStarted => 4,
+                crate::api::events::AppEventKind::ExportFinished => 5,
+                crate::api::events::AppEventKind::GodotDownloadQueued => 6,
+                crate::api::events::AppEventKind::GodotDownloadQueue => 7,
+                crate::api::events::AppEventKind::GodotDownloadProgress => 8,
+                crate::api::events::AppEventKind::GodotDownloadPaused => 9,
+                crate::api::events::AppEventKind::GodotDownloadCanceled => 10,
+                crate::api::events::AppEventKind::GodotDownloadError => 11,
+                crate::api::events::AppEventKind::GodotDownloadUnverified => 12,
+                crate::api::events::AppEventKind::GodotDownloadComplete => 13,
+                crate::api::events::AppEventKind::VersionsAvailableUpdated => 14,
+                crate::api::events::AppEventKind::VersionsAliasesChanged => 15,
+                crate::api::events::AppEventKind::ExportTemplatesQueued => 16,
+                crate::api::events::AppEventKind::ExportTemplatesProgress => 17,
+                crate::api::events::AppEventKind::ExportTemplatesStage => 18,
+                crate::api::events::AppEventKind::ExportTemplatesError => 19,
+                crate::api::events::AppEventKind::ExportTemplatesCanceled => 20,
+                crate::api::events::AppEventKind::ExportTemplatesComplete => 21,
+                crate::api::events::AppEventKind::AssetDownloadQueued => 22,
+                crate::api::events::AppEventKind::AssetDownloadProgress => 23,
+                crate::api::events::AppEventKind::AssetDownloadComplete => 24,
+                crate::api::events::AppEventKind::AssetDownloadError => 25,
+                crate::api::events::AppEventKind::ProjectScanProgress => 26,
+                crate::api::events::AppEventKind::ProjectScanDone => 27,
+                crate::api::events::AppEventKind::VersionScanProgress => 28,
+                crate::api::events::AppEventKind::VersionScanDone => 29,
+                crate::api::events::AppEventKind::TemplateSynced => 30,
+                crate::api::events::AppEventKind::GitProjectChanged => 31,
+                crate::api::events::AppEventKind::SecondInstance => 32,
+                crate::api::events::AppEventKind::ShowMainWindow => 33,
+                crate::api::events::AppEventKind::HideMainWindow => 34,
+                crate::api::events::AppEventKind::RefreshMenus => 35,
+                crate::api::events::AppEventKind::ExitApp => 36,
+                crate::api::events::AppEventKind::Unknown => 37,
                 _ => {
                     unimplemented!("");
                 }
@@ -23869,6 +24587,8 @@ impl SseEncode for crate::api::types::AppSettings {
         <bool>::sse_encode(self.project_todos_enabled, serializer);
         <bool>::sse_encode(self.use_mise, serializer);
         <bool>::sse_encode(self.onyx_enabled, serializer);
+        <bool>::sse_encode(self.itch_enabled, serializer);
+        <Option<String>>::sse_encode(self.butler_path, serializer);
         <Vec<String>>::sse_encode(self.disabled_features, serializer);
         <bool>::sse_encode(self.git_undo, serializer);
         <bool>::sse_encode(self.git_safe_discard, serializer);
@@ -24283,6 +25003,14 @@ impl SseEncode for crate::api::error::CoreError {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.message, serializer);
+    }
+}
+
+impl SseEncode for crate::api::console::CrashLog {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.log, serializer);
+        <String>::sse_encode(self.errors, serializer);
     }
 }
 
@@ -24894,6 +25622,20 @@ impl SseEncode for crate::api::types::InstalledGodotVersion {
     }
 }
 
+impl SseEncode for crate::api::types::ItchPreview {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.path, serializer);
+        <bool>::sse_encode(self.is_folder, serializer);
+        <u32>::sse_encode(self.items, serializer);
+        <Option<String>>::sse_encode(self.version, serializer);
+        <String>::sse_encode(self.platform, serializer);
+        <String>::sse_encode(self.suggested_channel, serializer);
+        <Option<String>>::sse_encode(self.butler, serializer);
+        <bool>::sse_encode(self.signed_in, serializer);
+    }
+}
+
 impl SseEncode for crate::api::types::LargeStagedFile {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -24908,6 +25650,16 @@ impl SseEncode for Vec<String> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <String>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::types::AddonCheck> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::types::AddonCheck>::sse_encode(item, serializer);
         }
     }
 }
@@ -25438,6 +26190,16 @@ impl SseEncode for Vec<crate::api::types::ProjectAddon> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::types::ProjectAddon>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::types::ProjectAddonCheck> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::types::ProjectAddonCheck>::sse_encode(item, serializer);
         }
     }
 }
@@ -26239,6 +27001,16 @@ impl SseEncode for Option<crate::api::types::PrInfo> {
     }
 }
 
+impl SseEncode for Option<crate::api::events::ProjectCrashed> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::events::ProjectCrashed>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::api::events::ProjectExited> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -26471,6 +27243,26 @@ impl SseEncode for crate::api::types::ProjectAddon {
         <bool>::sse_encode(self.has_plugin, serializer);
         <bool>::sse_encode(self.enabled, serializer);
         <Option<String>>::sse_encode(self.asset_id, serializer);
+    }
+}
+
+impl SseEncode for crate::api::types::ProjectAddonCheck {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.project_id, serializer);
+        <String>::sse_encode(self.project_name, serializer);
+        <Option<String>>::sse_encode(self.error, serializer);
+        <Vec<crate::api::types::AddonCheck>>::sse_encode(self.addons, serializer);
+    }
+}
+
+impl SseEncode for crate::api::events::ProjectCrashed {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.name, serializer);
+        <String>::sse_encode(self.code, serializer);
+        <bool>::sse_encode(self.console, serializer);
     }
 }
 

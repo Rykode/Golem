@@ -5,6 +5,7 @@ import '../../api/api.dart';
 import '../../design/design.dart';
 import '../../logic/pending_save.dart';
 import '../../logic/settings_copy.dart';
+import '../../ping/usage_ping_setting.dart';
 import '../../state/app_signals.dart';
 import '../../state/settings.dart';
 import '../../state/shell_signals.dart';
@@ -105,6 +106,7 @@ class AdvancedSettings extends ConsumerWidget {
             onChanged: (value) => saveSettings(ref, (s) => copySettings(s, checkUpdatesOnStartup: value)).ignore(),
           ),
         ),
+        const UsagePingSetting(),
         SettingsActionCard(
           title: ghTr('check_updates_title_modal'),
           action: SettingsOutlineButton(

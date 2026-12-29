@@ -471,6 +471,7 @@ View times are until the new view first shows; both apps then play the same 0.7 
 | **Command Line** | `godothub open <path>` opens a project (options: `--godot`, `--add`, `--no-add`). Also `run`, `versions`, `install`, `export` and `doctor`. |
 | **Discord Rich Presence** | Show the project you are working on in Discord. |
 | **Keyboard Shortcuts** | Full shortcut cheatsheet, available anytime. |
+| **Anonymous Daily Ping** | Once a day GOLEM sends your operating system, the app version and two yes/no flags (first ping ever, first this month) so we can count users. No ID, no personal data, and only daily totals are kept. On by default; turn it off during setup or in Settings > Advanced. [Server code](workers/ping). |
 
 </details>
 

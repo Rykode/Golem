@@ -7,6 +7,8 @@ abstract final class AssetLibraryApi {
 
   static Future<List<AddonUpdate>> addonUpdates(String id) => addons.checkAddonUpdates(id: id);
 
+  static Future<List<ProjectAddonCheck>> allAddonUpdates() => addons.checkAllAddonUpdates();
+
   static Future<void> updateAddon(String id, String folder, String assetId) =>
       addons.updateProjectAddon(id: id, folder: folder, assetId: assetId);
 

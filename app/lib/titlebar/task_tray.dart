@@ -69,7 +69,7 @@ class _TaskTrayState extends ConsumerState<TaskTray> {
     final count = ref.watch(taskTrayActiveCountProvider);
     final dismissible = ref.watch(taskTrayDismissibleCountProvider);
     return Padding(
-      padding: const EdgeInsets.only(top: 4),
+      padding: EdgeInsets.only(top: tokens.space(4)),
       child: MenuAnchor(
         controller: _menu,
         style: tokens.menuStyle(padding: const EdgeInsets.all(8)),
@@ -86,8 +86,8 @@ class _TaskTrayState extends ConsumerState<TaskTray> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    margin: const EdgeInsets.only(bottom: 4),
+                    padding: EdgeInsets.symmetric(horizontal: tokens.space(16), vertical: tokens.space(10)),
+                    margin: EdgeInsets.only(bottom: tokens.space(4)),
                     decoration: BoxDecoration(
                       border: Border(bottom: BorderSide(color: tokens.line.withValues(alpha: 0.5))),
                     ),
@@ -98,7 +98,7 @@ class _TaskTrayState extends ConsumerState<TaskTray> {
                           context.tr.common.task_tray_title,
                           style: TextStyle(fontSize: tokens.font(TbFontSize.xs), fontWeight: FontWeight.w600, color: tokens.muted),
                         ),
-                        const SizedBox(height: 2),
+                        SizedBox(height: tokens.space(2)),
                         Text(_subtitle(context, tasks, count), style: TextStyle(fontSize: tokens.font(TbFontSize.x3s), color: tokens.mutedText(0.5))),
                       ],
                     ),
@@ -118,8 +118,8 @@ class _TaskTrayState extends ConsumerState<TaskTray> {
                     ),
                   if (tasks.isNotEmpty)
                     Container(
-                      margin: const EdgeInsets.only(top: 4),
-                      padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+                      margin: EdgeInsets.only(top: tokens.space(4)),
+                      padding: EdgeInsets.fromLTRB(tokens.space(4), tokens.space(6), tokens.space(4), 0),
                       decoration: BoxDecoration(
                         border: Border(top: BorderSide(color: tokens.line.withValues(alpha: 0.5))),
                       ),
@@ -136,7 +136,7 @@ class _TaskTrayState extends ConsumerState<TaskTray> {
                               key: const ValueKey('task-tray-dismiss'),
                               onPressed: ref.read(taskTrayProvider.notifier).clearCompleted,
                               builder: (context, hovered) => Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                padding: EdgeInsets.symmetric(horizontal: tokens.space(10), vertical: tokens.space(4)),
                                 decoration: BoxDecoration(
                                   color: hovered ? tokens.raised : Colors.transparent,
                                   borderRadius: BorderRadius.circular(tokens.itemRadius),
@@ -145,7 +145,7 @@ class _TaskTrayState extends ConsumerState<TaskTray> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     GhIcon(GhIcons.x, size: 12, color: hovered ? tokens.ink : tokens.muted),
-                                    const SizedBox(width: 4),
+                                    SizedBox(width: tokens.space(4)),
                                     Text(
                                       context.tr.common.task_tray_dismiss.args({'count': dismissible}),
                                       style: TextStyle(
@@ -215,12 +215,12 @@ class _TaskTrayEmpty extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = TitleBarTokens.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 32),
+      padding: EdgeInsets.symmetric(horizontal: tokens.space(16), vertical: tokens.space(32)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           GhIcon(GhIcons.bell, size: 20 * tokens.uiScale, color: tokens.mutedText(0.5)),
-          const SizedBox(height: 10),
+          SizedBox(height: tokens.space(10)),
           Text(
             context.tr.common.no_tasks_running,
             textAlign: TextAlign.center,
@@ -286,14 +286,14 @@ class _TaskItem extends ConsumerWidget {
     final error = task.errorMessage;
     final fraction = task.progress?.fraction;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: EdgeInsets.symmetric(horizontal: tokens.space(16), vertical: tokens.space(12)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             width: 32,
             height: 32,
-            margin: const EdgeInsets.only(top: 2),
+            margin: EdgeInsets.only(top: tokens.space(2)),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: tokens.raised,
@@ -302,7 +302,7 @@ class _TaskItem extends ConsumerWidget {
             ),
             child: GhIcon(icon, size: 16, color: iconColor),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: tokens.space(12)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -317,7 +317,7 @@ class _TaskItem extends ConsumerWidget {
                         style: TextStyle(fontSize: tokens.font(TbFontSize.xs), fontWeight: FontWeight.w500, color: tokens.ink),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: tokens.space(8)),
                     if (downloadKey != null) ...[
                       if (status == TaskStatus.queued) ...[
                         _action(
@@ -374,13 +374,13 @@ class _TaskItem extends ConsumerWidget {
                         hoverBackground: tokens.danger.withValues(alpha: 0.1),
                         onPressed: () => tray.cancelTemplates(templateTag),
                       ),
-                    const SizedBox(width: 6),
+                    SizedBox(width: tokens.space(6)),
                     _StatusBadge(status: status),
                   ],
                 ),
                 if (description != null && description.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.only(top: 2),
+                    padding: EdgeInsets.only(top: tokens.space(2)),
                     child: Text(
                       description,
                       maxLines: 1,
@@ -390,7 +390,7 @@ class _TaskItem extends ConsumerWidget {
                   ),
                 if (error != null && error.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.only(top: 2),
+                    padding: EdgeInsets.only(top: tokens.space(2)),
                     child: Text(
                       error,
                       maxLines: 1,
@@ -400,7 +400,7 @@ class _TaskItem extends ConsumerWidget {
                   ),
                 if (fraction != null)
                   Padding(
-                    padding: const EdgeInsets.only(top: 8),
+                    padding: EdgeInsets.only(top: tokens.space(8)),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(999),
                       child: SizedBox(
@@ -450,7 +450,7 @@ class _StatusBadge extends StatelessWidget {
     };
     return Container(
       key: ValueKey('task-status-${status.name}'),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: EdgeInsets.symmetric(horizontal: tokens.space(8), vertical: tokens.space(2)),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(999),
@@ -459,7 +459,7 @@ class _StatusBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[GhIcon(icon, size: 10, color: textColor), const SizedBox(width: 4)],
+          if (icon != null) ...[GhIcon(icon, size: 10, color: textColor), SizedBox(width: tokens.space(4))],
           Text(
             label,
             style: TextStyle(

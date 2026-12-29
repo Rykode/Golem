@@ -10,7 +10,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'types.dart';
 
 // These functions are ignored because they are not marked as `pub`: `decode`, `dispatch`, `kind_of`, `new`, `parse`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 Stream<AppEvent> appEvents() => RustLib.instance.api.crateApiEventsAppEvents();
 
@@ -24,6 +24,7 @@ class AppEvent {
   final ScanProgress? scanProgress;
   final ProjectLaunched? projectLaunched;
   final ProjectExited? projectExited;
+  final ProjectCrashed? projectCrashed;
   final ConsoleExit? consoleExit;
   final ExportRun? exportRun;
   final DownloadProgress? downloadProgress;
@@ -45,6 +46,7 @@ class AppEvent {
     this.scanProgress,
     this.projectLaunched,
     this.projectExited,
+    this.projectCrashed,
     this.consoleExit,
     this.exportRun,
     this.downloadProgress,
@@ -68,6 +70,7 @@ class AppEvent {
       scanProgress.hashCode ^
       projectLaunched.hashCode ^
       projectExited.hashCode ^
+      projectCrashed.hashCode ^
       consoleExit.hashCode ^
       exportRun.hashCode ^
       downloadProgress.hashCode ^
@@ -93,6 +96,7 @@ class AppEvent {
           scanProgress == other.scanProgress &&
           projectLaunched == other.projectLaunched &&
           projectExited == other.projectExited &&
+          projectCrashed == other.projectCrashed &&
           consoleExit == other.consoleExit &&
           exportRun == other.exportRun &&
           downloadProgress == other.downloadProgress &&
@@ -108,6 +112,7 @@ class AppEvent {
 enum AppEventKind {
   projectLaunched,
   projectExited,
+  projectCrashed,
   projectConsoleExit,
   exportStarted,
   exportFinished,
@@ -197,6 +202,37 @@ class DownloadUnverified {
           runtimeType == other.runtimeType &&
           tag == other.tag &&
           reason == other.reason;
+}
+
+/// A run that ended abnormally on its own.
+class ProjectCrashed {
+  final String id;
+  final String name;
+  final String code;
+
+  /// Whether the run wrote to the in-app console.
+  final bool console;
+
+  const ProjectCrashed({
+    required this.id,
+    required this.name,
+    required this.code,
+    required this.console,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ name.hashCode ^ code.hashCode ^ console.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ProjectCrashed &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          code == other.code &&
+          console == other.console;
 }
 
 class ProjectExited {

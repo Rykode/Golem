@@ -15,6 +15,16 @@ Future<List<ProjectTodo>> listProjectTodos({required String projectId}) =>
       projectId: projectId,
     );
 
+Future<void> addProjectTodo({
+  required String projectId,
+  required String title,
+  required String description,
+}) => RustLib.instance.api.crateApiProjectTodosAddProjectTodo(
+  projectId: projectId,
+  title: title,
+  description: description,
+);
+
 Future<List<ProjectTodo>> saveProjectTodos({
   required String projectId,
   required List<ProjectTodo> todos,

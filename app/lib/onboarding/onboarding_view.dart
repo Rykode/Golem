@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../ping/usage_ping.dart';
+import '../src/ui_prefs.dart';
 import '../api/api.dart';
 import '../api/projects.dart';
 import '../design/design.dart';
@@ -530,6 +532,15 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> with SingleTick
     );
   }
 
+  /// Shown on the first step, so nobody can skip setup without having seen the off switch.
+  Widget _pingCard(GhTheme theme) => _toggleCard(
+    theme,
+    title: ghTr('onboarding_usage_ping'),
+    description: ghTr('onboarding_usage_ping_desc'),
+    checked: UiPrefsStore.instance.getItem(pingOffKey) == null,
+    onChanged: (on) => setState(() => setPingEnabled(on)),
+  );
+
   Widget _stepContent(GhTheme theme, OnboardingState state, AppSettings settings, List<Project> projects, int versionCount) {
     final draft = state.draft;
     switch (state.step.id) {
@@ -538,7 +549,11 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> with SingleTick
           icon: GhIcons.briefcase,
           title: _to('first_workspace_title'),
           description: _to('first_workspace_desc'),
-          child: const OnboardingFirstWorkspace(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: theme.space(6),
+            children: [const OnboardingFirstWorkspace(), _pingCard(theme)],
+          ),
         );
       case OnboardingStepId.welcome:
         return StepShell(
@@ -581,6 +596,8 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> with SingleTick
                 checked: draft.checkUpdatesOnStartup,
                 onChanged: (checked) => _notifier.setDraft((d) => copySettings(d, checkUpdatesOnStartup: checked)),
               ),
+              // A fresh install meets this on the workspace step, which comes first.
+              if (!state.steps.any((s) => s.id == OnboardingStepId.workspace)) _pingCard(theme),
             ],
           ),
         );

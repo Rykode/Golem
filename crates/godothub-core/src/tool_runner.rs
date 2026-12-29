@@ -166,15 +166,7 @@ fn start(app: AppHandle, id: String, tool_id: String) -> Result<String, String> 
         });
     }
     let console_id = format!("{CONSOLE_PREFIX}{}:{tool_id}", project.id);
-    let cancel = Arc::new(AtomicBool::new(false));
-    {
-        let mut active = running().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        if active.contains_key(&console_id) {
-            return Err("This tool is already running".into());
-        }
-        active.insert(console_id.clone(), cancel.clone());
-    }
-    let running_guard = RunningGuard(console_id.clone());
+    let (running_guard, cancel) = claim(&console_id)?;
     let workspace = crate::workspace::active_workspace_dir(&app);
     let spawned = match tool_id.as_str() {
         "gut" | "gdunit" => {
@@ -220,16 +212,57 @@ fn start(app: AppHandle, id: String, tool_id: String) -> Result<String, String> 
             }
         }
     };
-    let (mut child, mut console) = match spawned {
-        Ok(result) => result,
-        Err(error) => return Err(error),
-    };
     let label = match tool_id.as_str() {
         "gut" => "GUT tests",
         "gdunit" => "gdUnit4 tests",
         "gdlint" => "gdlint",
         _ => "gdformat check",
     };
+    follow(app, spawned?, running_guard, cancel, label, "passed");
+    Ok(console_id)
+}
+
+/// Marks a console job as running, so it cannot be started twice and its console can stop it.
+fn claim(console_id: &str) -> Result<(RunningGuard, Arc<AtomicBool>), String> {
+    let cancel = Arc::new(AtomicBool::new(false));
+    let mut active = running().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    if active.contains_key(console_id) {
+        return Err("This tool is already running".into());
+    }
+    active.insert(console_id.to_string(), cancel.clone());
+    Ok((RunningGuard(console_id.to_string()), cancel))
+}
+
+pub(crate) fn is_running(console_id: &str) -> bool {
+    running().lock().unwrap_or_else(std::sync::PoisonError::into_inner).contains_key(console_id)
+}
+
+/// Runs a program in a project's console tab, stoppable like a project tool.
+pub(crate) fn run_program_job(
+    app: &AppHandle,
+    project_id: &str,
+    job: &str,
+    label: &'static str,
+    program: &Path,
+    args: &[String],
+    cwd: &Path,
+) -> Result<String, String> {
+    let console_id = format!("{CONSOLE_PREFIX}{project_id}:{job}");
+    let (guard, cancel) = claim(&console_id)?;
+    let workspace = crate::workspace::active_workspace_dir(app);
+    let spawned = crate::console::spawn_job_program(app, program, args, cwd, &workspace, &console_id)?;
+    follow(app.clone(), spawned, guard, cancel, label, "finished");
+    Ok(console_id)
+}
+
+fn follow(
+    app: AppHandle,
+    (mut child, mut console): (std::process::Child, crate::console::JobConsole),
+    running_guard: RunningGuard,
+    cancel: Arc<AtomicBool>,
+    label: &'static str,
+    done: &'static str,
+) {
     std::thread::spawn(move || {
         let _running = running_guard;
         let outcome = crate::export_runner::wait_for_export(&mut child, &cancel, || console.drain());
@@ -238,7 +271,7 @@ fn start(app: AppHandle, id: String, tool_id: String) -> Result<String, String> 
         } else if let Some(error) = outcome.error {
             format!("[GOLEM] {label} could not finish: {error}")
         } else if outcome.code == Some(0) {
-            format!("[GOLEM] {label} passed.")
+            format!("[GOLEM] {label} {done}.")
         } else {
             format!(
                 "[GOLEM] {label} failed (exit code {}).",
@@ -247,7 +280,6 @@ fn start(app: AppHandle, id: String, tool_id: String) -> Result<String, String> 
         };
         console.finish(&app, outcome.code, &message);
     });
-    Ok(console_id)
 }
 
 pub async fn run_project_tool(app: AppHandle, id: String, tool: String) -> Result<String, String> {

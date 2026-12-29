@@ -990,35 +990,6 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
                   ),
                 ),
               ),
-            )
-          else
-            PositionedDirectional(
-              start: -theme.space(3),
-              top: 0,
-              bottom: 0,
-              child: Center(
-                child: Opacity(
-                  opacity: theme.projectIconAlpha,
-                  child: ShaderMask(
-                    shaderCallback: mask,
-                    blendMode: BlendMode.dstIn,
-                    child: ProjectBackdropIcon(
-                      hovered: _hovered,
-                      restAngle: -6,
-                      grayscale: false,
-                      child: TweenAnimationBuilder<Color?>(
-                        tween: ColorTween(end: _hovered ? theme.accentBright : theme.muted),
-                        duration: GhMotion.of(context).css(GhDurations.iconTransform),
-                        curve: GhCurves.outExpo,
-                        builder: (context, color, _) => Text(
-                          projectInitials(displayName),
-                          style: theme.text(weight: FontWeight.w900, color: color, lineHeight: 1).copyWith(fontSize: theme.rem(5.25)),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
             ),
         ],
       ),

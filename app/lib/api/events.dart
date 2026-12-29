@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../src/rust/api/events.dart' as rust;
 
 export '../src/rust/api/events.dart'
-    show AppEvent, AppEventKind, ConsoleExit, DownloadFailure, DownloadUnverified, ProjectExited, ProjectLaunched, ScanProgress;
+    show AppEvent, AppEventKind, ConsoleExit, DownloadFailure, DownloadUnverified, ProjectCrashed, ProjectExited, ProjectLaunched, ScanProgress;
 
 abstract final class AppEvents {
   static Stream<rust.AppEvent>? _all;
