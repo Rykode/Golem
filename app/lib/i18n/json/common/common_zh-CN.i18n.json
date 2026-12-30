@@ -73,22 +73,14 @@
   "crash_notice_desc": "GOLEM {{version}} 在上次运行时未正常关闭就停止了。",
   "crash_notice_rolled_back": "更新未启动，因此 GOLEM 已回退到 {{previous}}，即之前使用的版本。",
   "crash_notice_log": "发生的情况已保存在此计算机上的日志中。错误报告会包含该日志，你可以在发送前阅读全部内容。",
-
-  "project_crash_title": "Project closed unexpectedly",
-
-  "project_crash_desc": "{{name}} exited with code {{code}}.",
-
-  "project_crash_open_console": "Open console",
-
-  "project_crash_copy_log": "Copy log",
-
-  "project_crash_add_todo": "Add to to-do list",
-
-  "project_crash_copied": "Log copied",
-
-  "project_crash_todo_added": "Added to the to-do list",
-
-  "project_crash_todo_title": "Crashed with exit code {{code}}",
+  "project_crash_title": "项目意外关闭",
+  "project_crash_desc": "{{name}} 退出，退出代码 {{code}}。",
+  "project_crash_open_console": "打开控制台",
+  "project_crash_copy_log": "复制日志",
+  "project_crash_add_todo": "添加到待办列表",
+  "project_crash_copied": "日志已复制",
+  "project_crash_todo_added": "已添加到待办列表",
+  "project_crash_todo_title": "因退出代码 {{code}} 而崩溃",
   "bug_report_log": "日志（不含个人信息）",
   "report_bug": "报告问题",
   "app_error_title": "出现问题",
@@ -952,28 +944,28 @@
     "cancelled": "导出已取消",
     "cancel_hint": "输出文件夹中可能残留部分输出文件。",
     "open_folder": "打开输出文件夹",
-    "play_web": "Play in browser",
-    "stop_web": "Stop server",
-    "web_playing_hint": "A local server on this computer is serving a Web export of this project. It stops when you stop it, play another export or close GOLEM.",
+    "play_web": "在浏览器中运行",
+    "stop_web": "停止服务器",
+    "web_playing_hint": "此计算机上的本地服务器正在为此项目的 Web 导出提供服务。当你停止该服务器、运行另一个导出或关闭 GOLEM 时，它会停止。",
     "onyx_upload": "使用 Onyx 上传到 Steam",
     "onyx_hint": "Onyx 会打开其内容文件夹中包含所导出文件的项目。如果没有对应的项目，则会引导新建项目。",
-    "itch_upload": "Upload to itch.io",
-    "itch_console": "itch.io upload",
-    "itch_checking": "Reading the export…",
-    "itch_target": "itch.io project",
+    "itch_upload": "上传到 itch.io",
+    "itch_console": "itch.io 上传",
+    "itch_checking": "正在读取导出…",
+    "itch_target": "itch.io 项目",
     "itch_target_hint": "user/game",
-    "itch_channel": "Channel",
-    "itch_source_folder": "Folder to upload",
-    "itch_source_file": "File to upload",
-    "itch_folder_items": "Everything in this folder is uploaded. Items at its top level: {{count}}",
-    "itch_version": "Version {{version}}",
-    "itch_no_version": "No usable version is set in the project settings, so itch.io numbers the build.",
-    "itch_summary": "Upload to {{target}}",
-    "itch_confirm": "Upload",
-    "itch_missing_butler": "butler was not found. Install it, or choose its location in Settings under Integrations.",
-    "itch_get_butler": "How to get butler",
-    "itch_sign_in": "butler does not look signed in. Run butler login in a terminal first.",
-    "itch_index": "itch.io plays HTML games from a file named index.html, and this export has a different name.",
+    "itch_channel": "频道",
+    "itch_source_folder": "要上传的文件夹",
+    "itch_source_file": "要上传的文件",
+    "itch_folder_items": "此文件夹中的所有内容都会被上传。其顶层项目：{{count}}",
+    "itch_version": "版本 {{version}}",
+    "itch_no_version": "项目设置中未设置可用版本，因此 itch.io 会为构建编号。",
+    "itch_summary": "上传到 {{target}}",
+    "itch_confirm": "上传",
+    "itch_missing_butler": "未找到 butler。请安装它，或在“设置”的“集成”下选择其位置。",
+    "itch_get_butler": "如何获取 butler",
+    "itch_sign_in": "butler 似乎未登录。请先在终端中运行 butler login。",
+    "itch_index": "itch.io 从名为 index.html 的文件播放 HTML 游戏，而此导出的文件名不同。",
     "overwrite_title": "要替换现有导出吗？",
     "overwrite_description": "{{path}} 处已存在输出文件。要用此次导出替换它吗？",
     "overwrite": "替换并导出",
@@ -1123,41 +1115,41 @@
   "workspace_start_fresh_desc": "重新开始设置此工作区。",
   "workspace_switched_to": "已切换到",
   "addon_updates": {
-    "title": "Addon updates",
-    "checking": "Checking addons in every project…",
-    "check_again": "Check again",
-    "error_title": "Could not check addons",
-    "empty": "No addons found in any project",
-    "installed": "Installed {{version}}",
-    "available": "Available {{version}}",
-    "version_unknown": "unknown",
-    "status_update": "Update available",
-    "status_current": "Up to date",
-    "status_unknown": "Source unknown",
-    "status_failed": "Check failed",
-    "status_uncomparable": "Cannot compare versions",
+    "title": "插件更新",
+    "checking": "正在检查每个项目中的插件…",
+    "check_again": "再次检查",
+    "error_title": "无法检查插件",
+    "empty": "未在任何项目中找到插件",
+    "installed": "已安装 {{version}}",
+    "available": "可用 {{version}}",
+    "version_unknown": "未知",
+    "status_update": "有可用更新",
+    "status_current": "已是最新",
+    "status_unknown": "来源未知",
+    "status_failed": "检查失败",
+    "status_uncomparable": "无法比较版本",
     "unchecked(plural)": {
-      "one": "${count} addon not checked",
-      "other": "${count} addons not checked"
+      "one": "${count} 个插件未检查",
+      "other": "${count} 个插件未检查"
     },
     "unreadable(plural)": {
-      "one": "${count} project could not be read",
-      "other": "${count} projects could not be read"
+      "one": "无法读取 ${count} 个项目",
+      "other": "无法读取 ${count} 个项目"
     },
-    "update_all": "Update all",
+    "update_all": "全部更新",
     "confirm_all_title(plural)": {
-      "one": "Update ${count} addon?",
-      "other": "Update ${count} addons?"
+      "one": "更新 ${count} 个插件？",
+      "other": "更新 ${count} 个插件？"
     },
-    "confirm_shared": "Folders installed from the same download are replaced too: {{folders}}.",
-    "confirm_all_description": "Each addon folder below is replaced with the newer version from the Asset Library, and the old folder is moved to the Trash. Close these projects in Godot first.",
+    "confirm_shared": "从同一下载安装的文件夹也会被替换：{{folders}}。",
+    "confirm_all_description": "下面的每个插件文件夹都会被替换为资源库中的较新版本，旧文件夹会被移到回收站。请先在 Godot 中关闭这些项目。",
     "confirm_all_skipped(plural)": {
-      "one": "${count} addon matched only by name is not included. Check the match, then update it on its own.",
-      "other": "${count} addons matched only by name are not included. Check each match, then update them one at a time."
+      "one": "仅按名称匹配的 ${count} 个插件未包含在内。请检查匹配项，然后单独更新它。",
+      "other": "仅按名称匹配的 ${count} 个插件未包含在内。请检查每个匹配项，然后逐个更新它们。"
     },
     "updated_count(plural)": {
-      "one": "${count} addon updated",
-      "other": "${count} addons updated"
+      "one": "已更新 ${count} 个插件",
+      "other": "已更新 ${count} 个插件"
     }
   },
   "project_addons": {
