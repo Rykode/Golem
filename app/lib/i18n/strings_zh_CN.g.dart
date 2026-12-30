@@ -152,14 +152,14 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get crash_notice_desc => 'GOLEM {{version}} 在上次运行时未正常关闭就停止了。';
 	@override String get crash_notice_rolled_back => '更新未启动，因此 GOLEM 已回退到 {{previous}}，即之前使用的版本。';
 	@override String get crash_notice_log => '发生的情况已保存在此计算机上的日志中。错误报告会包含该日志，你可以在发送前阅读全部内容。';
-	@override String get project_crash_title => 'Project closed unexpectedly';
-	@override String get project_crash_desc => '{{name}} exited with code {{code}}.';
-	@override String get project_crash_open_console => 'Open console';
-	@override String get project_crash_copy_log => 'Copy log';
-	@override String get project_crash_add_todo => 'Add to to-do list';
-	@override String get project_crash_copied => 'Log copied';
-	@override String get project_crash_todo_added => 'Added to the to-do list';
-	@override String get project_crash_todo_title => 'Crashed with exit code {{code}}';
+	@override String get project_crash_title => '项目意外关闭';
+	@override String get project_crash_desc => '{{name}} 退出，退出代码 {{code}}。';
+	@override String get project_crash_open_console => '打开控制台';
+	@override String get project_crash_copy_log => '复制日志';
+	@override String get project_crash_add_todo => '添加到待办列表';
+	@override String get project_crash_copied => '日志已复制';
+	@override String get project_crash_todo_added => '已添加到待办列表';
+	@override String get project_crash_todo_title => '因退出代码 {{code}} 而崩溃';
 	@override String get bug_report_log => '日志（不含个人信息）';
 	@override String get report_bug => '报告问题';
 	@override String get app_error_title => '出现问题';
@@ -2198,16 +2198,16 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get mise_detected => '检测到 mise {{version}}';
 	@override String get mise_not_found => '在 PATH 中未找到 mise，因此在安装它之前此功能保持关闭状态。';
 	@override String get itch_title => 'itch.io';
-	@override String get itch_label => 'Upload exports to itch.io with butler';
-	@override String get itch_desc => 'butler is the itch.io upload tool. With this on, a finished export can be uploaded from the Build & Export window. Sign in once with butler login. GOLEM stores no key.';
-	@override String get itch_found => 'butler found at {{path}}';
-	@override String get itch_not_found => 'butler wasn\'t found. Install it or choose its location to turn this on.';
-	@override String get itch_chosen_missing => 'The chosen butler file is missing.';
-	@override String get itch_checking => 'Looking for butler…';
-	@override String get itch_get => 'Get butler';
-	@override String get itch_choose => 'Choose butler';
-	@override String get itch_auto => 'Find automatically';
-	@override String get itch_check_again => 'Check again';
+	@override String get itch_label => '使用 butler 将导出上传到 itch.io';
+	@override String get itch_desc => 'butler 是 itch.io 的上传工具。开启此项后，可以在“构建与导出”窗口中上传已完成的导出。只需用 butler login 登录一次。GOLEM 不保存密钥。';
+	@override String get itch_found => '在 {{path}} 找到 butler';
+	@override String get itch_not_found => '未找到 butler。请安装它或选择其位置以开启此项。';
+	@override String get itch_chosen_missing => '所选的 butler 文件不存在。';
+	@override String get itch_checking => '正在查找 butler…';
+	@override String get itch_get => '获取 butler';
+	@override String get itch_choose => '选择 butler';
+	@override String get itch_auto => '自动查找';
+	@override String get itch_check_again => '再次检查';
 	@override String get onyx_title => 'Onyx';
 	@override String get onyx_label => '使用 Onyx 将导出内容上传到 Steam';
 	@override String get onyx_desc => 'Onyx 会将游戏构建产物上传到 Steamworks。启用此选项后，可以在“构建与导出”窗口中用 Onyx 打开已完成的导出。';
@@ -2860,28 +2860,28 @@ class _Translations$common$build_export$zh_CN extends Translations$common$build_
 	@override String get cancelled => '导出已取消';
 	@override String get cancel_hint => '输出文件夹中可能残留部分输出文件。';
 	@override String get open_folder => '打开输出文件夹';
-	@override String get play_web => 'Play in browser';
-	@override String get stop_web => 'Stop server';
-	@override String get web_playing_hint => 'A local server on this computer is serving a Web export of this project. It stops when you stop it, play another export or close GOLEM.';
+	@override String get play_web => '在浏览器中运行';
+	@override String get stop_web => '停止服务器';
+	@override String get web_playing_hint => '此计算机上的本地服务器正在为此项目的 Web 导出提供服务。当你停止该服务器、运行另一个导出或关闭 GOLEM 时，它会停止。';
 	@override String get onyx_upload => '使用 Onyx 上传到 Steam';
 	@override String get onyx_hint => 'Onyx 会打开其内容文件夹中包含所导出文件的项目。如果没有对应的项目，则会引导新建项目。';
-	@override String get itch_upload => 'Upload to itch.io';
-	@override String get itch_console => 'itch.io upload';
-	@override String get itch_checking => 'Reading the export…';
-	@override String get itch_target => 'itch.io project';
+	@override String get itch_upload => '上传到 itch.io';
+	@override String get itch_console => 'itch.io 上传';
+	@override String get itch_checking => '正在读取导出…';
+	@override String get itch_target => 'itch.io 项目';
 	@override String get itch_target_hint => 'user/game';
-	@override String get itch_channel => 'Channel';
-	@override String get itch_source_folder => 'Folder to upload';
-	@override String get itch_source_file => 'File to upload';
-	@override String get itch_folder_items => 'Everything in this folder is uploaded. Items at its top level: {{count}}';
-	@override String get itch_version => 'Version {{version}}';
-	@override String get itch_no_version => 'No usable version is set in the project settings, so itch.io numbers the build.';
-	@override String get itch_summary => 'Upload to {{target}}';
-	@override String get itch_confirm => 'Upload';
-	@override String get itch_missing_butler => 'butler was not found. Install it, or choose its location in Settings under Integrations.';
-	@override String get itch_get_butler => 'How to get butler';
-	@override String get itch_sign_in => 'butler does not look signed in. Run butler login in a terminal first.';
-	@override String get itch_index => 'itch.io plays HTML games from a file named index.html, and this export has a different name.';
+	@override String get itch_channel => '频道';
+	@override String get itch_source_folder => '要上传的文件夹';
+	@override String get itch_source_file => '要上传的文件';
+	@override String get itch_folder_items => '此文件夹中的所有内容都会被上传。其顶层项目：{{count}}';
+	@override String get itch_version => '版本 {{version}}';
+	@override String get itch_no_version => '项目设置中未设置可用版本，因此 itch.io 会为构建编号。';
+	@override String get itch_summary => '上传到 {{target}}';
+	@override String get itch_confirm => '上传';
+	@override String get itch_missing_butler => '未找到 butler。请安装它，或在“设置”的“集成”下选择其位置。';
+	@override String get itch_get_butler => '如何获取 butler';
+	@override String get itch_sign_in => 'butler 似乎未登录。请先在终端中运行 butler login。';
+	@override String get itch_index => 'itch.io 从名为 index.html 的文件播放 HTML 游戏，而此导出的文件名不同。';
 	@override String get overwrite_title => '要替换现有导出吗？';
 	@override String get overwrite_description => '{{path}} 处已存在输出文件。要用此次导出替换它吗？';
 	@override String get overwrite => '替换并导出';
@@ -2912,41 +2912,41 @@ class _Translations$common$addon_updates$zh_CN extends Translations$common$addon
 	final TranslationsZhCn _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Addon updates';
-	@override String get checking => 'Checking addons in every project…';
-	@override String get check_again => 'Check again';
-	@override String get error_title => 'Could not check addons';
-	@override String get empty => 'No addons found in any project';
-	@override String get installed => 'Installed {{version}}';
-	@override String get available => 'Available {{version}}';
-	@override String get version_unknown => 'unknown';
-	@override String get status_update => 'Update available';
-	@override String get status_current => 'Up to date';
-	@override String get status_unknown => 'Source unknown';
-	@override String get status_failed => 'Check failed';
-	@override String get status_uncomparable => 'Cannot compare versions';
+	@override String get title => '插件更新';
+	@override String get checking => '正在检查每个项目中的插件…';
+	@override String get check_again => '再次检查';
+	@override String get error_title => '无法检查插件';
+	@override String get empty => '未在任何项目中找到插件';
+	@override String get installed => '已安装 {{version}}';
+	@override String get available => '可用 {{version}}';
+	@override String get version_unknown => '未知';
+	@override String get status_update => '有可用更新';
+	@override String get status_current => '已是最新';
+	@override String get status_unknown => '来源未知';
+	@override String get status_failed => '检查失败';
+	@override String get status_uncomparable => '无法比较版本';
 	@override String unchecked({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count,
-		one: '${count} addon not checked',
-		other: '${count} addons not checked',
+		one: '${count} 个插件未检查',
+		other: '${count} 个插件未检查',
 	);
 	@override String unreadable({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count,
-		one: '${count} project could not be read',
-		other: '${count} projects could not be read',
+		one: '无法读取 ${count} 个项目',
+		other: '无法读取 ${count} 个项目',
 	);
-	@override String get update_all => 'Update all';
+	@override String get update_all => '全部更新';
 	@override String confirm_all_title({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count,
-		one: 'Update ${count} addon?',
-		other: 'Update ${count} addons?',
+		one: '更新 ${count} 个插件？',
+		other: '更新 ${count} 个插件？',
 	);
-	@override String get confirm_shared => 'Folders installed from the same download are replaced too: {{folders}}.';
-	@override String get confirm_all_description => 'Each addon folder below is replaced with the newer version from the Asset Library, and the old folder is moved to the Trash. Close these projects in Godot first.';
+	@override String get confirm_shared => '从同一下载安装的文件夹也会被替换：{{folders}}。';
+	@override String get confirm_all_description => '下面的每个插件文件夹都会被替换为资源库中的较新版本，旧文件夹会被移到回收站。请先在 Godot 中关闭这些项目。';
 	@override String confirm_all_skipped({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count,
-		one: '${count} addon matched only by name is not included. Check the match, then update it on its own.',
-		other: '${count} addons matched only by name are not included. Check each match, then update them one at a time.',
+		one: '仅按名称匹配的 ${count} 个插件未包含在内。请检查匹配项，然后单独更新它。',
+		other: '仅按名称匹配的 ${count} 个插件未包含在内。请检查每个匹配项，然后逐个更新它们。',
 	);
 	@override String updated_count({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count,
-		one: '${count} addon updated',
-		other: '${count} addons updated',
+		one: '已更新 ${count} 个插件',
+		other: '已更新 ${count} 个插件',
 	);
 }
 
@@ -3081,14 +3081,14 @@ extension on TranslationsZhCn {
 			'common.crash_notice_desc' => 'GOLEM {{version}} 在上次运行时未正常关闭就停止了。',
 			'common.crash_notice_rolled_back' => '更新未启动，因此 GOLEM 已回退到 {{previous}}，即之前使用的版本。',
 			'common.crash_notice_log' => '发生的情况已保存在此计算机上的日志中。错误报告会包含该日志，你可以在发送前阅读全部内容。',
-			'common.project_crash_title' => 'Project closed unexpectedly',
-			'common.project_crash_desc' => '{{name}} exited with code {{code}}.',
-			'common.project_crash_open_console' => 'Open console',
-			'common.project_crash_copy_log' => 'Copy log',
-			'common.project_crash_add_todo' => 'Add to to-do list',
-			'common.project_crash_copied' => 'Log copied',
-			'common.project_crash_todo_added' => 'Added to the to-do list',
-			'common.project_crash_todo_title' => 'Crashed with exit code {{code}}',
+			'common.project_crash_title' => '项目意外关闭',
+			'common.project_crash_desc' => '{{name}} 退出，退出代码 {{code}}。',
+			'common.project_crash_open_console' => '打开控制台',
+			'common.project_crash_copy_log' => '复制日志',
+			'common.project_crash_add_todo' => '添加到待办列表',
+			'common.project_crash_copied' => '日志已复制',
+			'common.project_crash_todo_added' => '已添加到待办列表',
+			'common.project_crash_todo_title' => '因退出代码 {{code}} 而崩溃',
 			'common.bug_report_log' => '日志（不含个人信息）',
 			'common.report_bug' => '报告问题',
 			'common.app_error_title' => '出现问题',
@@ -3927,28 +3927,28 @@ extension on TranslationsZhCn {
 			'common.build_export.cancelled' => '导出已取消',
 			'common.build_export.cancel_hint' => '输出文件夹中可能残留部分输出文件。',
 			'common.build_export.open_folder' => '打开输出文件夹',
-			'common.build_export.play_web' => 'Play in browser',
-			'common.build_export.stop_web' => 'Stop server',
-			'common.build_export.web_playing_hint' => 'A local server on this computer is serving a Web export of this project. It stops when you stop it, play another export or close GOLEM.',
+			'common.build_export.play_web' => '在浏览器中运行',
+			'common.build_export.stop_web' => '停止服务器',
+			'common.build_export.web_playing_hint' => '此计算机上的本地服务器正在为此项目的 Web 导出提供服务。当你停止该服务器、运行另一个导出或关闭 GOLEM 时，它会停止。',
 			'common.build_export.onyx_upload' => '使用 Onyx 上传到 Steam',
 			'common.build_export.onyx_hint' => 'Onyx 会打开其内容文件夹中包含所导出文件的项目。如果没有对应的项目，则会引导新建项目。',
-			'common.build_export.itch_upload' => 'Upload to itch.io',
-			'common.build_export.itch_console' => 'itch.io upload',
-			'common.build_export.itch_checking' => 'Reading the export…',
-			'common.build_export.itch_target' => 'itch.io project',
+			'common.build_export.itch_upload' => '上传到 itch.io',
+			'common.build_export.itch_console' => 'itch.io 上传',
+			'common.build_export.itch_checking' => '正在读取导出…',
+			'common.build_export.itch_target' => 'itch.io 项目',
 			'common.build_export.itch_target_hint' => 'user/game',
-			'common.build_export.itch_channel' => 'Channel',
-			'common.build_export.itch_source_folder' => 'Folder to upload',
-			'common.build_export.itch_source_file' => 'File to upload',
-			'common.build_export.itch_folder_items' => 'Everything in this folder is uploaded. Items at its top level: {{count}}',
-			'common.build_export.itch_version' => 'Version {{version}}',
-			'common.build_export.itch_no_version' => 'No usable version is set in the project settings, so itch.io numbers the build.',
-			'common.build_export.itch_summary' => 'Upload to {{target}}',
-			'common.build_export.itch_confirm' => 'Upload',
-			'common.build_export.itch_missing_butler' => 'butler was not found. Install it, or choose its location in Settings under Integrations.',
-			'common.build_export.itch_get_butler' => 'How to get butler',
-			'common.build_export.itch_sign_in' => 'butler does not look signed in. Run butler login in a terminal first.',
-			'common.build_export.itch_index' => 'itch.io plays HTML games from a file named index.html, and this export has a different name.',
+			'common.build_export.itch_channel' => '频道',
+			'common.build_export.itch_source_folder' => '要上传的文件夹',
+			'common.build_export.itch_source_file' => '要上传的文件',
+			'common.build_export.itch_folder_items' => '此文件夹中的所有内容都会被上传。其顶层项目：{{count}}',
+			'common.build_export.itch_version' => '版本 {{version}}',
+			'common.build_export.itch_no_version' => '项目设置中未设置可用版本，因此 itch.io 会为构建编号。',
+			'common.build_export.itch_summary' => '上传到 {{target}}',
+			'common.build_export.itch_confirm' => '上传',
+			'common.build_export.itch_missing_butler' => '未找到 butler。请安装它，或在“设置”的“集成”下选择其位置。',
+			'common.build_export.itch_get_butler' => '如何获取 butler',
+			'common.build_export.itch_sign_in' => 'butler 似乎未登录。请先在终端中运行 butler login。',
+			'common.build_export.itch_index' => 'itch.io 从名为 index.html 的文件播放 HTML 游戏，而此导出的文件名不同。',
 			'common.build_export.overwrite_title' => '要替换现有导出吗？',
 			'common.build_export.overwrite_description' => '{{path}} 处已存在输出文件。要用此次导出替换它吗？',
 			'common.build_export.overwrite' => '替换并导出',
@@ -4082,27 +4082,27 @@ extension on TranslationsZhCn {
 			'common.workspace_start_fresh' => '重新设置',
 			'common.workspace_start_fresh_desc' => '重新开始设置此工作区。',
 			'common.workspace_switched_to' => '已切换到',
-			'common.addon_updates.title' => 'Addon updates',
-			'common.addon_updates.checking' => 'Checking addons in every project…',
-			'common.addon_updates.check_again' => 'Check again',
-			'common.addon_updates.error_title' => 'Could not check addons',
-			'common.addon_updates.empty' => 'No addons found in any project',
-			'common.addon_updates.installed' => 'Installed {{version}}',
-			'common.addon_updates.available' => 'Available {{version}}',
-			'common.addon_updates.version_unknown' => 'unknown',
-			'common.addon_updates.status_update' => 'Update available',
-			'common.addon_updates.status_current' => 'Up to date',
-			'common.addon_updates.status_unknown' => 'Source unknown',
-			'common.addon_updates.status_failed' => 'Check failed',
-			'common.addon_updates.status_uncomparable' => 'Cannot compare versions',
-			'common.addon_updates.unchecked' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, one: '${count} addon not checked', other: '${count} addons not checked', ), 
-			'common.addon_updates.unreadable' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, one: '${count} project could not be read', other: '${count} projects could not be read', ), 
-			'common.addon_updates.update_all' => 'Update all',
-			'common.addon_updates.confirm_all_title' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, one: 'Update ${count} addon?', other: 'Update ${count} addons?', ), 
-			'common.addon_updates.confirm_shared' => 'Folders installed from the same download are replaced too: {{folders}}.',
-			'common.addon_updates.confirm_all_description' => 'Each addon folder below is replaced with the newer version from the Asset Library, and the old folder is moved to the Trash. Close these projects in Godot first.',
-			'common.addon_updates.confirm_all_skipped' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, one: '${count} addon matched only by name is not included. Check the match, then update it on its own.', other: '${count} addons matched only by name are not included. Check each match, then update them one at a time.', ), 
-			'common.addon_updates.updated_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, one: '${count} addon updated', other: '${count} addons updated', ), 
+			'common.addon_updates.title' => '插件更新',
+			'common.addon_updates.checking' => '正在检查每个项目中的插件…',
+			'common.addon_updates.check_again' => '再次检查',
+			'common.addon_updates.error_title' => '无法检查插件',
+			'common.addon_updates.empty' => '未在任何项目中找到插件',
+			'common.addon_updates.installed' => '已安装 {{version}}',
+			'common.addon_updates.available' => '可用 {{version}}',
+			'common.addon_updates.version_unknown' => '未知',
+			'common.addon_updates.status_update' => '有可用更新',
+			'common.addon_updates.status_current' => '已是最新',
+			'common.addon_updates.status_unknown' => '来源未知',
+			'common.addon_updates.status_failed' => '检查失败',
+			'common.addon_updates.status_uncomparable' => '无法比较版本',
+			'common.addon_updates.unchecked' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, one: '${count} 个插件未检查', other: '${count} 个插件未检查', ), 
+			'common.addon_updates.unreadable' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, one: '无法读取 ${count} 个项目', other: '无法读取 ${count} 个项目', ), 
+			'common.addon_updates.update_all' => '全部更新',
+			'common.addon_updates.confirm_all_title' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, one: '更新 ${count} 个插件？', other: '更新 ${count} 个插件？', ), 
+			'common.addon_updates.confirm_shared' => '从同一下载安装的文件夹也会被替换：{{folders}}。',
+			'common.addon_updates.confirm_all_description' => '下面的每个插件文件夹都会被替换为资源库中的较新版本，旧文件夹会被移到回收站。请先在 Godot 中关闭这些项目。',
+			'common.addon_updates.confirm_all_skipped' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, one: '仅按名称匹配的 ${count} 个插件未包含在内。请检查匹配项，然后单独更新它。', other: '仅按名称匹配的 ${count} 个插件未包含在内。请检查每个匹配项，然后逐个更新它们。', ), 
+			'common.addon_updates.updated_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, one: '已更新 ${count} 个插件', other: '已更新 ${count} 个插件', ), 
 			'common.project_addons.title' => '插件',
 			'common.project_addons.loading' => '正在读取插件…',
 			'common.project_addons.count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '已安装 ${count} 个插件', ), 
@@ -5298,16 +5298,16 @@ extension on TranslationsZhCn {
 			'settings.mise_detected' => '检测到 mise {{version}}',
 			'settings.mise_not_found' => '在 PATH 中未找到 mise，因此在安装它之前此功能保持关闭状态。',
 			'settings.itch_title' => 'itch.io',
-			'settings.itch_label' => 'Upload exports to itch.io with butler',
-			'settings.itch_desc' => 'butler is the itch.io upload tool. With this on, a finished export can be uploaded from the Build & Export window. Sign in once with butler login. GOLEM stores no key.',
-			'settings.itch_found' => 'butler found at {{path}}',
-			'settings.itch_not_found' => 'butler wasn\'t found. Install it or choose its location to turn this on.',
-			'settings.itch_chosen_missing' => 'The chosen butler file is missing.',
-			'settings.itch_checking' => 'Looking for butler…',
-			'settings.itch_get' => 'Get butler',
-			'settings.itch_choose' => 'Choose butler',
-			'settings.itch_auto' => 'Find automatically',
-			'settings.itch_check_again' => 'Check again',
+			'settings.itch_label' => '使用 butler 将导出上传到 itch.io',
+			'settings.itch_desc' => 'butler 是 itch.io 的上传工具。开启此项后，可以在“构建与导出”窗口中上传已完成的导出。只需用 butler login 登录一次。GOLEM 不保存密钥。',
+			'settings.itch_found' => '在 {{path}} 找到 butler',
+			'settings.itch_not_found' => '未找到 butler。请安装它或选择其位置以开启此项。',
+			'settings.itch_chosen_missing' => '所选的 butler 文件不存在。',
+			'settings.itch_checking' => '正在查找 butler…',
+			'settings.itch_get' => '获取 butler',
+			'settings.itch_choose' => '选择 butler',
+			'settings.itch_auto' => '自动查找',
+			'settings.itch_check_again' => '再次检查',
 			'settings.onyx_title' => 'Onyx',
 			'settings.onyx_label' => '使用 Onyx 将导出内容上传到 Steam',
 			'settings.onyx_desc' => 'Onyx 会将游戏构建产物上传到 Steamworks。启用此选项后，可以在“构建与导出”窗口中用 Onyx 打开已完成的导出。',
