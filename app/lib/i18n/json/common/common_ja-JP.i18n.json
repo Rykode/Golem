@@ -74,21 +74,21 @@
   "crash_notice_rolled_back": "更新後のバージョンが起動しなかったため、GOLEM を以前使用していたバージョン {{previous}} に戻しました。",
   "crash_notice_log": "発生した問題のログは、このコンピューターに保存されています。ログはバグ報告に含まれ、送信前にすべての内容を確認できます。",
 
-  "project_crash_title": "Project closed unexpectedly",
+  "project_crash_title": "プロジェクトが予期せず終了しました",
 
-  "project_crash_desc": "{{name}} exited with code {{code}}.",
+  "project_crash_desc": "{{name}} が終了コード {{code}} で終了しました。",
 
-  "project_crash_open_console": "Open console",
+  "project_crash_open_console": "コンソールを開く",
 
-  "project_crash_copy_log": "Copy log",
+  "project_crash_copy_log": "ログをコピー",
 
-  "project_crash_add_todo": "Add to to-do list",
+  "project_crash_add_todo": "タスクリストに追加",
 
-  "project_crash_copied": "Log copied",
+  "project_crash_copied": "ログをコピーしました",
 
-  "project_crash_todo_added": "Added to the to-do list",
+  "project_crash_todo_added": "タスクリストに追加しました",
 
-  "project_crash_todo_title": "Crashed with exit code {{code}}",
+  "project_crash_todo_title": "終了コード {{code}} でクラッシュ",
   "bug_report_log": "ログ（個人情報は削除済み）",
   "report_bug": "バグを報告",
   "app_error_title": "問題が発生しました",
@@ -953,28 +953,28 @@
     "cancelled": "エクスポートをキャンセルしました",
     "cancel_hint": "出力フォルダに、書き出し途中のファイルが残っている場合があります。",
     "open_folder": "出力フォルダを開く",
-    "play_web": "Play in browser",
-    "stop_web": "Stop server",
-    "web_playing_hint": "A local server on this computer is serving a Web export of this project. It stops when you stop it, play another export or close GOLEM.",
+    "play_web": "ブラウザーでプレイ",
+    "stop_web": "サーバーを停止",
+    "web_playing_hint": "このプロジェクトの Web エクスポートをこのコンピューターのローカルサーバーで配信しています。サーバーは手動で停止するか、別のエクスポートを再生するか、GOLEM を終了すると停止します。",
     "onyx_upload": "Onyx で Steam にアップロード",
     "onyx_hint": "エクスポートしたファイルがコンテンツフォルダに含まれるプロジェクトを Onyx で開きます。該当するプロジェクトがない場合は、新規作成を案内します。",
-    "itch_upload": "Upload to itch.io",
-    "itch_console": "itch.io upload",
-    "itch_checking": "Reading the export…",
-    "itch_target": "itch.io project",
+    "itch_upload": "itch.io にアップロード",
+    "itch_console": "itch.io へのアップロード",
+    "itch_checking": "エクスポートを読み込み中…",
+    "itch_target": "itch.io のプロジェクト",
     "itch_target_hint": "user/game",
-    "itch_channel": "Channel",
-    "itch_source_folder": "Folder to upload",
-    "itch_source_file": "File to upload",
-    "itch_folder_items": "Everything in this folder is uploaded. Items at its top level: {{count}}",
-    "itch_version": "Version {{version}}",
-    "itch_no_version": "No usable version is set in the project settings, so itch.io numbers the build.",
-    "itch_summary": "Upload to {{target}}",
-    "itch_confirm": "Upload",
-    "itch_missing_butler": "butler was not found. Install it, or choose its location in Settings under Integrations.",
-    "itch_get_butler": "How to get butler",
-    "itch_sign_in": "butler does not look signed in. Run butler login in a terminal first.",
-    "itch_index": "itch.io plays HTML games from a file named index.html, and this export has a different name.",
+    "itch_channel": "チャンネル",
+    "itch_source_folder": "アップロードするフォルダ",
+    "itch_source_file": "アップロードするファイル",
+    "itch_folder_items": "このフォルダの内容をすべてアップロードします。フォルダ直下の項目数：{{count}}",
+    "itch_version": "バージョン {{version}}",
+    "itch_no_version": "プロジェクト設定に有効なバージョンが指定されていないため、itch.io がビルド番号を割り当てます。",
+    "itch_summary": "{{target}} にアップロード",
+    "itch_confirm": "アップロード",
+    "itch_missing_butler": "butler が見つかりません。インストールするか、設定の「連携」で保存場所を指定してください。",
+    "itch_get_butler": "butler の入手方法",
+    "itch_sign_in": "butler にログインしていないようです。先にターミナルで butler login を実行してください。",
+    "itch_index": "itch.io では index.html から HTML ゲームを起動します。このエクスポートではファイル名が異なります。",
     "overwrite_title": "既存のエクスポートを置き換えますか？",
     "overwrite_description": "{{path}} にはすでに出力ファイルがあります。このエクスポートで置き換えますか？",
     "overwrite": "置き換えてエクスポート",
@@ -1124,41 +1124,36 @@
   "workspace_start_fresh_desc": "このワークスペースのセットアップを最初から行います。",
   "workspace_switched_to": "ワークスペースを切り替えました",
   "addon_updates": {
-    "title": "Addon updates",
-    "checking": "Checking addons in every project…",
-    "check_again": "Check again",
-    "error_title": "Could not check addons",
-    "empty": "No addons found in any project",
-    "installed": "Installed {{version}}",
-    "available": "Available {{version}}",
-    "version_unknown": "unknown",
-    "status_update": "Update available",
-    "status_current": "Up to date",
-    "status_unknown": "Source unknown",
-    "status_failed": "Check failed",
-    "status_uncomparable": "Cannot compare versions",
+    "title": "アドオンの更新",
+    "checking": "すべてのプロジェクトのアドオンを確認中…",
+    "check_again": "再確認",
+    "error_title": "アドオンを確認できませんでした",
+    "empty": "どのプロジェクトにもアドオンが見つかりませんでした",
+    "installed": "インストール済み：{{version}}",
+    "available": "利用可能：{{version}}",
+    "version_unknown": "不明",
+    "status_update": "更新あり",
+    "status_current": "最新",
+    "status_unknown": "入手元不明",
+    "status_failed": "確認失敗",
+    "status_uncomparable": "バージョンを比較できません",
     "unchecked(plural)": {
-      "one": "${count} addon not checked",
-      "other": "${count} addons not checked"
+      "other": "未確認のアドオン：${count} 件"
     },
     "unreadable(plural)": {
-      "one": "${count} project could not be read",
-      "other": "${count} projects could not be read"
+      "other": "${count} 件のプロジェクトを読み込めませんでした"
     },
-    "update_all": "Update all",
+    "update_all": "すべて更新",
     "confirm_all_title(plural)": {
-      "one": "Update ${count} addon?",
-      "other": "Update ${count} addons?"
+      "other": "${count} 件のアドオンを更新しますか？"
     },
-    "confirm_shared": "Folders installed from the same download are replaced too: {{folders}}.",
-    "confirm_all_description": "Each addon folder below is replaced with the newer version from the Asset Library, and the old folder is moved to the Trash. Close these projects in Godot first.",
+    "confirm_shared": "同じダウンロード元のファイルからインストールされた次のフォルダも置き換えます：{{folders}}",
+    "confirm_all_description": "以下の各アドオンフォルダをアセットライブラリの新しいバージョンに置き換え、元のフォルダをゴミ箱に移動します。先に Godot で対象のプロジェクトを閉じてください。",
     "confirm_all_skipped(plural)": {
-      "one": "${count} addon matched only by name is not included. Check the match, then update it on its own.",
-      "other": "${count} addons matched only by name are not included. Check each match, then update them one at a time."
+      "other": "名前だけが一致した ${count} 件のアドオンは一括更新の対象外です。各アドオンが正しく一致しているか確認し、個別に更新してください。"
     },
     "updated_count(plural)": {
-      "one": "${count} addon updated",
-      "other": "${count} addons updated"
+      "other": "${count} 件のアドオンを更新しました"
     }
   },
   "project_addons": {

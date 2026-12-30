@@ -152,14 +152,14 @@ class _Translations$common$ja_JP extends Translations$common$en_US {
 	@override String get crash_notice_desc => '前回の実行時に GOLEM {{version}} が正常に終了せずに停止しました。';
 	@override String get crash_notice_rolled_back => '更新後のバージョンが起動しなかったため、GOLEM を以前使用していたバージョン {{previous}} に戻しました。';
 	@override String get crash_notice_log => '発生した問題のログは、このコンピューターに保存されています。ログはバグ報告に含まれ、送信前にすべての内容を確認できます。';
-	@override String get project_crash_title => 'Project closed unexpectedly';
-	@override String get project_crash_desc => '{{name}} exited with code {{code}}.';
-	@override String get project_crash_open_console => 'Open console';
-	@override String get project_crash_copy_log => 'Copy log';
-	@override String get project_crash_add_todo => 'Add to to-do list';
-	@override String get project_crash_copied => 'Log copied';
-	@override String get project_crash_todo_added => 'Added to the to-do list';
-	@override String get project_crash_todo_title => 'Crashed with exit code {{code}}';
+	@override String get project_crash_title => 'プロジェクトが予期せず終了しました';
+	@override String get project_crash_desc => '{{name}} が終了コード {{code}} で終了しました。';
+	@override String get project_crash_open_console => 'コンソールを開く';
+	@override String get project_crash_copy_log => 'ログをコピー';
+	@override String get project_crash_add_todo => 'タスクリストに追加';
+	@override String get project_crash_copied => 'ログをコピーしました';
+	@override String get project_crash_todo_added => 'タスクリストに追加しました';
+	@override String get project_crash_todo_title => '終了コード {{code}} でクラッシュ';
 	@override String get bug_report_log => 'ログ（個人情報は削除済み）';
 	@override String get report_bug => 'バグを報告';
 	@override String get app_error_title => '問題が発生しました';
@@ -2199,16 +2199,16 @@ class _Translations$settings$ja_JP extends Translations$settings$en_US {
 	@override String get mise_detected => 'mise {{version}} を検出しました';
 	@override String get mise_not_found => 'PATH 上に mise が見つかりません。mise をインストールするまでこの設定はオフのままになります。';
 	@override String get itch_title => 'itch.io';
-	@override String get itch_label => 'Upload exports to itch.io with butler';
-	@override String get itch_desc => 'butler is the itch.io upload tool. With this on, a finished export can be uploaded from the Build & Export window. Sign in once with butler login. GOLEM stores no key.';
-	@override String get itch_found => 'butler found at {{path}}';
-	@override String get itch_not_found => 'butler wasn\'t found. Install it or choose its location to turn this on.';
-	@override String get itch_chosen_missing => 'The chosen butler file is missing.';
-	@override String get itch_checking => 'Looking for butler…';
-	@override String get itch_get => 'Get butler';
-	@override String get itch_choose => 'Choose butler';
-	@override String get itch_auto => 'Find automatically';
-	@override String get itch_check_again => 'Check again';
+	@override String get itch_label => 'butler でエクスポートを itch.io にアップロード';
+	@override String get itch_desc => 'butler は itch.io のアップロードツールです。有効にすると、「ビルドとエクスポート」画面からエクスポート完了後にアップロードできます。初回のみ butler login でログインしてください。GOLEM はキーを保存しません。';
+	@override String get itch_found => '{{path}} に butler が見つかりました';
+	@override String get itch_not_found => 'butler が見つかりません。この機能を有効にするには、butler をインストールするか、保存場所を指定してください。';
+	@override String get itch_chosen_missing => '選択した butler のファイルが見つかりません。';
+	@override String get itch_checking => 'butler を検索中…';
+	@override String get itch_get => 'butler を入手';
+	@override String get itch_choose => 'butler を選択';
+	@override String get itch_auto => '自動で検索';
+	@override String get itch_check_again => '再確認';
 	@override String get onyx_title => 'Onyx';
 	@override String get onyx_label => 'Onyx でエクスポートしたファイルを Steam にアップロード';
 	@override String get onyx_desc => 'Onyx はゲームのビルドを Steamworks にアップロードするツールです。オンにすると、「ビルドとエクスポート」ウィンドウからエクスポート済みのファイルを Onyx で開けます。';
@@ -2862,28 +2862,28 @@ class _Translations$common$build_export$ja_JP extends Translations$common$build_
 	@override String get cancelled => 'エクスポートをキャンセルしました';
 	@override String get cancel_hint => '出力フォルダに、書き出し途中のファイルが残っている場合があります。';
 	@override String get open_folder => '出力フォルダを開く';
-	@override String get play_web => 'Play in browser';
-	@override String get stop_web => 'Stop server';
-	@override String get web_playing_hint => 'A local server on this computer is serving a Web export of this project. It stops when you stop it, play another export or close GOLEM.';
+	@override String get play_web => 'ブラウザーでプレイ';
+	@override String get stop_web => 'サーバーを停止';
+	@override String get web_playing_hint => 'このプロジェクトの Web エクスポートをこのコンピューターのローカルサーバーで配信しています。サーバーは手動で停止するか、別のエクスポートを再生するか、GOLEM を終了すると停止します。';
 	@override String get onyx_upload => 'Onyx で Steam にアップロード';
 	@override String get onyx_hint => 'エクスポートしたファイルがコンテンツフォルダに含まれるプロジェクトを Onyx で開きます。該当するプロジェクトがない場合は、新規作成を案内します。';
-	@override String get itch_upload => 'Upload to itch.io';
-	@override String get itch_console => 'itch.io upload';
-	@override String get itch_checking => 'Reading the export…';
-	@override String get itch_target => 'itch.io project';
+	@override String get itch_upload => 'itch.io にアップロード';
+	@override String get itch_console => 'itch.io へのアップロード';
+	@override String get itch_checking => 'エクスポートを読み込み中…';
+	@override String get itch_target => 'itch.io のプロジェクト';
 	@override String get itch_target_hint => 'user/game';
-	@override String get itch_channel => 'Channel';
-	@override String get itch_source_folder => 'Folder to upload';
-	@override String get itch_source_file => 'File to upload';
-	@override String get itch_folder_items => 'Everything in this folder is uploaded. Items at its top level: {{count}}';
-	@override String get itch_version => 'Version {{version}}';
-	@override String get itch_no_version => 'No usable version is set in the project settings, so itch.io numbers the build.';
-	@override String get itch_summary => 'Upload to {{target}}';
-	@override String get itch_confirm => 'Upload';
-	@override String get itch_missing_butler => 'butler was not found. Install it, or choose its location in Settings under Integrations.';
-	@override String get itch_get_butler => 'How to get butler';
-	@override String get itch_sign_in => 'butler does not look signed in. Run butler login in a terminal first.';
-	@override String get itch_index => 'itch.io plays HTML games from a file named index.html, and this export has a different name.';
+	@override String get itch_channel => 'チャンネル';
+	@override String get itch_source_folder => 'アップロードするフォルダ';
+	@override String get itch_source_file => 'アップロードするファイル';
+	@override String get itch_folder_items => 'このフォルダの内容をすべてアップロードします。フォルダ直下の項目数：{{count}}';
+	@override String get itch_version => 'バージョン {{version}}';
+	@override String get itch_no_version => 'プロジェクト設定に有効なバージョンが指定されていないため、itch.io がビルド番号を割り当てます。';
+	@override String get itch_summary => '{{target}} にアップロード';
+	@override String get itch_confirm => 'アップロード';
+	@override String get itch_missing_butler => 'butler が見つかりません。インストールするか、設定の「連携」で保存場所を指定してください。';
+	@override String get itch_get_butler => 'butler の入手方法';
+	@override String get itch_sign_in => 'butler にログインしていないようです。先にターミナルで butler login を実行してください。';
+	@override String get itch_index => 'itch.io では index.html から HTML ゲームを起動します。このエクスポートではファイル名が異なります。';
 	@override String get overwrite_title => '既存のエクスポートを置き換えますか？';
 	@override String get overwrite_description => '{{path}} にはすでに出力ファイルがあります。このエクスポートで置き換えますか？';
 	@override String get overwrite => '置き換えてエクスポート';
@@ -2914,41 +2914,36 @@ class _Translations$common$addon_updates$ja_JP extends Translations$common$addon
 	final TranslationsJaJp _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Addon updates';
-	@override String get checking => 'Checking addons in every project…';
-	@override String get check_again => 'Check again';
-	@override String get error_title => 'Could not check addons';
-	@override String get empty => 'No addons found in any project';
-	@override String get installed => 'Installed {{version}}';
-	@override String get available => 'Available {{version}}';
-	@override String get version_unknown => 'unknown';
-	@override String get status_update => 'Update available';
-	@override String get status_current => 'Up to date';
-	@override String get status_unknown => 'Source unknown';
-	@override String get status_failed => 'Check failed';
-	@override String get status_uncomparable => 'Cannot compare versions';
+	@override String get title => 'アドオンの更新';
+	@override String get checking => 'すべてのプロジェクトのアドオンを確認中…';
+	@override String get check_again => '再確認';
+	@override String get error_title => 'アドオンを確認できませんでした';
+	@override String get empty => 'どのプロジェクトにもアドオンが見つかりませんでした';
+	@override String get installed => 'インストール済み：{{version}}';
+	@override String get available => '利用可能：{{version}}';
+	@override String get version_unknown => '不明';
+	@override String get status_update => '更新あり';
+	@override String get status_current => '最新';
+	@override String get status_unknown => '入手元不明';
+	@override String get status_failed => '確認失敗';
+	@override String get status_uncomparable => 'バージョンを比較できません';
 	@override String unchecked({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count,
-		one: '${count} addon not checked',
-		other: '${count} addons not checked',
+		other: '未確認のアドオン：${count} 件',
 	);
 	@override String unreadable({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count,
-		one: '${count} project could not be read',
-		other: '${count} projects could not be read',
+		other: '${count} 件のプロジェクトを読み込めませんでした',
 	);
-	@override String get update_all => 'Update all';
+	@override String get update_all => 'すべて更新';
 	@override String confirm_all_title({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count,
-		one: 'Update ${count} addon?',
-		other: 'Update ${count} addons?',
+		other: '${count} 件のアドオンを更新しますか？',
 	);
-	@override String get confirm_shared => 'Folders installed from the same download are replaced too: {{folders}}.';
-	@override String get confirm_all_description => 'Each addon folder below is replaced with the newer version from the Asset Library, and the old folder is moved to the Trash. Close these projects in Godot first.';
+	@override String get confirm_shared => '同じダウンロード元のファイルからインストールされた次のフォルダも置き換えます：{{folders}}';
+	@override String get confirm_all_description => '以下の各アドオンフォルダをアセットライブラリの新しいバージョンに置き換え、元のフォルダをゴミ箱に移動します。先に Godot で対象のプロジェクトを閉じてください。';
 	@override String confirm_all_skipped({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count,
-		one: '${count} addon matched only by name is not included. Check the match, then update it on its own.',
-		other: '${count} addons matched only by name are not included. Check each match, then update them one at a time.',
+		other: '名前だけが一致した ${count} 件のアドオンは一括更新の対象外です。各アドオンが正しく一致しているか確認し、個別に更新してください。',
 	);
 	@override String updated_count({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count,
-		one: '${count} addon updated',
-		other: '${count} addons updated',
+		other: '${count} 件のアドオンを更新しました',
 	);
 }
 
@@ -3083,14 +3078,14 @@ extension on TranslationsJaJp {
 			'common.crash_notice_desc' => '前回の実行時に GOLEM {{version}} が正常に終了せずに停止しました。',
 			'common.crash_notice_rolled_back' => '更新後のバージョンが起動しなかったため、GOLEM を以前使用していたバージョン {{previous}} に戻しました。',
 			'common.crash_notice_log' => '発生した問題のログは、このコンピューターに保存されています。ログはバグ報告に含まれ、送信前にすべての内容を確認できます。',
-			'common.project_crash_title' => 'Project closed unexpectedly',
-			'common.project_crash_desc' => '{{name}} exited with code {{code}}.',
-			'common.project_crash_open_console' => 'Open console',
-			'common.project_crash_copy_log' => 'Copy log',
-			'common.project_crash_add_todo' => 'Add to to-do list',
-			'common.project_crash_copied' => 'Log copied',
-			'common.project_crash_todo_added' => 'Added to the to-do list',
-			'common.project_crash_todo_title' => 'Crashed with exit code {{code}}',
+			'common.project_crash_title' => 'プロジェクトが予期せず終了しました',
+			'common.project_crash_desc' => '{{name}} が終了コード {{code}} で終了しました。',
+			'common.project_crash_open_console' => 'コンソールを開く',
+			'common.project_crash_copy_log' => 'ログをコピー',
+			'common.project_crash_add_todo' => 'タスクリストに追加',
+			'common.project_crash_copied' => 'ログをコピーしました',
+			'common.project_crash_todo_added' => 'タスクリストに追加しました',
+			'common.project_crash_todo_title' => '終了コード {{code}} でクラッシュ',
 			'common.bug_report_log' => 'ログ（個人情報は削除済み）',
 			'common.report_bug' => 'バグを報告',
 			'common.app_error_title' => '問題が発生しました',
@@ -3929,28 +3924,28 @@ extension on TranslationsJaJp {
 			'common.build_export.cancelled' => 'エクスポートをキャンセルしました',
 			'common.build_export.cancel_hint' => '出力フォルダに、書き出し途中のファイルが残っている場合があります。',
 			'common.build_export.open_folder' => '出力フォルダを開く',
-			'common.build_export.play_web' => 'Play in browser',
-			'common.build_export.stop_web' => 'Stop server',
-			'common.build_export.web_playing_hint' => 'A local server on this computer is serving a Web export of this project. It stops when you stop it, play another export or close GOLEM.',
+			'common.build_export.play_web' => 'ブラウザーでプレイ',
+			'common.build_export.stop_web' => 'サーバーを停止',
+			'common.build_export.web_playing_hint' => 'このプロジェクトの Web エクスポートをこのコンピューターのローカルサーバーで配信しています。サーバーは手動で停止するか、別のエクスポートを再生するか、GOLEM を終了すると停止します。',
 			'common.build_export.onyx_upload' => 'Onyx で Steam にアップロード',
 			'common.build_export.onyx_hint' => 'エクスポートしたファイルがコンテンツフォルダに含まれるプロジェクトを Onyx で開きます。該当するプロジェクトがない場合は、新規作成を案内します。',
-			'common.build_export.itch_upload' => 'Upload to itch.io',
-			'common.build_export.itch_console' => 'itch.io upload',
-			'common.build_export.itch_checking' => 'Reading the export…',
-			'common.build_export.itch_target' => 'itch.io project',
+			'common.build_export.itch_upload' => 'itch.io にアップロード',
+			'common.build_export.itch_console' => 'itch.io へのアップロード',
+			'common.build_export.itch_checking' => 'エクスポートを読み込み中…',
+			'common.build_export.itch_target' => 'itch.io のプロジェクト',
 			'common.build_export.itch_target_hint' => 'user/game',
-			'common.build_export.itch_channel' => 'Channel',
-			'common.build_export.itch_source_folder' => 'Folder to upload',
-			'common.build_export.itch_source_file' => 'File to upload',
-			'common.build_export.itch_folder_items' => 'Everything in this folder is uploaded. Items at its top level: {{count}}',
-			'common.build_export.itch_version' => 'Version {{version}}',
-			'common.build_export.itch_no_version' => 'No usable version is set in the project settings, so itch.io numbers the build.',
-			'common.build_export.itch_summary' => 'Upload to {{target}}',
-			'common.build_export.itch_confirm' => 'Upload',
-			'common.build_export.itch_missing_butler' => 'butler was not found. Install it, or choose its location in Settings under Integrations.',
-			'common.build_export.itch_get_butler' => 'How to get butler',
-			'common.build_export.itch_sign_in' => 'butler does not look signed in. Run butler login in a terminal first.',
-			'common.build_export.itch_index' => 'itch.io plays HTML games from a file named index.html, and this export has a different name.',
+			'common.build_export.itch_channel' => 'チャンネル',
+			'common.build_export.itch_source_folder' => 'アップロードするフォルダ',
+			'common.build_export.itch_source_file' => 'アップロードするファイル',
+			'common.build_export.itch_folder_items' => 'このフォルダの内容をすべてアップロードします。フォルダ直下の項目数：{{count}}',
+			'common.build_export.itch_version' => 'バージョン {{version}}',
+			'common.build_export.itch_no_version' => 'プロジェクト設定に有効なバージョンが指定されていないため、itch.io がビルド番号を割り当てます。',
+			'common.build_export.itch_summary' => '{{target}} にアップロード',
+			'common.build_export.itch_confirm' => 'アップロード',
+			'common.build_export.itch_missing_butler' => 'butler が見つかりません。インストールするか、設定の「連携」で保存場所を指定してください。',
+			'common.build_export.itch_get_butler' => 'butler の入手方法',
+			'common.build_export.itch_sign_in' => 'butler にログインしていないようです。先にターミナルで butler login を実行してください。',
+			'common.build_export.itch_index' => 'itch.io では index.html から HTML ゲームを起動します。このエクスポートではファイル名が異なります。',
 			'common.build_export.overwrite_title' => '既存のエクスポートを置き換えますか？',
 			'common.build_export.overwrite_description' => '{{path}} にはすでに出力ファイルがあります。このエクスポートで置き換えますか？',
 			'common.build_export.overwrite' => '置き換えてエクスポート',
@@ -4084,27 +4079,27 @@ extension on TranslationsJaJp {
 			'common.workspace_start_fresh' => '最初から設定',
 			'common.workspace_start_fresh_desc' => 'このワークスペースのセットアップを最初から行います。',
 			'common.workspace_switched_to' => 'ワークスペースを切り替えました',
-			'common.addon_updates.title' => 'Addon updates',
-			'common.addon_updates.checking' => 'Checking addons in every project…',
-			'common.addon_updates.check_again' => 'Check again',
-			'common.addon_updates.error_title' => 'Could not check addons',
-			'common.addon_updates.empty' => 'No addons found in any project',
-			'common.addon_updates.installed' => 'Installed {{version}}',
-			'common.addon_updates.available' => 'Available {{version}}',
-			'common.addon_updates.version_unknown' => 'unknown',
-			'common.addon_updates.status_update' => 'Update available',
-			'common.addon_updates.status_current' => 'Up to date',
-			'common.addon_updates.status_unknown' => 'Source unknown',
-			'common.addon_updates.status_failed' => 'Check failed',
-			'common.addon_updates.status_uncomparable' => 'Cannot compare versions',
-			'common.addon_updates.unchecked' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, one: '${count} addon not checked', other: '${count} addons not checked', ), 
-			'common.addon_updates.unreadable' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, one: '${count} project could not be read', other: '${count} projects could not be read', ), 
-			'common.addon_updates.update_all' => 'Update all',
-			'common.addon_updates.confirm_all_title' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, one: 'Update ${count} addon?', other: 'Update ${count} addons?', ), 
-			'common.addon_updates.confirm_shared' => 'Folders installed from the same download are replaced too: {{folders}}.',
-			'common.addon_updates.confirm_all_description' => 'Each addon folder below is replaced with the newer version from the Asset Library, and the old folder is moved to the Trash. Close these projects in Godot first.',
-			'common.addon_updates.confirm_all_skipped' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, one: '${count} addon matched only by name is not included. Check the match, then update it on its own.', other: '${count} addons matched only by name are not included. Check each match, then update them one at a time.', ), 
-			'common.addon_updates.updated_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, one: '${count} addon updated', other: '${count} addons updated', ), 
+			'common.addon_updates.title' => 'アドオンの更新',
+			'common.addon_updates.checking' => 'すべてのプロジェクトのアドオンを確認中…',
+			'common.addon_updates.check_again' => '再確認',
+			'common.addon_updates.error_title' => 'アドオンを確認できませんでした',
+			'common.addon_updates.empty' => 'どのプロジェクトにもアドオンが見つかりませんでした',
+			'common.addon_updates.installed' => 'インストール済み：{{version}}',
+			'common.addon_updates.available' => '利用可能：{{version}}',
+			'common.addon_updates.version_unknown' => '不明',
+			'common.addon_updates.status_update' => '更新あり',
+			'common.addon_updates.status_current' => '最新',
+			'common.addon_updates.status_unknown' => '入手元不明',
+			'common.addon_updates.status_failed' => '確認失敗',
+			'common.addon_updates.status_uncomparable' => 'バージョンを比較できません',
+			'common.addon_updates.unchecked' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, other: '未確認のアドオン：${count} 件', ), 
+			'common.addon_updates.unreadable' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, other: '${count} 件のプロジェクトを読み込めませんでした', ), 
+			'common.addon_updates.update_all' => 'すべて更新',
+			'common.addon_updates.confirm_all_title' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, other: '${count} 件のアドオンを更新しますか？', ), 
+			'common.addon_updates.confirm_shared' => '同じダウンロード元のファイルからインストールされた次のフォルダも置き換えます：{{folders}}',
+			'common.addon_updates.confirm_all_description' => '以下の各アドオンフォルダをアセットライブラリの新しいバージョンに置き換え、元のフォルダをゴミ箱に移動します。先に Godot で対象のプロジェクトを閉じてください。',
+			'common.addon_updates.confirm_all_skipped' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, other: '名前だけが一致した ${count} 件のアドオンは一括更新の対象外です。各アドオンが正しく一致しているか確認し、個別に更新してください。', ), 
+			'common.addon_updates.updated_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, other: '${count} 件のアドオンを更新しました', ), 
 			'common.project_addons.title' => 'アドオン',
 			'common.project_addons.loading' => 'アドオンを読み込み中…',
 			'common.project_addons.count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, other: '${count} 件のアドオンをインストール済み', ), 
@@ -5300,16 +5295,16 @@ extension on TranslationsJaJp {
 			'settings.mise_detected' => 'mise {{version}} を検出しました',
 			'settings.mise_not_found' => 'PATH 上に mise が見つかりません。mise をインストールするまでこの設定はオフのままになります。',
 			'settings.itch_title' => 'itch.io',
-			'settings.itch_label' => 'Upload exports to itch.io with butler',
-			'settings.itch_desc' => 'butler is the itch.io upload tool. With this on, a finished export can be uploaded from the Build & Export window. Sign in once with butler login. GOLEM stores no key.',
-			'settings.itch_found' => 'butler found at {{path}}',
-			'settings.itch_not_found' => 'butler wasn\'t found. Install it or choose its location to turn this on.',
-			'settings.itch_chosen_missing' => 'The chosen butler file is missing.',
-			'settings.itch_checking' => 'Looking for butler…',
-			'settings.itch_get' => 'Get butler',
-			'settings.itch_choose' => 'Choose butler',
-			'settings.itch_auto' => 'Find automatically',
-			'settings.itch_check_again' => 'Check again',
+			'settings.itch_label' => 'butler でエクスポートを itch.io にアップロード',
+			'settings.itch_desc' => 'butler は itch.io のアップロードツールです。有効にすると、「ビルドとエクスポート」画面からエクスポート完了後にアップロードできます。初回のみ butler login でログインしてください。GOLEM はキーを保存しません。',
+			'settings.itch_found' => '{{path}} に butler が見つかりました',
+			'settings.itch_not_found' => 'butler が見つかりません。この機能を有効にするには、butler をインストールするか、保存場所を指定してください。',
+			'settings.itch_chosen_missing' => '選択した butler のファイルが見つかりません。',
+			'settings.itch_checking' => 'butler を検索中…',
+			'settings.itch_get' => 'butler を入手',
+			'settings.itch_choose' => 'butler を選択',
+			'settings.itch_auto' => '自動で検索',
+			'settings.itch_check_again' => '再確認',
 			'settings.onyx_title' => 'Onyx',
 			'settings.onyx_label' => 'Onyx でエクスポートしたファイルを Steam にアップロード',
 			'settings.onyx_desc' => 'Onyx はゲームのビルドを Steamworks にアップロードするツールです。オンにすると、「ビルドとエクスポート」ウィンドウからエクスポート済みのファイルを Onyx で開けます。',
