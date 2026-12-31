@@ -14,6 +14,7 @@ import 'package:godothub/vault/vault_view.dart';
 import '../projects/project_actions_test.dart' as base;
 import '../support/fake_rust.dart';
 import '../ui/i18n_setup.dart';
+import '../support/tray.dart';
 
 late FakeRustApi rust;
 
@@ -237,6 +238,19 @@ void main() {
       expect(tester.getTopLeft(find.text('Shaders')).dx, lessThan(tester.getTopLeft(find.text('Player kit')).dx));
     });
 
+    testWidgets('a failed delete keeps the item and shows as failed in the tray', (tester) async {
+      VaultBackend().install(rust);
+      rust.on('crateApiVaultDeleteVaultItem', ({required String itemId}) async => throw 'folder is in use');
+      await pumpVault(tester);
+      await tester.tap(find.bySemanticsLabel(ghTr('vault_delete_action', args: {'name': 'Shaders'})));
+      await base.settle(tester);
+      await tester.tap(find.text(ghTr('delete')).last);
+      await base.settle(tester);
+      expect(find.text('Shaders'), findsOneWidget);
+      expect(trayRows(tester), ["error Couldn't delete Shaders"]);
+      await base.drainToasts(tester);
+    });
+
     testWidgets('deletes after confirming and edits an item', (tester) async {
       final backend = VaultBackend()..install(rust);
       await pumpVault(tester);
@@ -246,6 +260,7 @@ void main() {
       await tester.tap(find.text(ghTr('delete')).last);
       await base.settle(tester);
       expect(backend.calls, contains('delete:b'));
+      expect(trayRows(tester), contains('completed Deleted Shaders'));
       expect(find.text('Shaders'), findsNothing);
 
       await tester.tap(find.bySemanticsLabel(ghTr('vault_edit_action')));

@@ -1818,6 +1818,87 @@ class Translations$common$en_US {
 	/// en-US: 'Error'
 	String get task_error_status => 'Error';
 
+	/// en-US: 'Deleting {{name}}'
+	String get deleting_item => 'Deleting {{name}}';
+
+	/// en-US: 'Deleted {{name}}'
+	String get deleted_item => 'Deleted {{name}}';
+
+	/// en-US: 'Couldn't delete {{name}}'
+	String get delete_item_failed => 'Couldn\'t delete {{name}}';
+
+	/// en-US: 'Removing {{name}}'
+	String get removing_item => 'Removing {{name}}';
+
+	/// en-US: 'Removed {{name}}'
+	String get removed_item => 'Removed {{name}}';
+
+	/// en-US: 'Couldn't remove {{name}}'
+	String get remove_item_failed => 'Couldn\'t remove {{name}}';
+
+	/// en-US: 'Godot {{tag}}'
+	String get item_godot_version => 'Godot {{tag}}';
+
+	/// en-US: 'alias {{name}}'
+	String get item_alias => 'alias {{name}}';
+
+	/// en-US: '{{tag}} export templates'
+	String get item_export_templates => '{{tag}} export templates';
+
+	/// en-US: 'app data'
+	String get item_app_data => 'app data';
+
+	/// en-US: 'command line tool'
+	String get item_cli_tool => 'command line tool';
+
+	/// en-US: 'category {{name}}'
+	String get item_category => 'category {{name}}';
+
+	/// en-US: 'workspace {{name}}'
+	String get item_workspace => 'workspace {{name}}';
+
+	/// en-US: 'branch {{name}}'
+	String get item_branch => 'branch {{name}}';
+
+	/// en-US: 'tag {{name}}'
+	String get item_tag => 'tag {{name}}';
+
+	/// en-US: 'tag {{name}} on {{remote}}'
+	String get item_remote_tag => 'tag {{name}} on {{remote}}';
+
+	/// en-US: 'stash {{name}}'
+	String get item_stash => 'stash {{name}}';
+
+	/// en-US: 'remote {{name}}'
+	String get item_git_remote => 'remote {{name}}';
+
+	/// en-US: 'worktree {{name}}'
+	String get item_worktree => 'worktree {{name}}';
+
+	/// en-US: '{{name}} connection'
+	String get item_account => '{{name}} connection';
+
+	/// en-US: '{{name}} token'
+	String get item_token => '{{name}} token';
+
+	/// en-US: '{{failed}} of {{total}} projects'
+	String get item_some_projects => '{{failed}} of {{total}} projects';
+
+	/// en-US: 'changelog entry {{version}}'
+	String get item_changelog => 'changelog entry {{version}}';
+
+	/// en-US: 'unused files'
+	String get item_cleanup => 'unused files';
+
+	/// en-US: '{{failed}} of {{total}} unused files'
+	String get item_some_cleanup => '{{failed}} of {{total}} unused files';
+
+	/// en-US: '{{name}} cache'
+	String get item_project_cache => '{{name}} cache';
+
+	/// en-US: 'duplicate registration of {{name}}'
+	String get item_duplicate_registration => 'duplicate registration of {{name}}';
+
 	/// en-US: 'Command palette'
 	String get command_palette_title => 'Command palette';
 
@@ -2661,8 +2742,8 @@ class Translations$common$en_US {
 	/// en-US: 'Quit while work is running?'
 	String get quit_confirm_title => 'Quit while work is running?';
 
-	/// en-US: 'Downloads, imports or exports are still running. Quitting now can leave them half finished.'
-	String get quit_confirm_desc => 'Downloads, imports or exports are still running. Quitting now can leave them half finished.';
+	/// en-US: 'Downloads, imports, exports or deletions are still running. Quitting now can leave them half finished.'
+	String get quit_confirm_desc => 'Downloads, imports, exports or deletions are still running. Quitting now can leave them half finished.';
 
 	/// en-US: 'Quit anyway'
 	String get quit_anyway => 'Quit anyway';
@@ -9038,6 +9119,33 @@ extension on Translations {
 			'common.task_tray_auto_dismiss' => 'Completed auto-dismiss',
 			'common.task_tray_dismiss' => 'Dismiss {{count}}',
 			'common.task_error_status' => 'Error',
+			'common.deleting_item' => 'Deleting {{name}}',
+			'common.deleted_item' => 'Deleted {{name}}',
+			'common.delete_item_failed' => 'Couldn\'t delete {{name}}',
+			'common.removing_item' => 'Removing {{name}}',
+			'common.removed_item' => 'Removed {{name}}',
+			'common.remove_item_failed' => 'Couldn\'t remove {{name}}',
+			'common.item_godot_version' => 'Godot {{tag}}',
+			'common.item_alias' => 'alias {{name}}',
+			'common.item_export_templates' => '{{tag}} export templates',
+			'common.item_app_data' => 'app data',
+			'common.item_cli_tool' => 'command line tool',
+			'common.item_category' => 'category {{name}}',
+			'common.item_workspace' => 'workspace {{name}}',
+			'common.item_branch' => 'branch {{name}}',
+			'common.item_tag' => 'tag {{name}}',
+			'common.item_remote_tag' => 'tag {{name}} on {{remote}}',
+			'common.item_stash' => 'stash {{name}}',
+			'common.item_git_remote' => 'remote {{name}}',
+			'common.item_worktree' => 'worktree {{name}}',
+			'common.item_account' => '{{name}} connection',
+			'common.item_token' => '{{name}} token',
+			'common.item_some_projects' => '{{failed}} of {{total}} projects',
+			'common.item_changelog' => 'changelog entry {{version}}',
+			'common.item_cleanup' => 'unused files',
+			'common.item_some_cleanup' => '{{failed}} of {{total}} unused files',
+			'common.item_project_cache' => '{{name}} cache',
+			'common.item_duplicate_registration' => 'duplicate registration of {{name}}',
 			'common.command_palette_title' => 'Command palette',
 			'common.command_palette_placeholder' => 'Search commands, projects, engines, settings…',
 			'common.command_palette_no_results' => 'No results match',
@@ -9459,6 +9567,8 @@ extension on Translations {
 			'common.cleanup_kind_version_download' => 'Godot version download',
 			'common.cleanup_kind_export_templates_download' => 'Export templates download',
 			'common.cleanup_reclaim_btn' => 'Reclaim {{size}}',
+			_ => null,
+		} ?? switch (path) {
 			'common.cleanup_confirm_title' => 'Reclaim {{size}}?',
 			'common.cleanup_confirm_desc' => 'These items will be removed:',
 			'common.cleanup_confirm_trash_note' => 'Versions and export templates are moved to the system trash, so the space is freed once you empty it. Unfinished downloads are deleted permanently.',
@@ -9486,8 +9596,6 @@ extension on Translations {
 			'common.git_sign_in_github' => 'Sign in with GitHub',
 			'common.git_connected_as' => 'Connected as @{{username}}',
 			'common.optional' => '(optional)',
-			_ => null,
-		} ?? switch (path) {
 			'common.language_label' => 'Language',
 			'common.n_projects' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: '${count} project', other: '${count} projects', ), 
 			'common.n_projects_one' => '{{count}} project',
@@ -9598,7 +9706,7 @@ extension on Translations {
 			'common.project_addons.confirm_description' => 'This replaces res://addons/{{folder}} with version {{version}} from the Asset Library. The old folder is moved to the Trash, so any changes you made to the addon are kept there. Close the project in Godot first.',
 			'common.project_addons.footer_hint' => 'Addons installed through GOLEM are matched exactly. Others are matched by name, so check the result before updating.',
 			'common.quit_confirm_title' => 'Quit while work is running?',
-			'common.quit_confirm_desc' => 'Downloads, imports or exports are still running. Quitting now can leave them half finished.',
+			'common.quit_confirm_desc' => 'Downloads, imports, exports or deletions are still running. Quitting now can leave them half finished.',
 			'common.quit_anyway' => 'Quit anyway',
 			'common.reload_confirm_title' => 'Reload GOLEM?',
 			'common.reload_confirm_desc' => 'Any unsaved changes in open forms will be lost.',
@@ -9973,6 +10081,8 @@ extension on Translations {
 			'dashboard.unit_kb' => 'KB',
 			'dashboard.unit_mb' => 'MB',
 			'dashboard.unit_gb' => 'GB',
+			_ => null,
+		} ?? switch (path) {
 			'dashboard.unit_h' => 'h',
 			'dashboard.unit_m' => 'm',
 			'dashboard.unit_s' => 's',
@@ -10000,8 +10110,6 @@ extension on Translations {
 			'git.i_resolved' => 'I resolved it',
 			'git.undo_last_commit' => 'Undo last commit',
 			'git.undo_pull' => 'Undo pull',
-			_ => null,
-		} ?? switch (path) {
 			'git.force_push_confirm_title' => 'Force push?',
 			'git.force_push_confirm_desc' => 'This rewrites remote history and can lose other people\'s commits. Continue?',
 			'git.undo_commit_done' => 'Last commit undone.',
@@ -10487,6 +10595,8 @@ extension on Translations {
 			'onboarding.discovery_add_selected' => 'Add selected',
 			'onboarding.discovery_add_selected_count' => 'Add selected ({{count}})',
 			'onboarding.discovery_added_projects' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: 'Added ${count} project.', other: 'Added ${count} projects.', ), 
+			_ => null,
+		} ?? switch (path) {
 			'onboarding.discovery_added_projects_one' => 'Added {{count}} project.',
 			'onboarding.discovery_added_projects_other' => 'Added {{count}} projects.',
 			'onboarding.discovery_added_versions' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: 'Added ${count} version.', other: 'Added ${count} versions.', ), 
@@ -10514,8 +10624,6 @@ extension on Translations {
 			'settings.display' => 'Display',
 			'settings.appearance' => 'Appearance',
 			'settings.accessibility' => 'Accessibility',
-			_ => null,
-		} ?? switch (path) {
 			'settings.accessibility_desc' => 'Screen reader announcements and assistive technology options.',
 			'settings.app_version_label' => 'GOLEM v{{version}}',
 			'settings.landing_dashboard' => 'Dashboard',
@@ -11001,6 +11109,8 @@ extension on Translations {
 			'todos.tile_summary' => '{{overdue}} overdue · {{soon}} due this week',
 			'todos.tile_empty' => 'Nothing overdue or due this week.',
 			'todos.due_notification_title' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: 'To-do due: {{title}}', other: '${count} to-dos are due', ), 
+			_ => null,
+		} ?? switch (path) {
 			'todos.due_notification_title_one' => 'To-do due: {{title}}',
 			'todos.due_notification_title_other' => '{{count}} to-dos are due',
 			'todos.due_notification_more' => 'and {{count}} more',
@@ -11028,8 +11138,6 @@ extension on Translations {
 			'versions.pause_download' => 'Pause download',
 			'versions.cancel_download' => 'Cancel download',
 			'versions.installed_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: 'Installed', other: 'Installed', ), 
-			_ => null,
-		} ?? switch (path) {
 			'versions.installed_count_one' => 'Installed',
 			'versions.installed_count_other' => 'Installed',
 			'versions.installed_label' => 'Installed',

@@ -127,9 +127,13 @@ class ProjectTodosNotifier extends Notifier<ProjectTodosState> {
     ];
   }, rememberFailure: rememberFailure);
 
+  /// Why the last save failed, for a caller whose view may be gone by the time it lands.
+  String? lastSaveError;
+
   /// A failed save is remembered as [change] (by default: writing [nextTodos]) until [retrySave] lands it.
   Future<bool> saveTodos(List<ProjectTodo> nextTodos, {TodosChange? change, bool rememberFailure = true}) async {
     final error = await _write(nextTodos);
+    lastSaveError = error;
     if (error == null) return true;
     if (rememberFailure) {
       _failed.add(change ?? (_) => nextTodos);

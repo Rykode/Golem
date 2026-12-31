@@ -15,6 +15,7 @@ import 'api_data.dart';
 import 'app_lifecycle.dart';
 import 'scan_progress.dart';
 import 'settings.dart';
+import 'task_tray.dart';
 import 'workspaces.dart';
 
 const String versionSourceKey = 'godothub_version_source';
@@ -440,11 +441,13 @@ class GodotVersionsNotifier extends Notifier<GodotVersionsState> {
         break;
       }
     }
-    if (target?.managedBy == 'mise') {
-      await MiseApi.uninstall(tag);
-    } else {
-      await VersionsApi.delete(tag);
-    }
+    final mise = target?.managedBy == 'mise';
+    await ref.read(taskTrayProvider.notifier).trackRemoval(
+      id: 'version-$tag',
+      name: t.common.item_godot_version.args({'tag': tag}),
+      kind: TrayRemoval.remove,
+      action: () => mise ? MiseApi.uninstall(tag) : VersionsApi.delete(tag),
+    );
     await refreshInstalled();
   }
 
@@ -477,7 +480,11 @@ class GodotVersionsNotifier extends Notifier<GodotVersionsState> {
   }
 
   Future<void> deleteAlias(String name) async {
-    await VersionsApi.deleteAlias(name);
+    await ref.read(taskTrayProvider.notifier).trackRemoval(
+      id: 'alias-$name',
+      name: t.common.item_alias.args({'name': name}),
+      action: () => VersionsApi.deleteAlias(name),
+    );
     await refreshAliases();
   }
 }

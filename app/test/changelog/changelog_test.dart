@@ -17,6 +17,7 @@ import '../projects/project_actions_test.dart' as base;
 import '../support/fake_rust.dart';
 import '../support/finders.dart';
 import '../ui/i18n_setup.dart';
+import '../support/tray.dart';
 
 late FakeRustApi rust;
 late MemoryUiPrefsBackend prefs;
@@ -226,6 +227,7 @@ void main() {
     await tester.tap(find.text(tc('delete')).last);
     await base.settle(tester);
     expect(backend.calls.last, 'delete:e1');
+    expect(trayRows(tester), contains('completed Deleted changelog entry v1.0'));
     expect(find.text('v1.0'), findsNothing);
   });
 

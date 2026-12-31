@@ -16,6 +16,7 @@ import '../support/fake_git.dart';
 import '../support/fake_rust.dart';
 import '../titlebar_test.dart' show baseSettings;
 import '../ui/i18n_setup.dart';
+import '../support/tray.dart';
 
 const origin = [GitRemoteInfo(name: 'origin', webUrl: 'https://github.com/me/game', repoName: 'me/game')];
 const branches = [
@@ -331,6 +332,7 @@ void main() {
       await tester.tap(find.descendant(of: dialog, matching: find.text(g('delete_tag'))));
       await base.settle(tester);
       expect(repo.calls, contains('tag-delete:v1'));
+      expect(trayRows(tester), contains('completed Deleted tag v1'));
       expect(row('v1'), findsNothing);
       await base.drainToasts(tester);
     });
@@ -365,6 +367,7 @@ void main() {
       await tester.tap(find.descendant(of: dialog, matching: find.text(g('delete_remote_tag'))));
       await base.settle(tester);
       expect(repo.calls, contains('tag-delete-remote:origin:v1'));
+      expect(trayRows(tester), contains('completed Deleted tag v1 on origin'));
       expect(find.text(g('tag_remote_deleted', {'remote': 'origin'})), findsOneWidget);
       await base.drainToasts(tester);
     });
@@ -506,6 +509,7 @@ void main() {
       await tester.tap(find.descendant(of: dialog, matching: find.text(g('remote_remove'))));
       await base.settle(tester);
       expect(repo.calls, contains('remote-remove:upstream'));
+      expect(trayRows(tester), contains('completed Removed remote upstream'));
       expect(find.text(g('remotes_empty')), findsOneWidget);
       await base.drainToasts(tester);
     });

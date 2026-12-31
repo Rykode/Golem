@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
 import '../src/rust/api/types.dart';
+import '../state/task_tray.dart';
 import '../ui/controls/text_input.dart';
 import '../ui/core/button.dart';
 import '../ui/core/i18n.dart';
@@ -101,7 +102,17 @@ class _GitTagsSectionState extends State<GitTagsSection> {
       variant: GhConfirmVariant.danger,
     );
     if (!ok || !mounted) return;
-    await gitAct(() => _git.deleteTag(tag.name), gitTr('tag_deleted'));
+    final tray = taskTrayOf(context);
+    await gitAct(
+      () => tray.trackRemoval(
+        id: 'tag-${tag.name}',
+        name: t.common.item_tag.args({'name': tag.name}),
+        describe: gitShortError,
+        ignore: isBusyError,
+        action: () => _git.deleteTag(tag.name),
+      ),
+      gitTr('tag_deleted'),
+    );
   }
 
   Future<void> _push(TagInfo tag) async {
@@ -121,7 +132,17 @@ class _GitTagsSectionState extends State<GitTagsSection> {
       variant: GhConfirmVariant.danger,
     );
     if (!ok || !mounted) return;
-    await gitAct(() => _git.deleteRemoteTag(tag.name), gitTr('tag_remote_deleted', args: {'remote': remote}));
+    final tray = taskTrayOf(context);
+    await gitAct(
+      () => tray.trackRemoval(
+        id: 'remote-tag-$remote/${tag.name}',
+        name: t.common.item_remote_tag.args({'name': tag.name, 'remote': remote}),
+        describe: gitShortError,
+        ignore: isBusyError,
+        action: () => _git.deleteRemoteTag(tag.name),
+      ),
+      gitTr('tag_remote_deleted', args: {'remote': remote}),
+    );
   }
 
   InputBox _field(GhTheme theme, TextEditingController controller, String placeholder, {bool autofocus = false, bool submit = true}) {

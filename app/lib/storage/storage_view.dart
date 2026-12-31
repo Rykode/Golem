@@ -31,6 +31,7 @@ import '../ui/reusables/view_header.dart';
 import '../ui/shell/overlay_scroll_area.dart';
 import '../ui/shell/view_insets.dart';
 import '../ui/shell/smooth_scroll.dart';
+import '../state/task_tray.dart';
 
 enum ReclaimGroup { versions, partials, exports }
 
@@ -198,8 +199,27 @@ class _StorageViewState extends ConsumerState<StorageView> {
 
   Future<void> _reclaim(List<ReclaimEntry> chosen) async {
     setState(() => _reclaiming = true);
+    final tray = ref.read(taskTrayProvider.notifier);
     try {
-      final result = await StorageApi.reclaim([for (final e in chosen) e.item]);
+      ReclaimResult? outcome;
+      try {
+        await tray.trackRemoval(
+          id: 'cleanup',
+          name: t.common.item_cleanup,
+          kind: TrayRemoval.remove,
+          failedName: () => outcome == null
+              ? t.common.item_cleanup
+              : t.common.item_some_cleanup.args({'failed': outcome!.failed.length, 'total': chosen.length}),
+          action: () async {
+            final done = outcome = await StorageApi.reclaim([for (final e in chosen) e.item]);
+            // Items that could not be removed come back in the result rather than as an error.
+            if (done.failed.isNotEmpty) throw done.failed.map((f) => '${f.label}: ${f.error}').join('; ');
+          },
+        );
+      } catch (_) {
+        if (outcome == null) rethrow;
+      }
+      final result = outcome!;
       if (result.removed > BigInt.zero) {
         ghToasts.pushToast(GhToastType.success, ghTr('cleanup_done', args: {'size': formatBigBytes(result.freedBytes)}));
       }

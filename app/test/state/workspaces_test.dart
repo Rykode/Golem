@@ -5,6 +5,7 @@ import 'package:godothub/state/workspaces.dart';
 
 import '../support/fake_rust.dart';
 import 'data_fixtures.dart';
+import '../support/tray.dart';
 
 void main() {
   late FakeRustApi rust;
@@ -99,6 +100,7 @@ void main() {
 
     registerPendingSave(() async => order.add('flush'));
     await notifier.deleteWorkspace('w2');
+    expect(trayRowsOf(container), contains(matches(r'^completed Deleted workspace ')));
     expect(container.read(workspacesProvider).workspaces.map((w) => w.id), ['w1']);
 
     expect(order, ['flush', 'create:Next:w1', 'update:w1:Renamed:null:null', 'update:w1:null:gamepad:#fff', 'flush', 'delete:w2']);

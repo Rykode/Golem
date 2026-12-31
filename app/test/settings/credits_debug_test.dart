@@ -31,6 +31,7 @@ import '../support/fake_rust.dart';
 import '../support/settings_fakes.dart';
 import '../titlebar_test.dart' show baseSettings;
 import '../ui/i18n_setup.dart';
+import '../support/tray.dart';
 
 late FakeRustApi rust;
 final opened = <String>[];
@@ -259,6 +260,7 @@ void main() {
     await tester.tap(find.text('Confirm wipe'));
     await base.settle(tester, 3);
     expect(calls, ['watchers', 'reset']);
+    expect(trayRows(tester), contains('completed Deleted app data'));
     expect(relaunched, ['relaunch']);
 
     ghToasts.clear();

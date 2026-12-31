@@ -11,6 +11,7 @@ import '../logic/open_todos.dart';
 import '../src/rust/api/types.dart';
 import '../state/project_todos.dart';
 import '../state/settings.dart';
+import '../state/task_tray.dart';
 import '../ui/controls/spin.dart';
 import '../ui/controls/text_input.dart';
 import '../ui/core/i18n.dart';
@@ -175,13 +176,24 @@ class TodoBoard extends ChangeNotifier {
       confirmLabel: ghTr('delete'),
       variant: GhConfirmVariant.danger,
     );
-    if (ok) {
-      await notifier.mutateTodos(
-        (current) => [
-          for (final entry in current)
-            if (entry.id != todo.id) entry,
-        ],
+    if (!ok || !context.mounted) return;
+    final saver = notifier;
+    try {
+      await taskTrayOf(context).trackRemoval(
+        id: 'todo-${todo.id}',
+        name: todo.title,
+        action: () async {
+          final saved = await saver.mutateTodos(
+            (current) => [
+              for (final entry in current)
+                if (entry.id != todo.id) entry,
+            ],
+          );
+          if (!saved) throw saver.lastSaveError ?? '';
+        },
       );
+    } catch (_) {
+      // The panel's save error banner offers the retry.
     }
   }
 

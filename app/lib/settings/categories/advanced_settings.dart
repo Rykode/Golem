@@ -9,6 +9,7 @@ import '../../ping/usage_ping_setting.dart';
 import '../../state/app_signals.dart';
 import '../../state/settings.dart';
 import '../../state/shell_signals.dart';
+import '../../state/task_tray.dart';
 import '../../ui/controls/toggle.dart';
 import '../../ui/core/i18n.dart';
 import '../../ui/feedback/confirm_dialog.dart';
@@ -67,7 +68,7 @@ class AdvancedSettings extends ConsumerWidget {
     );
     if (!confirmed) return;
     try {
-      await Api.resetAppData();
+      await ref.read(taskTrayProvider.notifier).trackRemoval(id: 'app-data', name: t.common.item_app_data, action: Api.resetAppData);
     } catch (e) {
       ghToasts.reportError(e);
       return;

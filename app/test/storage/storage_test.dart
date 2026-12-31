@@ -10,6 +10,7 @@ import 'package:godothub/ui/core/i18n.dart';
 import '../projects/project_actions_test.dart' as base;
 import '../support/fake_rust.dart';
 import '../ui/i18n_setup.dart';
+import '../support/tray.dart';
 
 late FakeRustApi rust;
 
@@ -173,6 +174,7 @@ void main() {
     expect(find.text(ghTr('cleanup_done', args: {'size': '110.0 MB'})), findsOneWidget);
     expect(find.text(ghTr('cleanup_failed', args: {'label': 'godot.zip.part', 'error': 'locked'})), findsOneWidget);
     expect(loads, 2);
+    expect(trayRows(tester), ["error Couldn't remove 1 of 3 unused files"]);
     expect(find.text(ghTr('cleanup_nothing_to_reclaim')), findsOneWidget);
     await base.drainToasts(tester);
   });

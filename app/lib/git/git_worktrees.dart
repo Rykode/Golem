@@ -9,6 +9,7 @@ import '../logic/worktree_paths.dart';
 import '../modals/create_worktree_modal.dart';
 import '../state/projects.dart' show copyProject;
 import '../src/rust/api/types.dart';
+import '../state/task_tray.dart';
 import '../ui/controls/checkbox.dart';
 import '../ui/core/button.dart';
 import '../ui/core/i18n.dart';
@@ -489,7 +490,13 @@ class _RemoveWorktreeModalState extends State<RemoveWorktreeModal> {
       _error = null;
     });
     try {
-      await GitApi.worktreeRemove(widget.projectPath, widget.worktree.path, _discard);
+      await taskTrayOf(context).trackRemoval(
+        id: 'worktree-${widget.worktree.path}',
+        name: t.common.item_worktree.args({'name': widget.worktree.path.split(RegExp(r'[/\\]')).last}),
+        kind: TrayRemoval.remove,
+        describe: gitShortError,
+        action: () => GitApi.worktreeRemove(widget.projectPath, widget.worktree.path, _discard),
+      );
       widget.onClose(true);
     } catch (e) {
       if (mounted) {

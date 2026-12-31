@@ -24,6 +24,10 @@
       "text": "Quitting while a download or export is running asks first"
     },
     {
+      "category": "add",
+      "text": "Deleting, removing and uninstalling now show their progress in Tasks, with the error if one fails"
+    },
+    {
       "category": "fix",
       "text": "Restoring a backup or syncing from a gist no longer deletes workspaces that are not in it, and a failed restore leaves everything as it was"
     },

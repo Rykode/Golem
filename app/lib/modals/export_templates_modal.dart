@@ -6,6 +6,7 @@ import '../logic/export_template_catalog.dart';
 import '../logic/export_template_selection.dart';
 import '../logic/format_bytes.dart';
 import '../src/rust/api/types.dart';
+import '../state/task_tray.dart';
 import '../ui/controls/checkbox.dart';
 import '../ui/core/button.dart';
 import '../ui/controls/spin.dart';
@@ -127,7 +128,12 @@ class _ExportTemplatesModalState extends State<ExportTemplatesModal> {
     _mutation = true;
     setState(() => _removing = names);
     try {
-      await VersionsApi.uninstallExportTemplateFiles(widget.tag, names);
+      await taskTrayOf(context).trackRemoval(
+        id: 'export-template-files-${widget.tag}',
+        name: t.common.item_export_templates.args({'tag': '${widget.tag} ($label)'}),
+        kind: TrayRemoval.remove,
+        action: () => VersionsApi.uninstallExportTemplateFiles(widget.tag, names),
+      );
       final removed = names.toSet();
       final next = [
         for (final option in _options)

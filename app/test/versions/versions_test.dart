@@ -31,6 +31,7 @@ import '../support/fake_rust.dart';
 import '../support/settings_fakes.dart';
 import '../titlebar_test.dart' show baseSettings;
 import '../ui/i18n_setup.dart';
+import '../support/tray.dart';
 
 late FakeRustApi rust;
 final opened = <String>[];
@@ -309,6 +310,7 @@ void main() {
       await tester.tap(find.text(tv('export_templates_orphan_delete')).last);
       await base.settle(tester);
       expect(backend.calls, contains('delete-templates:3.5.stable'));
+      expect(trayRows(tester), contains('completed Deleted 3.5.stable'));
       await tester.enterText(find.byType(TextField).first, 'zzz');
       await base.settle(tester, 3);
       expect(find.textContaining(tv('no_versions_match')), findsOneWidget);
@@ -690,6 +692,7 @@ void main() {
       await tester.tap(find.text(tv('export_templates_remove_confirm')));
       await base.settle(tester);
       expect(removed, ['windows_release_x86_64.exe']);
+      expect(trayRows(tester), contains(matches(r'^completed Removed .*export templates$')));
       await tester.tap(find.text(tv('export_templates_download_selected')));
       await base.settle(tester, 3);
       expect(downloaded, unorderedEquals(['windows_debug_x86_64.exe', 'android_debug.apk']));
