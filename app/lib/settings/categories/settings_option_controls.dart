@@ -10,6 +10,7 @@ import '../../state/settings.dart';
 import '../../ui/feedback/toast.dart';
 import '../../ui/core/interaction.dart';
 import '../../ui/core/i18n.dart';
+import '../settings_parts.dart';
 
 String settingsTr(String key, {num? count, Map<String, Object?> args = const {}}) => ghTr('settings:$key', count: count, args: args);
 
@@ -141,7 +142,9 @@ class SettingsActionCard extends StatelessWidget {
   final bool danger;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SettingsSubsection(id: 'action:$title', searchText: title, bare: true, child: _card(context));
+
+  Widget _card(BuildContext context) {
     final theme = GhTheme.of(context);
     return Container(
       padding: EdgeInsets.all(theme.space(4)),

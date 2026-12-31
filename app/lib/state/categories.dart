@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/categories.dart';
 import '../src/rust/api/types.dart';
 import 'api_data.dart';
+import 'projects.dart';
 import 'workspaces.dart';
 
 final categoriesProvider = NotifierProvider<CategoriesNotifier, ApiData<List<Category>>>(CategoriesNotifier.new);
@@ -50,7 +51,8 @@ class CategoriesNotifier extends ApiDataNotifier<List<Category>> {
 
   Future<void> remove(String id) async {
     await CategoriesApi.delete(id);
-    await refresh();
+    // The backend also clears the category from its projects.
+    await Future.wait([refresh(), ref.read(projectsProvider.notifier).refresh()]);
   }
 
   Future<void> reorder(List<String> orderedIds) async {

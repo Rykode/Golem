@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:godothub/design/design.dart';
 import 'package:godothub/logic/git_chip_state.dart';
+import 'package:godothub/logic/project_sort.dart';
 import 'package:godothub/logic/settings_copy.dart';
 import 'package:godothub/modals/bulk_tag_modal.dart';
 import 'package:godothub/modals/category_manager_modal.dart';
@@ -353,6 +354,23 @@ void main() {
     await gesture.up();
     await settle(tester, 8);
     expect(changes, ['a:Tools']);
+  });
+
+  testWidgets('kanban does not turn a hidden category into a column when sorted by something else', (tester) async {
+    backend(
+      [project('a', 'Alpha', category: 'Games', order: 0), project('b', 'Beta', category: 'Tools', order: 1)],
+      categories: [category('c1', 'Games'), category('c2', 'Tools', order: 1, hidden: true)],
+    );
+    prefs.setItem(ProjectsViewPrefs.sortBy, ProjectSortOption.manual.value);
+    await pumpView(tester, viewSettings(categories: true));
+    AppSignals.emit(switchViewSignal, 'kanban');
+    await settle(tester, 8);
+    expect(find.byType(KanbanColumn), findsNWidgets(2));
+    expect(find.byKey(const ValueKey('tile:b')), findsNothing);
+    expect(find.text('Tools'), findsNothing);
+    await tester.tap(find.text('Hidden categories'));
+    await settle(tester, 8);
+    expect(find.text('Tools'), findsOneWidget, reason: 'the hidden strip still offers to unhide it');
   });
 
   testWidgets('modifier clicks select cards and the selection bar removes them', (tester) async {

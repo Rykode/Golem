@@ -165,6 +165,7 @@ class GhPathField extends StatefulWidget {
 
 class _GhPathFieldState extends State<GhPathField> {
   late String _committed = widget.controller.text;
+  late String _text;
   bool _touched = false;
   String? _error;
   FocusNode? _ownNode;
@@ -174,6 +175,7 @@ class _GhPathFieldState extends State<GhPathField> {
   @override
   void initState() {
     super.initState();
+    _text = widget.controller.text;
     widget.controller.addListener(_onText);
     _node.addListener(_onFocus);
     if (widget.showErrors) _validate();
@@ -186,6 +188,8 @@ class _GhPathFieldState extends State<GhPathField> {
       oldWidget.controller.removeListener(_onText);
       widget.controller.addListener(_onText);
       _committed = widget.controller.text;
+      _text = _committed;
+      _check++;
     }
     if (oldWidget.focusNode != widget.focusNode) {
       (oldWidget.focusNode ?? _ownNode)?.removeListener(_onFocus);
@@ -203,6 +207,11 @@ class _GhPathFieldState extends State<GhPathField> {
   }
 
   void _onText() {
+    // A changed text makes a pending UNC check stale. The controller also reports caret moves, which do not.
+    if (widget.controller.text != _text) {
+      _text = widget.controller.text;
+      _check++;
+    }
     if (_error != null || _touched) {
       setState(() {
         _error = null;
@@ -280,6 +289,7 @@ class _GhPathFieldState extends State<GhPathField> {
   }
 
   void _accept(String path) {
+    _check++;
     final shown = widget.clearOnCommit ? '' : path;
     if (shown != widget.controller.text) {
       widget.controller.value = TextEditingValue(

@@ -32,7 +32,7 @@ class SkippedConfirmationsSetting extends ConsumerWidget {
     ];
 
     void save(List<String> Function(List<String> current) change) =>
-        saveSettings(ref, (s) => copySettings(s, skippedConfirmations: change(s.skippedConfirmations))).ignore();
+        saveSettings(ref, (s) => copySettings(s, skippedConfirmations: change(s.skippedConfirmations))).orToast();
 
     return SettingsSubsection(
       id: 'advanced-skipped-confirmations',

@@ -678,8 +678,10 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
     }
     final hiddenNames = {for (final h in hiddenCategories) h.category.name};
     final surfaceCategories = settings.categoriesEnabled ? visibleCategories : const <Category>[];
-    final hiddenEntries = categoriesSorted ? hiddenCategories : const <HiddenCategoryEntry>[];
-    final listed = groupingEnabled && hiddenNames.isNotEmpty
+    // The kanban has a column per category whatever the sort, so it leaves hidden ones out too.
+    final kanbanColumns = _viewMode == ProjectViewMode.kanban && settings.categoriesEnabled;
+    final hiddenEntries = categoriesSorted || kanbanColumns ? hiddenCategories : const <HiddenCategoryEntry>[];
+    final listed = (groupingEnabled || kanbanColumns && !parsed.active) && hiddenNames.isNotEmpty
         ? [
             for (final p in base)
               if (p.category == null || p.category!.isEmpty || !hiddenNames.contains(p.category)) p,

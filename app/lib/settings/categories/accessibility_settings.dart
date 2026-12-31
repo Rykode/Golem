@@ -17,7 +17,7 @@ class AccessibilitySettings extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = GhTheme.of(context);
     final settings = ref.watch(settingsProvider).value ?? defaultSettings;
-    void update(AppSettings next) => ref.read(settingsProvider.notifier).save(next).ignore();
+    void update(AppSettings next) => ref.read(settingsProvider.notifier).save(next).orToast();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: theme.space(3),

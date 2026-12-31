@@ -396,6 +396,9 @@ class Translations$common$en_US {
 	/// en-US: 'Open terminal'
 	String get open_terminal => 'Open terminal';
 
+	/// en-US: '{{tag}} was downloaded without checksum verification: {{reason}}'
+	String get godot_download_unverified => '{{tag}} was downloaded without checksum verification: {{reason}}';
+
 	/// en-US: 'Downloading {{version}}'
 	String get downloading_version => 'Downloading {{version}}';
 
@@ -2642,6 +2645,15 @@ class Translations$common$en_US {
 
 	late final Translations$common$addon_updates$en_US addon_updates = Translations$common$addon_updates$en_US.internal(_root);
 	late final Translations$common$project_addons$en_US project_addons = Translations$common$project_addons$en_US.internal(_root);
+
+	/// en-US: 'Quit while work is running?'
+	String get quit_confirm_title => 'Quit while work is running?';
+
+	/// en-US: 'Downloads, imports or exports are still running. Quitting now can leave them half finished.'
+	String get quit_confirm_desc => 'Downloads, imports or exports are still running. Quitting now can leave them half finished.';
+
+	/// en-US: 'Quit anyway'
+	String get quit_anyway => 'Quit anyway';
 
 	/// en-US: 'Reload GOLEM?'
 	String get reload_confirm_title => 'Reload GOLEM?';
@@ -8544,6 +8556,7 @@ extension on Translations {
 			'common.default_folder' => 'Default',
 			'common.default_downloads_go_to' => 'Default Downloads will go to "{{path}}"',
 			'common.open_terminal' => 'Open terminal',
+			'common.godot_download_unverified' => '{{tag}} was downloaded without checksum verification: {{reason}}',
 			'common.downloading_version' => 'Downloading {{version}}',
 			'common.downloading_asset' => 'Downloading {{title}}',
 			'common.asset_download_failed' => 'Template download failed',
@@ -8947,9 +8960,9 @@ extension on Translations {
 			'common.bug_report_diagnostics_label' => 'Diagnostic info',
 			'common.bug_report_diagnostics_hint' => 'Auto-collected · included in the report',
 			'common.bug_report_copied' => 'Copied',
-			'common.bug_report_copy_log' => 'Copy report',
 			_ => null,
 		} ?? switch (path) {
+			'common.bug_report_copy_log' => 'Copy report',
 			'common.bug_report_download_log' => 'Download report',
 			'common.bug_report_open_github' => 'Create GitHub issue',
 			'common.check_updates_title_modal' => 'Check for Updates',
@@ -9461,9 +9474,9 @@ extension on Translations {
 			'common.n_projects' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: '${count} project', other: '${count} projects', ), 
 			'common.n_projects_one' => '{{count}} project',
 			'common.n_projects_other' => '{{count}} projects',
-			'common.vault_item_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: 'Item', other: 'Items', ), 
 			_ => null,
 		} ?? switch (path) {
+			'common.vault_item_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: 'Item', other: 'Items', ), 
 			'common.vault_item_count_one' => 'Item',
 			'common.vault_item_count_other' => 'Items',
 			'common.vault_search_placeholder' => 'Search vault…',
@@ -9568,6 +9581,9 @@ extension on Translations {
 			'common.project_addons.confirm_title' => 'Update {{name}}?',
 			'common.project_addons.confirm_description' => 'This replaces res://addons/{{folder}} with version {{version}} from the Asset Library. The old folder is moved to the Trash, so any changes you made to the addon are kept there. Close the project in Godot first.',
 			'common.project_addons.footer_hint' => 'Addons installed through GOLEM are matched exactly. Others are matched by name, so check the result before updating.',
+			'common.quit_confirm_title' => 'Quit while work is running?',
+			'common.quit_confirm_desc' => 'Downloads, imports or exports are still running. Quitting now can leave them half finished.',
+			'common.quit_anyway' => 'Quit anyway',
 			'common.reload_confirm_title' => 'Reload GOLEM?',
 			'common.reload_confirm_desc' => 'Any unsaved changes in open forms will be lost.',
 			'common.color_presets' => 'Presets',
@@ -9972,14 +9988,14 @@ extension on Translations {
 			'git.force_push_confirm_desc' => 'This rewrites remote history and can lose other people\'s commits. Continue?',
 			'git.undo_commit_done' => 'Last commit undone.',
 			'git.undo_pull_done' => 'Pull undone.',
+			_ => null,
+		} ?? switch (path) {
 			'git.force_pushed' => 'Force pushed.',
 			'git.synced_ok' => 'Synced.',
 			'git.fetched_ok' => 'Fetched.',
 			'git.pulled_ok' => 'Pulled.',
 			'git.pushed_ok' => 'Pushed.',
 			'git.branch_created' => 'Branch created.',
-			_ => null,
-		} ?? switch (path) {
 			'git.branch_deleted' => 'Branch deleted.',
 			'git.changes_stashed_ok' => 'Changes stashed.',
 			'git.stash_applied_ok' => 'Stash applied.',
@@ -10486,14 +10502,14 @@ extension on Translations {
 			'settings.app_version_label' => 'GOLEM v{{version}}',
 			'settings.landing_dashboard' => 'Dashboard',
 			'settings.landing_projects' => 'Projects',
+			_ => null,
+		} ?? switch (path) {
 			'settings.landing_versions' => 'Versions',
 			'settings.landing_news' => 'Godot News',
 			'settings.screen_reader_label' => 'Screen reader announcements',
 			'settings.advanced' => 'Advanced',
 			'settings.integrations' => 'Integrations',
 			'settings.motion' => 'Motion',
-			_ => null,
-		} ?? switch (path) {
 			'settings.data' => 'Data & Backup',
 			'settings.git_auth_title' => 'Sign in with {{provider}}',
 			'settings.git_auth_copy_code' => 'Copy code',
@@ -11000,14 +11016,14 @@ extension on Translations {
 			'versions.installed_count_other' => 'Installed',
 			'versions.installed_label' => 'Installed',
 			'versions.original_name' => 'Original',
+			_ => null,
+		} ?? switch (path) {
 			'versions.source' => 'Source',
 			'versions.source_github' => 'GitHub',
 			'versions.source_archive' => 'Godot archive',
 			'versions.source_mise' => 'mise',
 			'versions.switch_to_archive' => 'Switch to Godot Archive',
 			'versions.sort_version_latest' => 'Latest',
-			_ => null,
-		} ?? switch (path) {
 			'versions.sort_version_oldest' => 'Oldest',
 			'versions.sort_version_recently_installed' => 'Recently installed',
 			'versions.sort_version_oldest_installed' => 'Oldest installed',

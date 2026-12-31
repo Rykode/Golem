@@ -34,7 +34,7 @@ class _EditorPathSettingState extends ConsumerState<EditorPathSetting> {
   void _commit() {
     final value = _controller.text.trim();
     if (value != _controller.text) _controller.text = value;
-    saveSettings(ref, (s) => copySettings(s, externalEditorPath: () => value.isEmpty ? null : value)).ignore();
+    saveSettings(ref, (s) => copySettings(s, externalEditorPath: () => value.isEmpty ? null : value)).orToast();
   }
 
   Future<void> _browse() async {

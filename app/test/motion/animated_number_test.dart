@@ -112,14 +112,14 @@ void main() {
   testWidgets('plain unformatted text when animated numbers is off or intensity is none', (tester) async {
     final driver = _Driver(1234);
     await tester.pumpWidget(driver.build(prefs: const GhMotionPrefs(animatedNumbers: false)));
-    expect(find.text('1234'), findsOneWidget);
+    expect(find.text('1,234'), findsOneWidget);
     expect(debugGhNumberFlow(tester.element(find.byType(GhAnimatedNumber))), isNull);
 
     await tester.pumpWidget(driver.build(prefs: const GhMotionPrefs(intensity: GhMotionIntensity.none)));
-    expect(find.text('1234'), findsOneWidget);
+    expect(find.text('1,234'), findsOneWidget);
     driver.value.value = 1235;
     await tester.pump();
-    expect(find.text('1235'), findsOneWidget);
+    expect(find.text('1,235'), findsOneWidget);
     expect(tester.hasRunningAnimations, isFalse);
   });
 
@@ -264,6 +264,28 @@ void main() {
     expect(start.first.first.offset.dx + newBox, closeTo(settled, 1e-6));
     await tester.pump(const Duration(milliseconds: 300));
     expect(_columns(_snap(tester)).first.first.offset.dx + newBox, closeTo(settled, 1e-6));
+  });
+
+  Widget inLanguage(Locale locale, Widget child) =>
+      Localizations(locale: locale, delegates: const [DefaultWidgetsLocalizations.delegate], child: child);
+
+  testWidgets('without an explicit locale the separators follow the UI language', (tester) async {
+    final driver = _Driver(1234);
+    await tester.pumpWidget(inLanguage(const Locale('de', 'DE'), driver.build()));
+    expect(_settledText(_snap(tester)), '1.234');
+    await tester.pumpWidget(inLanguage(const Locale('en', 'US'), driver.build()));
+    await tester.pumpAndSettle();
+    expect(_settledText(_snap(tester)), '1,234');
+  });
+
+  testWidgets('the unanimated number is grouped for the UI language too', (tester) async {
+    final driver = _Driver(1234567.5);
+    await tester.pumpWidget(inLanguage(const Locale('de', 'DE'), driver.build(prefs: const GhMotionPrefs(animatedNumbers: false))));
+    expect(find.text('1.234.567,5'), findsOneWidget);
+    await tester.pumpWidget(
+      inLanguage(const Locale('de', 'DE'), driver.build(prefs: const GhMotionPrefs(intensity: GhMotionIntensity.none))),
+    );
+    expect(find.text('1.234.567,5'), findsOneWidget);
   });
 
   testWidgets('a locale changes the separators', (tester) async {

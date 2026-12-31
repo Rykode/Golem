@@ -99,7 +99,7 @@ class GitSettings extends ConsumerWidget {
       child: GhToggle(
         checked: gitFeatureOn(settings, feature),
         label: lts(key),
-        onChanged: (value) => saveSettings(ref, (s) => gitFeatureSet(s, feature, value)).ignore(),
+        onChanged: (value) => saveSettings(ref, (s) => gitFeatureSet(s, feature, value)).orToast(),
       ),
     );
     return Column(
@@ -140,7 +140,7 @@ class _PrecommitCommandState extends ConsumerState<_PrecommitCommand> {
     if (value != _controller.text) _controller.text = value;
     if (value == (ref.read(settingsProvider).value?.gitPrecommitCommand ?? value)) return;
     _synced = value;
-    saveSettings(ref, (s) => copySettings(s, gitPrecommitCommand: value)).ignore();
+    saveSettings(ref, (s) => copySettings(s, gitPrecommitCommand: value)).orToast();
   }
 
   @override

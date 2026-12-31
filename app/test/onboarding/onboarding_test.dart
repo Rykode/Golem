@@ -87,7 +87,7 @@ void backend({
     ..on('crateApiSettingsRefreshTrayMenu', () async {});
 }
 
-Future<void> pumpOnboarding(WidgetTester tester, AppSettings settings, {Size size = const Size(1400, 900)}) async {
+Future<void> pumpOnboarding(WidgetTester tester, AppSettings settings, {Size size = const Size(1400, 900), Object? saveError}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -97,6 +97,7 @@ Future<void> pumpOnboarding(WidgetTester tester, AppSettings settings, {Size siz
         fakeSettings(
           () => settings,
           onSave: (next) {
+            if (saveError != null) throw saveError;
             saved.add(next);
             return next;
           },
@@ -297,6 +298,20 @@ void main() {
     expect(saved.single.versionScanDirs, ['C:/godot']);
     expect(calls, containsAll(['scan-versions:C:/godot', 'watchers']));
     expect(GhUiTransition.consumeShellIntroHandOff(), isTrue);
+  });
+
+  testWidgets('ONB-1 a failed save does not leave the cover over the app', (tester) async {
+    backend(workspaces: [workspace('w1', 'Main'), workspace('w2', 'Work')]);
+    await pumpOnboarding(tester, onboardingSettings(), saveError: Exception('disk full'));
+    await tester.tap(stepButton('finish'));
+    await base.settle(tester, 4);
+    await tester.tap(find.byKey(const ValueKey('onboarding-get-started')));
+    final cover = find.byWidgetPredicate((w) => '${w.runtimeType}' == '_MorphOverlay');
+    await base.settle(tester, 6);
+    await base.settle(tester, 80);
+    expect(find.text('disk full'), findsOneWidget);
+    expect(cover, findsNothing);
+    await base.drainToasts(tester);
   });
 
   testWidgets('the categories step adds starter and custom categories', (tester) async {

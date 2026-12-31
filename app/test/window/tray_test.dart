@@ -4,7 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:godothub/api/settings.dart';
 import 'package:godothub/src/rust/api/native.dart' as native;
+import 'package:godothub/ui/feedback/toast.dart';
 import 'package:godothub/window/tray.dart';
+
+import '../support/fake_rust.dart';
 
 class FakeTrayBackend implements TrayBackend {
   String? tooltip;
@@ -155,6 +158,22 @@ void main() {
     expect(sent.single, [
       {'id': 'a', 'label': 'Alpha', 'path': 'C:/p/a'},
     ]);
+  });
+
+  testWidgets('a recent project that cannot be opened is reported, not swallowed', (tester) async {
+    ghToasts.clear();
+    addTearDown(ghToasts.clear);
+    installFakeRust().on('crateApiNativeOpenRecentProject', ({required String id}) async => throw 'This project\'s folder is unavailable');
+    const channel = MethodChannel('godothub/dock-fail');
+    MacDockMenu(channel);
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      channel.name,
+      const StandardMethodCodec().encodeMethodCall(const MethodCall('openRecent', 'a')),
+      (_) {},
+    );
+    await tester.pump();
+    expect(ghToasts.toasts.map((t) => t.message), ['This project\'s folder is unavailable']);
+    await tester.pump(const Duration(minutes: 1));
   });
 
   test('closing hides to the tray only when a tray is shown', () {

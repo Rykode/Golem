@@ -94,7 +94,7 @@ class AdvancedSettings extends ConsumerWidget {
           searchText: '${_ts('setup_wizard_again')} ${_ts('open_setup')}',
           child: SettingsOutlineButton(
             label: _ts('open_setup'),
-            onPressed: () => saveSettings(ref, (s) => copySettings(s, setupComplete: false)).ignore(),
+            onPressed: () => saveSettings(ref, (s) => copySettings(s, setupComplete: false)).orToast(),
           ),
         ),
         const SkippedConfirmationsSetting(),
@@ -103,7 +103,7 @@ class AdvancedSettings extends ConsumerWidget {
           action: GhToggle(
             checked: ref.watch(settingsProvider.select((s) => s.value?.checkUpdatesOnStartup ?? true)),
             label: _ts('check_updates_startup_label'),
-            onChanged: (value) => saveSettings(ref, (s) => copySettings(s, checkUpdatesOnStartup: value)).ignore(),
+            onChanged: (value) => saveSettings(ref, (s) => copySettings(s, checkUpdatesOnStartup: value)).orToast(),
           ),
         ),
         const UsagePingSetting(),
