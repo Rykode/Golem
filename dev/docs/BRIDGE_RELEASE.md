@@ -185,7 +185,7 @@ The ScoopInstaller/Extras manifest `bucket/godothub.json` downloads `GodotHub-$v
 {
     "version": "1.6.0",
     "description": "The Ultimate Project Manager for Godot Engine.",
-    "homepage": "https://ryko.is-a.dev/godothub",
+    "homepage": "https://ryko.fyi/golem",
     "license": "MIT",
     "architecture": {
         "64bit": {
