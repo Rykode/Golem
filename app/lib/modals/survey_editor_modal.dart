@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../state/task_tray.dart';
 import '../survey/survey_admin.dart';
 import '../ui/controls/text_input.dart';
 import '../ui/core/button.dart';
@@ -120,7 +121,14 @@ class _SurveyEditorModalState extends State<SurveyEditorModal> {
       variant: GhConfirmVariant.danger,
     );
     if (!confirmed || !mounted) return;
-    await _run(() => _client!.delete(survey['id']! as String));
+    final tray = taskTrayOf(context);
+    await _run(
+      () => tray.trackRemoval(
+        id: 'survey-${survey['id']}',
+        name: '${survey['title']}',
+        action: () => _client!.delete(survey['id']! as String),
+      ),
+    );
     if (mounted) await _reload();
   }
 

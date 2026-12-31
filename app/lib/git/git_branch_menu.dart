@@ -7,6 +7,7 @@ import '../design/design.dart';
 import '../modals/create_worktree_modal.dart';
 import '../logic/worktree_paths.dart';
 import '../src/rust/api/types.dart';
+import '../state/task_tray.dart';
 import '../ui/feedback/confirm_dialog.dart';
 import '../ui/feedback/confirm_removal.dart';
 import '../ui/feedback/modal_shell.dart';
@@ -365,7 +366,17 @@ class _GitBranchRowState extends State<GitBranchRow> {
       variant: GhConfirmVariant.danger,
     );
     if (!ok || !mounted) return;
-    await gitAct(() => _git.deleteBranch(name), gitTr('branch_deleted'));
+    final tray = taskTrayOf(context);
+    await gitAct(
+      () => tray.trackRemoval(
+        id: 'branch-$name',
+        name: t.common.item_branch.args({'name': name}),
+        describe: gitShortError,
+        ignore: isBusyError,
+        action: () => _git.deleteBranch(name),
+      ),
+      gitTr('branch_deleted'),
+    );
   }
 
   bool get _canMerge =>

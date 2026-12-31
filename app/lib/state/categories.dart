@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/categories.dart';
+import '../i18n/i18n.dart';
 import '../src/rust/api/types.dart';
 import 'api_data.dart';
 import 'projects.dart';
+import 'task_tray.dart';
 import 'workspaces.dart';
 
 final categoriesProvider = NotifierProvider<CategoriesNotifier, ApiData<List<Category>>>(CategoriesNotifier.new);
@@ -50,7 +52,12 @@ class CategoriesNotifier extends ApiDataNotifier<List<Category>> {
   }
 
   Future<void> remove(String id) async {
-    await CategoriesApi.delete(id);
+    final name = state.data.where((c) => c.id == id).firstOrNull?.name ?? id;
+    await ref.read(taskTrayProvider.notifier).trackRemoval(
+      id: 'category-$id',
+      name: t.common.item_category.args({'name': name}),
+      action: () => CategoriesApi.delete(id),
+    );
     // The backend also clears the category from its projects.
     await Future.wait([refresh(), ref.read(projectsProvider.notifier).refresh()]);
   }

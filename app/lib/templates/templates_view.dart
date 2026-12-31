@@ -245,9 +245,15 @@ class _TemplatesViewState extends ConsumerState<TemplatesView> {
       confirmLabel: ghTr(withFolder ? 'delete' : 'remove'),
       variant: GhConfirmVariant.danger,
     );
-    if (!ok) return;
+    if (!ok || !mounted) return;
+    final tray = ref.read(taskTrayProvider.notifier);
     try {
-      await (withFolder ? TemplatesApi.deleteWithFolder : TemplatesApi.delete)(template.id);
+      await tray.trackRemoval(
+        id: 'template-${template.id}',
+        name: template.name.isNotEmpty ? template.name : template.id,
+        kind: withFolder ? TrayRemoval.delete : TrayRemoval.remove,
+        action: () => (withFolder ? TemplatesApi.deleteWithFolder : TemplatesApi.delete)(template.id),
+      );
       if (mounted) {
         setState(
           () => _templates = [

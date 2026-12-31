@@ -12,6 +12,7 @@ import 'package:godothub/state/workspaces.dart';
 
 import '../support/fake_rust.dart';
 import 'data_fixtures.dart';
+import '../support/tray.dart';
 
 const _installed = 'crateApiGodotVersionsListInstalledGodotVersions';
 const _templates = 'crateApiExportTemplatesGetExportTemplatesState';
@@ -411,6 +412,7 @@ void main() {
 
     await notifier.remove('4.3-stable');
     await notifier.remove('4.4-stable');
+    expect(trayRowsOf(handle.container), ['completed Removed Godot 4.3-stable', 'completed Removed Godot 4.4-stable']);
     await notifier.syncMise();
     expect(calls, ['cancel:4.5', 'delete:4.3-stable', 'uninstall:4.4-stable', 'sync']);
 
@@ -427,6 +429,7 @@ void main() {
     expect(result.created.map((a) => a.name), ['g5']);
     expect(handle.state.aliases.map((a) => a.name), ['godot4', 'g5']);
     await notifier.deleteAlias('godot4');
+    expect(trayRowsOf(handle.container), contains('completed Deleted alias godot4'));
     expect(handle.state.aliases.map((a) => a.name), ['g5']);
   });
 

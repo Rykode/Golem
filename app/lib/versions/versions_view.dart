@@ -179,7 +179,12 @@ class _VersionsViewState extends ConsumerState<VersionsView> {
   Future<void> _removeTemplates(ExportTemplatesVersionInfo info) async {
     final versions = _versions;
     try {
-      await VersionsApi.deleteExportTemplates(info.folder, info.root);
+      await ref.read(taskTrayProvider.notifier).trackRemoval(
+        id: 'export-templates-${info.root}/${info.folder}',
+        name: t.common.item_export_templates.args({'tag': info.tag}),
+        kind: TrayRemoval.remove,
+        action: () => VersionsApi.deleteExportTemplates(info.folder, info.root),
+      );
       setTemplateFilesInstalled(info.tag, null, false);
       await versions.refreshExportTemplates();
       ghToasts.pushToast(GhToastType.success, _tv('export_templates_removed_toast'));
@@ -200,7 +205,11 @@ class _VersionsViewState extends ConsumerState<VersionsView> {
     if (!ok || !mounted) return;
     final versions = _versions;
     try {
-      await VersionsApi.deleteExportTemplates(orphan.folder, orphan.root);
+      await ref.read(taskTrayProvider.notifier).trackRemoval(
+        id: 'export-templates-${orphan.root}/${orphan.folder}',
+        name: orphan.folder,
+        action: () => VersionsApi.deleteExportTemplates(orphan.folder, orphan.root),
+      );
       await versions.refreshExportTemplates();
       ghToasts.pushToast(GhToastType.success, _tv('export_templates_orphan_deleted'));
     } catch (e) {

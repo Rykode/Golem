@@ -5,6 +5,7 @@ import '../../api/git_auth.dart';
 import '../../design/design.dart';
 import '../../modals/git_auth_modal.dart';
 import '../../src/rust/api/types.dart';
+import '../../state/task_tray.dart';
 import '../../ui/controls/text_input.dart';
 import '../../ui/core/i18n.dart';
 import '../../ui/core/ui_settings.dart';
@@ -95,7 +96,16 @@ class _GitAccountsSectionState extends ConsumerState<GitAccountsSection> {
       confirmLabel: _ts('git_disconnect'),
       variant: GhConfirmVariant.danger,
     );
-    if (ok && mounted) await _withAccountBusy(() => GitAuthApi.disconnect(provider));
+    if (!ok || !mounted) return;
+    final tray = taskTrayOf(context);
+    await _withAccountBusy(
+      () => tray.trackRemoval(
+        id: 'git-account-$provider',
+        name: t.common.item_account.args({'name': provider == 'gitlab' ? 'GitLab' : 'GitHub'}),
+        kind: TrayRemoval.remove,
+        action: () => GitAuthApi.disconnect(provider),
+      ),
+    );
   }
 
   Future<void> _savePat() async {
@@ -126,7 +136,16 @@ class _GitAccountsSectionState extends ConsumerState<GitAccountsSection> {
       confirmLabel: _ts('git_pat_remove'),
       variant: GhConfirmVariant.danger,
     );
-    if (ok && mounted) await _withAccountBusy(() => GitAuthApi.removePat(host));
+    if (!ok || !mounted) return;
+    final tray = taskTrayOf(context);
+    await _withAccountBusy(
+      () => tray.trackRemoval(
+        id: 'git-token-$host',
+        name: t.common.item_token.args({'name': host}),
+        kind: TrayRemoval.remove,
+        action: () => GitAuthApi.removePat(host),
+      ),
+    );
   }
 
   @override

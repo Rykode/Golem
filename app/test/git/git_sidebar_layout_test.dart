@@ -39,6 +39,7 @@ import '../support/fake_git.dart';
 import '../support/fake_rust.dart';
 import '../titlebar_test.dart' show baseSettings;
 import '../ui/i18n_setup.dart';
+import '../support/tray.dart';
 
 const origin = [GitRemoteInfo(name: 'origin', webUrl: 'https://github.com/me/game', repoName: 'me/game')];
 
@@ -986,6 +987,7 @@ void main() {
       await tester.tap(find.text(g('delete_branch')).last);
       await base.settle(tester);
       expect(repo.calls, contains('delete:old'));
+      expect(trayRows(tester), contains('completed Deleted branch old'));
       await base.drainToasts(tester);
     });
 
@@ -1043,6 +1045,7 @@ void main() {
           await base.settle(tester);
         }
         expect(repo.calls, contains(call));
+        if (call.startsWith('drop')) expect(trayRows(tester), contains(matches(r'^completed Deleted stash ')));
         await base.drainToasts(tester);
       }
 

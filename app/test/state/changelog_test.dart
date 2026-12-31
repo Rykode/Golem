@@ -7,6 +7,7 @@ import 'package:godothub/state/changelog.dart';
 import 'package:godothub/titlebar/providers.dart' as titlebar;
 
 import '../support/fake_rust.dart';
+import '../support/tray.dart';
 
 ChangelogEntry entry(String id) =>
     ChangelogEntry(id: id, version: '1.$id', date: '2026-01-01', notes: const [], knownIssues: const [], createdAt: 0);
@@ -74,6 +75,7 @@ void main() {
         entries = entries.where((e) => e.id != id).toList();
       });
       await c.read(changelogProvider.notifier).removeEntry('a');
+      expect(trayRowsOf(c), ['completed Deleted changelog entry 1.a']);
       expect(c.read(changelogProvider).data.map((e) => e.id), ['b']);
       expect(signals, hasLength(2));
       expect(rust.callCount('crateApiChangelogListChangelogEntries'), 4);

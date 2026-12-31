@@ -21,6 +21,7 @@ import '../projects/project_actions_test.dart' as base;
 import '../support/fake_rust.dart';
 import '../titlebar_test.dart' show baseSettings;
 import '../ui/i18n_setup.dart';
+import '../support/tray.dart';
 
 late FakeRustApi rust;
 
@@ -259,6 +260,7 @@ void main() {
     await base.settle(tester, 4);
     expect(backend.calls, contains('delete:a'));
     expect(backend.calls, isNot(contains('delete-folder:a')));
+    expect(trayRows(tester), contains('completed Removed Arena'));
     expect(find.text('Arena'), findsNothing);
     expect(find.text('Platformer'), findsOneWidget);
   });
@@ -274,6 +276,7 @@ void main() {
     await base.settle(tester, 4);
     expect(backend.calls, contains('delete-folder:a'));
     expect(backend.calls, isNot(contains('delete:a')));
+    expect(trayRows(tester), contains('completed Deleted Arena'));
     expect(find.text('Arena'), findsNothing);
   });
 

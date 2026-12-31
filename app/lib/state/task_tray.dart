@@ -1,12 +1,13 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api.dart';
 import '../api/events.dart';
 import '../api/versions.dart';
 import '../i18n/i18n.dart';
+import '../logic/friendly_error.dart';
 import '../ui/feedback/toast.dart';
 import 'api_data.dart';
 import 'settings.dart';
@@ -20,12 +21,18 @@ enum TaskType {
   syncTemplates('sync-templates'),
   cloneRepo('clone-repo'),
   importProjects('import-projects'),
-  importVersions('import-versions');
+  importVersions('import-versions'),
+  delete('delete');
 
   const TaskType(this.id);
 
   final String id;
 }
+
+/// How a tracked removal is worded: [delete] takes files or data away, [remove] only takes an entry out or uninstalls.
+enum TrayRemoval { delete, remove }
+
+String removalTaskId(String id) => 'delete-$id';
 
 enum TaskStatus {
   queued,
@@ -207,6 +214,57 @@ class TaskTrayNotifier extends Notifier<List<TrayTask>> {
   void unregisterTask(String id) {
     _clearTimer(id);
     state = state.where((task) => task.id != id).toList(growable: false);
+  }
+
+  /// Runs a deletion and shows it in the tray as running, then finished or failed. The error still reaches the caller.
+  /// [ignore] picks errors that mean the deletion never started, so it leaves no row behind.
+  Future<T> trackRemoval<T>({
+    required String id,
+    required String name,
+    required Future<T> Function() action,
+    TrayRemoval kind = TrayRemoval.delete,
+    String Function(Object error)? describe,
+    bool Function(Object error)? ignore,
+    String Function()? failedName,
+  }) async {
+    // A second run of the same removal gets a row of its own, so neither can close the other's.
+    var taskId = removalTaskId(id);
+    for (var n = 2; state.any((task) => task.id == taskId && task.status.active); n++) {
+      taskId = '${removalTaskId(id)}#$n';
+    }
+    final deleting = kind == TrayRemoval.delete;
+    final args = {'name': name};
+    registerTask(
+      TrayTask(
+        id: taskId,
+        type: TaskType.delete,
+        label: (deleting ? t.common.deleting_item : t.common.removing_item).args(args),
+        status: TaskStatus.running,
+      ),
+    );
+    try {
+      final result = await action();
+      _finishRemoval(taskId, TaskStatus.completed, (deleting ? t.common.deleted_item : t.common.removed_item).args(args));
+      return result;
+    } catch (error) {
+      if (ignore?.call(error) ?? false) {
+        if (ref.mounted) unregisterTask(taskId);
+      } else {
+        _finishRemoval(
+          taskId,
+          TaskStatus.error,
+          (deleting ? t.common.delete_item_failed : t.common.remove_item_failed).args({'name': failedName?.call() ?? name}),
+          describe?.call(error) ?? friendlyError(error),
+        );
+      }
+      rethrow;
+    }
+  }
+
+  void _finishRemoval(String id, TaskStatus status, String label, [String? error]) {
+    if (!ref.mounted) return;
+    updateTask(id, label: label, status: status, errorMessage: error);
+    scheduleRemoval(id, status == TaskStatus.error ? taskErrorRemovalDelay : taskCompletedRemovalDelay);
   }
 
   void clearCompleted() {
@@ -441,3 +499,6 @@ class TaskTrayNotifier extends Notifier<List<TrayTask>> {
     }
   }
 }
+
+/// The tray for widgets that hold no [WidgetRef].
+TaskTrayNotifier taskTrayOf(BuildContext context) => ProviderScope.containerOf(context, listen: false).read(taskTrayProvider.notifier);

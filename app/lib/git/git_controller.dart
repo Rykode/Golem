@@ -1322,7 +1322,8 @@ class GitRepoController extends ChangeNotifier {
       } catch (e) {
         throw await _explainGitRefusal(e, name, WorktreeRefusedAction.delete);
       }
-      await _refreshBranches(path, generation);
+      // The branch is gone by now, so a failed refresh must not report the delete as failed.
+      await _refreshBranches(path, generation).catchError((Object _) {});
     });
   }
 

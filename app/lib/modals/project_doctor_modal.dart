@@ -30,6 +30,7 @@ import '../ui/overlays/menu.dart';
 import '../ui/reusables/modal_kit.dart';
 import '../ui/shell/disclosure.dart';
 import '../ui/shell/smooth_scroll.dart';
+import '../state/task_tray.dart';
 
 const doctorCategories = ['engine', 'templates', 'android', 'cache', 'scenes', 'addons', 'git', 'exports', 'registrations'];
 const _translatedDetails = {'android_possible', 'android_sdk_incomplete'};
@@ -165,7 +166,23 @@ class _ProjectDoctorModalState extends State<ProjectDoctorModal> {
   }
 
   Future<void> _apply(dto.HealthCheck finding) => _run(finding.id, () async {
-    await ProjectsApi.fixHealth(widget.project.id, finding.id);
+    Future<void> fix() async => ProjectsApi.fixHealth(widget.project.id, finding.id);
+    final kind = finding.action?.kind;
+    if (kind == 'clear_cache' || kind == 'remove_registration') {
+      final target = finding.action?.target;
+      // Another target is a second registration of this project, which only has an id here.
+      final name = target == null || target == widget.project.id
+          ? widget.project.name
+          : t.common.item_duplicate_registration.args({'name': widget.project.name});
+      await taskTrayOf(context).trackRemoval(
+        id: 'health-$kind-${widget.project.id}',
+        name: kind == 'clear_cache' ? t.common.item_project_cache.args({'name': widget.project.name}) : name,
+        kind: kind == 'clear_cache' ? TrayRemoval.delete : TrayRemoval.remove,
+        action: fix,
+      );
+    } else {
+      await fix();
+    }
     _changed();
     ghToasts.pushToast(GhToastType.success, _t('fix_complete'));
     if (finding.action?.kind == 'remove_registration' && finding.action?.target == widget.project.id) {

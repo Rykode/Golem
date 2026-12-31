@@ -31,6 +31,7 @@ import '../support/fake_git.dart';
 import '../support/fake_rust.dart';
 import '../titlebar_test.dart' show baseSettings;
 import '../ui/i18n_setup.dart';
+import '../support/tray.dart';
 
 late FakeRustApi rust;
 final opened = <String>[];
@@ -384,6 +385,7 @@ void main() {
       await tester.tap(find.text(g('remove_worktree')).last);
       await base.settle(tester);
       expect(repo.calls, contains('wt-remove:C:/games/demo-worktree'));
+      expect(trayRows(tester), contains('completed Removed worktree demo-worktree'));
       await base.drainToasts(tester);
     });
 

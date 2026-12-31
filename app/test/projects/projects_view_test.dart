@@ -38,6 +38,7 @@ import '../support/finders.dart';
 import '../support/settings_fakes.dart';
 import '../titlebar_test.dart' show baseSettings;
 import '../ui/i18n_setup.dart';
+import '../support/tray.dart';
 
 Project project(
   String id,
@@ -203,6 +204,7 @@ void main() {
     expect(removed, isEmpty, reason: 'removal asks for confirmation first');
     await tester.tap(find.text('Remove').last);
     await settle(tester);
+    expect(trayRows(tester), contains('completed Removed OnDrive'));
     await tester.pump(const Duration(seconds: 7));
     expect(removed, ['d']);
   });
@@ -388,6 +390,26 @@ void main() {
     await tester.tap(find.text('Remove').last);
     await settle(tester, 8);
     expect(removed, ['a', 'b']);
+    expect(trayRows(tester), contains('completed Removed 2 projects'));
+    await tester.pump(const Duration(seconds: 7));
+  });
+
+  testWidgets('a partly failed bulk remove says how many failed', (tester) async {
+    backend([project('a', 'Alpha'), project('b', 'Beta')]);
+    rust.on('crateApiProjectsRemoveProject', ({required String id, required bool deleteFiles}) async {
+      if (id == 'b') throw 'its editor is open';
+    });
+    await pumpView(tester, viewSettings());
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.tapAt(tester.getTopLeft(card('a')) + const Offset(6, 6));
+    await tester.tapAt(tester.getTopLeft(card('b')) + const Offset(6, 6));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await settle(tester, 5);
+    await tester.tap(find.text('Remove'));
+    await settle(tester, 5);
+    await tester.tap(find.text('Remove').last);
+    await settle(tester, 8);
+    expect(trayRows(tester), ["error Couldn't remove 1 of 2 projects"]);
     await tester.pump(const Duration(seconds: 7));
   });
 

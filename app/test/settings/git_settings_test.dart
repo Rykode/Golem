@@ -27,6 +27,7 @@ import '../support/fake_rust.dart';
 import '../support/settings_fakes.dart';
 import '../titlebar_test.dart' show baseSettings;
 import '../ui/i18n_setup.dart';
+import '../support/tray.dart';
 
 late FakeRustApi rust;
 final calls = <String>[];
@@ -245,6 +246,7 @@ void main() {
       await tester.tap(find.text(ts('git_disconnect')).last);
       await base.settle(tester);
       expect(calls, ['disconnect:github']);
+      expect(trayRows(tester), contains('completed Removed GitHub connection'));
       expect(find.text(ts('git_connected_as', args: {'username': 'octo'})), findsNothing);
       expect(find.text(ts('git_sign_in_github')), findsOneWidget);
     });
@@ -277,6 +279,7 @@ void main() {
       await tester.tap(find.text(ts('git_pat_remove')).last);
       await base.settle(tester);
       expect(calls.last, 'remove:git.example.com');
+      expect(trayRows(tester), contains('completed Removed git.example.com token'));
       expect(find.text(ts('git_pat_empty')), findsOneWidget);
     });
 

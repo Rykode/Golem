@@ -1827,6 +1827,87 @@ class Translations$common$en_US {
 	/// en-US: 'Error'
 	String get task_error_status => 'Error';
 
+	/// en-US: 'Deleting {{name}}'
+	String get deleting_item => 'Deleting {{name}}';
+
+	/// en-US: 'Deleted {{name}}'
+	String get deleted_item => 'Deleted {{name}}';
+
+	/// en-US: 'Couldn't delete {{name}}'
+	String get delete_item_failed => 'Couldn\'t delete {{name}}';
+
+	/// en-US: 'Removing {{name}}'
+	String get removing_item => 'Removing {{name}}';
+
+	/// en-US: 'Removed {{name}}'
+	String get removed_item => 'Removed {{name}}';
+
+	/// en-US: 'Couldn't remove {{name}}'
+	String get remove_item_failed => 'Couldn\'t remove {{name}}';
+
+	/// en-US: 'Godot {{tag}}'
+	String get item_godot_version => 'Godot {{tag}}';
+
+	/// en-US: 'alias {{name}}'
+	String get item_alias => 'alias {{name}}';
+
+	/// en-US: '{{tag}} export templates'
+	String get item_export_templates => '{{tag}} export templates';
+
+	/// en-US: 'app data'
+	String get item_app_data => 'app data';
+
+	/// en-US: 'command line tool'
+	String get item_cli_tool => 'command line tool';
+
+	/// en-US: 'category {{name}}'
+	String get item_category => 'category {{name}}';
+
+	/// en-US: 'workspace {{name}}'
+	String get item_workspace => 'workspace {{name}}';
+
+	/// en-US: 'branch {{name}}'
+	String get item_branch => 'branch {{name}}';
+
+	/// en-US: 'tag {{name}}'
+	String get item_tag => 'tag {{name}}';
+
+	/// en-US: 'tag {{name}} on {{remote}}'
+	String get item_remote_tag => 'tag {{name}} on {{remote}}';
+
+	/// en-US: 'stash {{name}}'
+	String get item_stash => 'stash {{name}}';
+
+	/// en-US: 'remote {{name}}'
+	String get item_git_remote => 'remote {{name}}';
+
+	/// en-US: 'worktree {{name}}'
+	String get item_worktree => 'worktree {{name}}';
+
+	/// en-US: '{{name}} connection'
+	String get item_account => '{{name}} connection';
+
+	/// en-US: '{{name}} token'
+	String get item_token => '{{name}} token';
+
+	/// en-US: '{{failed}} of {{total}} projects'
+	String get item_some_projects => '{{failed}} of {{total}} projects';
+
+	/// en-US: 'changelog entry {{version}}'
+	String get item_changelog => 'changelog entry {{version}}';
+
+	/// en-US: 'unused files'
+	String get item_cleanup => 'unused files';
+
+	/// en-US: '{{failed}} of {{total}} unused files'
+	String get item_some_cleanup => '{{failed}} of {{total}} unused files';
+
+	/// en-US: '{{name}} cache'
+	String get item_project_cache => '{{name}} cache';
+
+	/// en-US: 'duplicate registration of {{name}}'
+	String get item_duplicate_registration => 'duplicate registration of {{name}}';
+
 	/// en-US: 'Command palette'
 	String get command_palette_title => 'Command palette';
 
@@ -2670,8 +2751,8 @@ class Translations$common$en_US {
 	/// en-US: 'Quit while work is running?'
 	String get quit_confirm_title => 'Quit while work is running?';
 
-	/// en-US: 'Downloads, imports or exports are still running. Quitting now can leave them half finished.'
-	String get quit_confirm_desc => 'Downloads, imports or exports are still running. Quitting now can leave them half finished.';
+	/// en-US: 'Downloads, imports, exports or deletions are still running. Quitting now can leave them half finished.'
+	String get quit_confirm_desc => 'Downloads, imports, exports or deletions are still running. Quitting now can leave them half finished.';
 
 	/// en-US: 'Quit anyway'
 	String get quit_anyway => 'Quit anyway';
@@ -9053,6 +9134,33 @@ extension on Translations {
 			'common.task_tray_auto_dismiss' => 'Completed auto-dismiss',
 			'common.task_tray_dismiss' => 'Dismiss {{count}}',
 			'common.task_error_status' => 'Error',
+			'common.deleting_item' => 'Deleting {{name}}',
+			'common.deleted_item' => 'Deleted {{name}}',
+			'common.delete_item_failed' => 'Couldn\'t delete {{name}}',
+			'common.removing_item' => 'Removing {{name}}',
+			'common.removed_item' => 'Removed {{name}}',
+			'common.remove_item_failed' => 'Couldn\'t remove {{name}}',
+			'common.item_godot_version' => 'Godot {{tag}}',
+			'common.item_alias' => 'alias {{name}}',
+			'common.item_export_templates' => '{{tag}} export templates',
+			'common.item_app_data' => 'app data',
+			'common.item_cli_tool' => 'command line tool',
+			'common.item_category' => 'category {{name}}',
+			'common.item_workspace' => 'workspace {{name}}',
+			'common.item_branch' => 'branch {{name}}',
+			'common.item_tag' => 'tag {{name}}',
+			'common.item_remote_tag' => 'tag {{name}} on {{remote}}',
+			'common.item_stash' => 'stash {{name}}',
+			'common.item_git_remote' => 'remote {{name}}',
+			'common.item_worktree' => 'worktree {{name}}',
+			'common.item_account' => '{{name}} connection',
+			'common.item_token' => '{{name}} token',
+			'common.item_some_projects' => '{{failed}} of {{total}} projects',
+			'common.item_changelog' => 'changelog entry {{version}}',
+			'common.item_cleanup' => 'unused files',
+			'common.item_some_cleanup' => '{{failed}} of {{total}} unused files',
+			'common.item_project_cache' => '{{name}} cache',
+			'common.item_duplicate_registration' => 'duplicate registration of {{name}}',
 			'common.command_palette_title' => 'Command palette',
 			'common.command_palette_placeholder' => 'Search commands, projects, engines, settings…',
 			'common.command_palette_no_results' => 'No results match',
@@ -9471,6 +9579,8 @@ extension on Translations {
 			'common.cleanup_group_orphan_exports' => 'Orphaned export templates',
 			'common.cleanup_orphan_exports_hint' => 'No installed version uses these, but a Godot install outside GOLEM might, so they aren\'t selected by default.',
 			'common.cleanup_external_hint' => 'Installed outside GOLEM\'s download folder',
+			_ => null,
+		} ?? switch (path) {
 			'common.cleanup_kind_version_download' => 'Godot version download',
 			'common.cleanup_kind_export_templates_download' => 'Export templates download',
 			'common.cleanup_reclaim_btn' => 'Reclaim {{size}}',
@@ -9498,8 +9608,6 @@ extension on Translations {
 			'common.new_badge' => 'New',
 			'common.reset' => 'Reset',
 			'common.git_disconnect' => 'Disconnect',
-			_ => null,
-		} ?? switch (path) {
 			'common.git_sign_in_github' => 'Sign in with GitHub',
 			'common.git_connected_as' => 'Connected as @{{username}}',
 			'common.optional' => '(optional)',
@@ -9613,7 +9721,7 @@ extension on Translations {
 			'common.project_addons.confirm_description' => 'This replaces res://addons/{{folder}} with version {{version}} from the Asset Library. The old folder is moved to the Trash, so any changes you made to the addon are kept there. Close the project in Godot first.',
 			'common.project_addons.footer_hint' => 'Addons installed through GOLEM are matched exactly. Others are matched by name, so check the result before updating.',
 			'common.quit_confirm_title' => 'Quit while work is running?',
-			'common.quit_confirm_desc' => 'Downloads, imports or exports are still running. Quitting now can leave them half finished.',
+			'common.quit_confirm_desc' => 'Downloads, imports, exports or deletions are still running. Quitting now can leave them half finished.',
 			'common.quit_anyway' => 'Quit anyway',
 			'common.reload_confirm_title' => 'Reload GOLEM?',
 			'common.reload_confirm_desc' => 'Any unsaved changes in open forms will be lost.',
@@ -9985,6 +10093,8 @@ extension on Translations {
 			'dashboard.dashboard_range_yearly' => 'Year',
 			'dashboard.dashboard_activity_tracked' => 'Tracked',
 			'dashboard.dashboard_activity_peak' => 'Peak',
+			_ => null,
+		} ?? switch (path) {
 			'dashboard.unit_kb' => 'KB',
 			'dashboard.unit_mb' => 'MB',
 			'dashboard.unit_gb' => 'GB',
@@ -10012,8 +10122,6 @@ extension on Translations {
 			'git.branch_published' => 'Branch published.',
 			'git.use_ours' => 'Use ours',
 			'git.use_theirs' => 'Use theirs',
-			_ => null,
-		} ?? switch (path) {
 			'git.i_resolved' => 'I resolved it',
 			'git.undo_last_commit' => 'Undo last commit',
 			'git.undo_pull' => 'Undo pull',
@@ -10499,6 +10607,8 @@ extension on Translations {
 			'onboarding.discovery_scanning_projects' => 'Reading Godot\'s project manager list…',
 			'onboarding.discovery_scanning_installs' => 'Looking for Godot on your PATH and in Steam…',
 			'onboarding.discovery_engine' => 'Godot {{version}}',
+			_ => null,
+		} ?? switch (path) {
 			'onboarding.discovery_favorite' => 'Favorite',
 			'onboarding.discovery_add_selected' => 'Add selected',
 			'onboarding.discovery_add_selected_count' => 'Add selected ({{count}})',
@@ -10526,8 +10636,6 @@ extension on Translations {
 			'onboarding.found_title' => 'Your library is ready',
 			'onboarding.found_desc' => 'Here\'s everything GOLEM found on this machine. Taking you in now.',
 			'settings.storage' => 'Storage',
-			_ => null,
-		} ?? switch (path) {
 			'settings.behavior' => 'Behavior',
 			'settings.display' => 'Display',
 			'settings.appearance' => 'Appearance',
@@ -11013,6 +11121,8 @@ extension on Translations {
 			'todos.open_count_other' => '{{count}} to-dos',
 			'todos.overdue_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: '${count} overdue', other: '${count} overdue', ), 
 			'todos.overdue_count_one' => '{{count}} overdue',
+			_ => null,
+		} ?? switch (path) {
 			'todos.overdue_count_other' => '{{count}} overdue',
 			'todos.tile_summary' => '{{overdue}} overdue · {{soon}} due this week',
 			'todos.tile_empty' => 'Nothing overdue or due this week.',
@@ -11040,8 +11150,6 @@ extension on Translations {
 			'versions.open' => 'Open',
 			'versions.install' => 'Install',
 			'versions.mb' => 'MB',
-			_ => null,
-		} ?? switch (path) {
 			'versions.resume_download' => 'Resume download',
 			'versions.pause_download' => 'Pause download',
 			'versions.cancel_download' => 'Cancel download',

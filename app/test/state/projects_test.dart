@@ -8,6 +8,7 @@ import 'package:godothub/state/workspaces.dart';
 
 import '../support/fake_rust.dart';
 import 'data_fixtures.dart';
+import '../support/tray.dart';
 
 const _list = 'crateApiProjectsListProjects';
 
@@ -111,12 +112,14 @@ void main() {
       expect(ids(container.read(projectsProvider).data), ['b', 'c']);
       await removing;
       expect(calls, ['remove:a:true']);
+      expect(trayRowsOf(container), ['completed Deleted Project a']);
 
       fail = true;
       final before = rust.callCount(_list);
       final failing = notifier.remove('b', false);
       expect(ids(container.read(projectsProvider).data), ['c']);
       await expectLater(failing, throwsStateError);
+      expect(trayRowsOf(container), contains("error Couldn't remove Project b"));
       expect(rust.callCount(_list), before + 1);
       expect(ids(container.read(projectsProvider).data), ['b', 'c']);
     });

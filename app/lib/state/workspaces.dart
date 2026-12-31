@@ -4,8 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/workspaces.dart';
+import '../i18n/i18n.dart';
 import '../logic/pending_save.dart';
 import '../src/rust/api/types.dart';
+import 'task_tray.dart';
 
 @immutable
 class WorkspacesView {
@@ -78,7 +80,14 @@ class WorkspacesNotifier extends Notifier<WorkspacesView> {
       _apply(await WorkspacesApi.update(id, null, icon, color));
 
   Future<void> deleteWorkspace(String id) async {
+    final name = state.workspaces.where((w) => w.id == id).firstOrNull?.name ?? id;
     await flushPendingSave();
-    _apply(await WorkspacesApi.delete(id));
+    _apply(
+      await ref.read(taskTrayProvider.notifier).trackRemoval(
+        id: 'workspace-$id',
+        name: t.common.item_workspace.args({'name': name}),
+        action: () => WorkspacesApi.delete(id),
+      ),
+    );
   }
 }
