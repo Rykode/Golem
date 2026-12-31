@@ -114,8 +114,8 @@ your PR I'm happy to discuss it.
 
 | Tool | Why | Notes |
 |---|---|---|
-| **Flutter (stable)** | App framework and Dart SDK | CI uses Flutter 3.50.2. Install from [docs.flutter.dev](https://docs.flutter.dev/get-started/install) and run `flutter doctor`. |
-| **Rust (stable)** | Shared core (`crates/`) and the Flutter bridge | CI uses Rust 1.99.1. Install via [rustup](https://rustup.rs). |
+| **Flutter (stable)** | App framework and Dart SDK | CI uses Flutter 3.50.4. Install from [docs.flutter.dev](https://docs.flutter.dev/get-started/install) and run `flutter doctor`. |
+| **Rust (stable)** | Shared core (`crates/`) and the Flutter bridge | CI uses Rust 1.101.0. Install via [rustup](https://rustup.rs). |
 | **Desktop toolchain** | Native build of the Flutter desktop shell | **Windows:** Visual Studio with *Desktop development with C++*. **macOS:** Xcode and its command-line tools. **Linux:** `clang`, `cmake`, `ninja-build`, `pkg-config`, `libgtk-3-dev`, `libx11-dev`, `libxi-dev`, `liblzma-dev`. |
 | **Git** | Version control | Also required by the app's Git features. |
 | **Node.js 20+** *(optional)* | A few repo scripts: the third-party Rust notices check (`dev/tool/gen_rust_notices.mjs`), `dev/tool/ci_local.sh`, the benchmark and the release scripts in `app/packaging/release/` | Not needed to build or run the app. |

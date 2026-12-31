@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  FLUTTER_VERSION: '3.50.2'
-  RUST_VERSION: '1.99.1'
+  FLUTTER_VERSION: '3.50.4'
+  RUST_VERSION: '1.101.0'
   TAURI_CLI_VERSION: '2.12.3'
   APPIMAGETOOL_URL: 'https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage'
   APPIMAGETOOL_SHA256: 'ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0'
