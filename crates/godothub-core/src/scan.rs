@@ -324,7 +324,22 @@ fn extract_version_line(raw: &str) -> Option<&str> {
     })
 }
 
-const PROBE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
+/// A large build can take several seconds to start the first time.
+const PROBE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15);
+
+/// Reads a child's pipe while it runs. Some builds do not exit until their output has been read.
+fn drain(pipe: Option<impl std::io::Read + Send + 'static>) -> std::thread::JoinHandle<String> {
+    std::thread::spawn(move || {
+        let mut bytes = Vec::new();
+        if let Some(mut pipe) = pipe {
+            // Only the start is kept; the rest is still read so the child is not left waiting.
+            use std::io::Read;
+            let _ = pipe.by_ref().take(1024 * 1024).read_to_end(&mut bytes);
+            let _ = std::io::copy(&mut pipe, &mut std::io::sink());
+        }
+        String::from_utf8_lossy(&bytes).into_owned()
+    })
+}
 
 fn probe_version(exe: &Path) -> String {
     let mut cmd = std::process::Command::new(exe);
@@ -338,6 +353,8 @@ fn probe_version(exe: &Path) -> String {
     let Ok(mut child) = cmd.spawn() else {
         return String::new();
     };
+    let stdout = drain(child.stdout.take());
+    let stderr = drain(child.stderr.take());
     // Whatever this file is, it must not hang the scan: kill it when it does not answer.
     let deadline = std::time::Instant::now() + PROBE_TIMEOUT;
     loop {
@@ -359,17 +376,12 @@ fn probe_version(exe: &Path) -> String {
             }
         }
     }
-    match child.wait_with_output() {
-        Ok(o) => {
-            let stdout = String::from_utf8_lossy(&o.stdout);
-            let stderr = String::from_utf8_lossy(&o.stderr);
-            extract_version_line(&stdout)
-                .or_else(|| extract_version_line(&stderr))
-                .unwrap_or_default()
-                .to_string()
-        }
-        Err(_) => String::new(),
-    }
+    let stdout = stdout.join().unwrap_or_default();
+    let stderr = stderr.join().unwrap_or_default();
+    extract_version_line(&stdout)
+        .or_else(|| extract_version_line(&stderr))
+        .unwrap_or_default()
+        .to_string()
 }
 
 fn normalize_tag(raw: &str) -> String {
@@ -584,6 +596,27 @@ fn add_custom_build_blocking(
 #[cfg(test)]
 mod custom_build_tests {
     use super::*;
+
+    #[test]
+    fn a_build_that_writes_more_than_a_pipe_holds_is_still_read() {
+        // About 200 KB of warnings ahead of the version: a child cannot finish unless it is read.
+        let (extension, body) = if cfg!(windows) {
+            let padding = "x".repeat(100);
+            ("cmd", format!("@echo off\r\nfor /l %%i in (1,1,2000) do @echo {padding} 1>&2\r\necho 4.4.stable.official\r\n"))
+        } else {
+            ("sh", "#!/bin/sh\nhead -c 200000 /dev/zero >&2\necho 4.4.stable.official\n".to_string())
+        };
+        let exe = std::env::temp_dir().join(format!("golem-stub-{}.{extension}", std::process::id()));
+        fs::write(&exe, body).unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&exe, fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        let version = probe_version(&exe);
+        let _ = fs::remove_file(&exe);
+        assert_eq!(version, "4.4.stable.official");
+    }
 
     #[test]
     fn mono_comes_from_the_name_not_the_path() {

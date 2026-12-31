@@ -1,0 +1,17 @@
+{
+  "id": "889906a5-8d29-40ef-80db-7a194e283cb0",
+  "version": "v1.7.0",
+  "date": "2026-12-31",
+  "notes": [
+    {
+      "category": "fix",
+      "text": "Custom Godot builds that did not show up in your versions, or could not be added with Add custom build, are now recognized"
+    },
+    {
+      "category": "improve",
+      "text": "Custom builds found by a scan now show the custom build tag and no longer offer official updates"
+    }
+  ],
+  "known_issues": [],
+  "created_at": 1798675200
+}

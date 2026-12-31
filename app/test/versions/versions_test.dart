@@ -43,9 +43,10 @@ InstalledGodotVersion installed(
   String? name,
   String installedAt = '2026-01-01T00:00:00Z',
   String? managedBy,
+  String? version,
 }) => InstalledGodotVersion(
   tag: tag,
-  version: tag.split('-').first,
+  version: version ?? tag.split('-').first,
   executablePath: 'C:/godot/$tag/godot.exe',
   isMono: mono,
   installedAt: installedAt,
@@ -354,6 +355,7 @@ void main() {
       expect(newerStableRelease(installed('4.3.2-stable'), available, const []), isNull);
       expect(newerStableRelease(installed('4.4-beta1'), available, const []), isNull);
       expect(newerStableRelease(installed('4.3-stable', managedBy: 'custom'), available, const []), isNull);
+      expect(newerStableRelease(installed('4.3-stable', version: '4.3.stable.custom_build.abc'), available, const []), isNull);
     });
 
     Widget installedCard(InstalledGodotVersion v, {bool current = false, String? update, void Function(bool?)? onOpen}) =>
@@ -397,6 +399,26 @@ void main() {
       await tester.tap(inFirst(find.bySemanticsLabel(tv('open'))));
       await tester.pump();
       expect(openedWith, isNull);
+      await base.drainToasts(tester);
+    });
+
+    testWidgets('a scanned build that reports custom_build is tagged like an added one', (tester) async {
+      await base.pumpHost(
+        tester,
+        body: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            children: [
+              installedCard(installed('4.8-rc', version: '4.8.rc.custom_build.954b0f79e')),
+              installedCard(installed('4.8-stable', version: '4.8.stable.official.6b1d9928d')),
+            ],
+          ),
+        ),
+      );
+      final badge = find.byKey(const ValueKey('version-badge-custom'));
+      expect(find.descendant(of: find.byType(InstalledVersionCard).first, matching: badge), findsOneWidget);
+      expect(find.descendant(of: find.byType(InstalledVersionCard).first, matching: find.text(tv('unstable'))), findsOneWidget);
+      expect(find.descendant(of: find.byType(InstalledVersionCard).last, matching: badge), findsNothing);
       await base.drainToasts(tester);
     });
 
