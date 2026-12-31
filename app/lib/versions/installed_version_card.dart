@@ -254,20 +254,20 @@ class _InstalledVersionCardState extends State<InstalledVersionCard> {
 
   List<Widget> _badges(GhTheme theme) {
     final v = _v;
-    final custom = v.managedBy == 'custom';
+    final added = v.managedBy == 'custom';
     final stable = isStableTag(v.tag);
     final templates = _templateBadge(theme);
     return [
       if (widget.isCurrent)
         GhBadge(key: const ValueKey('version-badge-current'), label: ghTr('cleanup_current_badge'), icon: GhIcons.pin, tone: GhTone.mint),
-      if (!custom)
+      if (!added)
         GhBadge(
           key: const ValueKey('version-badge-channel'),
           label: stable ? _tv('stable') : _tv('unstable'),
           tone: stable ? GhTone.muted : GhTone.amber,
         ),
       if (v.isMono) GhBadge(key: const ValueKey('version-badge-mono'), label: '.NET', tone: GhTone.accent, tooltip: _tv('mono')),
-      if (custom) GhBadge(key: const ValueKey('version-badge-custom'), label: _tv('custom_build_badge'), tone: GhTone.accent),
+      if (isCustomBuild(v)) GhBadge(key: const ValueKey('version-badge-custom'), label: _tv('custom_build_badge'), tone: GhTone.accent),
       if (v.managedBy == 'mise') GhBadge(key: const ValueKey('version-badge-mise'), label: _tv('managed_by_mise'), mono: true),
       if (widget.updateTag != null)
         GhBadge(

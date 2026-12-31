@@ -18,6 +18,7 @@ enum VersionsTab {
 
   static VersionsTab parse(String? raw) => values.firstWhere((t) => t.name == raw, orElse: () => installed);
 }
+
 const newIssueUrl = 'https://github.com/RykoTheDev/GodotHub/issues/new';
 
 enum VersionSort {
@@ -214,6 +215,9 @@ bool isAvailableInstalled(List<InstalledGodotVersion> installed, String tag, boo
 
 bool isStableTag(String tag) => tag.toLowerCase().contains('stable');
 
+/// Added by hand, or a build Godot itself reports as compiled by someone else than the Godot project.
+bool isCustomBuild(InstalledGodotVersion version) => version.managedBy == 'custom' || version.version.contains('custom_build');
+
 List<int> _numericCore(String tag) => [for (final part in versionCore(tag).split('-').first.split('.')) int.tryParse(part) ?? 0];
 
 int _compareNumeric(List<int> a, List<int> b) {
@@ -225,7 +229,7 @@ int _compareNumeric(List<int> a, List<int> b) {
 }
 
 String? newerStableRelease(InstalledGodotVersion version, List<GodotRelease> available, List<InstalledGodotVersion> installed) {
-  if (version.managedBy == 'custom' || !isStableTag(version.tag)) return null;
+  if (isCustomBuild(version) || !isStableTag(version.tag)) return null;
   final group = minorGroup(version.tag);
   if (group == 'Other') return null;
   final current = _numericCore(version.tag);
