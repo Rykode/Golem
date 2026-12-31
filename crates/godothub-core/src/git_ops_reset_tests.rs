@@ -753,7 +753,6 @@ fn undoing_a_reset_never_unstages_files_below_a_path_it_moves() {
     f.commit("a.txt", "a\n");
     reset_to(f.p(), &first, ResetMode::Mixed, &refs(&f.env)).unwrap();
     // `foo` is absent in the undone commit; meanwhile it became a folder with a staged file that is gone from disk.
-    fs::remove_file(f.dir.join("foo")).unwrap();
     fs::create_dir(f.dir.join("foo")).unwrap();
     fs::write(f.dir.join("foo/x"), "only in the index\n").unwrap();
     sh(&f.dir, &["add", "foo/x"]);
