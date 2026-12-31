@@ -656,3 +656,108 @@ fn a_revert_with_nothing_to_undo_is_skipped_not_left_half_done() {
     assert_eq!(f.head(), head);
     assert!(f.clean());
 }
+
+#[test]
+fn hard_reset_saves_conflicted_files_first() {
+    let f = Fixture::new("hard-conflicted");
+    let side = f.conflicting();
+    let identity = ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"];
+    let _ = git_helpers::git_raw(f.p(), identity.iter().copied().chain(["merge", "side"]));
+    // What a stash pop conflict leaves: unmerged paths and no MERGE_HEAD.
+    fs::remove_file(f.dir.join(".git/MERGE_HEAD")).unwrap();
+    assert!(!side.is_empty());
+    fs::write(f.dir.join("a.txt"), "hand edit\n").unwrap();
+    let env = refs(&f.env);
+    let result = reset_to(f.p(), "HEAD", ResetMode::Hard, &env).unwrap();
+    assert!(!result.snapshot_id.is_empty(), "nothing was saved");
+    restore_snapshot(f.p(), &result.snapshot_id, &env).unwrap();
+    assert_eq!(f.read("a.txt"), "hand edit\n");
+}
+
+/// Two commits; the second changes `a.txt` and adds `added.txt`. `other.txt` is in both.
+fn two_commits(name: &str) -> (Fixture, String, String) {
+    let f = Fixture::new(name);
+    sh(&f.dir, &["config", "core.autocrlf", "false"]);
+    f.commit("other.txt", "other\n");
+    f.commit("a.txt", "one\n");
+    let first = f.head();
+    fs::write(f.dir.join("added.txt"), "added\n").unwrap();
+    f.commit("a.txt", "two\n");
+    let second = f.head();
+    (f, first, second)
+}
+
+fn undo_latest(f: &Fixture) -> Result<UndoResult, String> {
+    let entry = reflog(f).remove(0);
+    undo_entry(f.p(), &entry.id, &entry.hash, &refs(&f.env))
+}
+
+#[test]
+fn a_mixed_reset_can_be_undone() {
+    let (f, first, second) = two_commits("undo-mixed");
+    reset_to(f.p(), &first, ResetMode::Mixed, &refs(&f.env)).unwrap();
+    // Work made after the reset, away from what the reset moved, stays as it is, staged or not.
+    fs::write(f.dir.join("other.txt"), "staged\n").unwrap();
+    sh(&f.dir, &["add", "other.txt"]);
+    fs::write(f.dir.join("new.txt"), "new\n").unwrap();
+    undo_latest(&f).unwrap();
+    assert_eq!(f.head(), second);
+    assert_eq!(f.read("a.txt"), "two\n");
+    assert_eq!(f.read("added.txt"), "added\n");
+    assert_eq!(out(&f.dir, &["status", "--porcelain"]), "M  other.txt\n?? new.txt");
+}
+
+#[test]
+fn a_soft_reset_can_be_undone() {
+    let (f, first, second) = two_commits("undo-soft");
+    reset_to(f.p(), &first, ResetMode::Soft, &refs(&f.env)).unwrap();
+    undo_latest(&f).unwrap();
+    assert_eq!(f.head(), second);
+    assert!(f.clean(), "{}", out(&f.dir, &["status", "--porcelain"]));
+}
+
+#[test]
+fn undoing_a_reset_still_refuses_when_work_would_be_lost() {
+    // Hard reset, then an edit: moving only HEAD would show the other files as reverted.
+    let (f, first, _) = two_commits("undo-refuse-hard");
+    reset_to(f.p(), &first, ResetMode::Hard, &refs(&f.env)).unwrap();
+    fs::write(f.dir.join("a.txt"), "mine\n").unwrap();
+    assert!(undo_latest(&f).is_err());
+    assert_eq!((f.head(), f.read("a.txt")), (first, "mine\n".to_string()));
+
+    // Mixed reset, then a changed file that the reset had moved.
+    let (f, first, _) = two_commits("undo-refuse-mixed");
+    reset_to(f.p(), &first, ResetMode::Mixed, &refs(&f.env)).unwrap();
+    fs::write(f.dir.join("a.txt"), "mine\n").unwrap();
+    assert!(undo_latest(&f).is_err());
+    assert_eq!((f.head(), f.read("a.txt")), (first, "mine\n".to_string()));
+
+    // Mixed reset, then something staged on such a file that the work tree no longer holds.
+    let (f, first, _) = two_commits("undo-refuse-staged");
+    reset_to(f.p(), &first, ResetMode::Mixed, &refs(&f.env)).unwrap();
+    fs::write(f.dir.join("a.txt"), "only in the index\n").unwrap();
+    sh(&f.dir, &["add", "a.txt"]);
+    fs::write(f.dir.join("a.txt"), "two\n").unwrap();
+    assert!(undo_latest(&f).is_err());
+    assert_eq!(f.head(), first);
+    assert_eq!(out(&f.dir, &["show", ":a.txt"]), "only in the index");
+}
+
+#[test]
+fn undoing_a_reset_never_unstages_files_below_a_path_it_moves() {
+    let f = Fixture::new("undo-below");
+    sh(&f.dir, &["config", "core.autocrlf", "false"]);
+    f.commit("foo", "file\n");
+    let first = f.head();
+    fs::remove_file(f.dir.join("foo")).unwrap();
+    f.commit("a.txt", "a\n");
+    reset_to(f.p(), &first, ResetMode::Mixed, &refs(&f.env)).unwrap();
+    // `foo` is absent in the undone commit; meanwhile it became a folder with a staged file that is gone from disk.
+    fs::remove_file(f.dir.join("foo")).unwrap();
+    fs::create_dir(f.dir.join("foo")).unwrap();
+    fs::write(f.dir.join("foo/x"), "only in the index\n").unwrap();
+    sh(&f.dir, &["add", "foo/x"]);
+    fs::remove_dir_all(f.dir.join("foo")).unwrap();
+    assert!(undo_latest(&f).is_err());
+    assert_eq!(out(&f.dir, &["show", ":foo/x"]), "only in the index");
+}

@@ -884,6 +884,7 @@ pub struct _InstallAssetResult {
     pub target_name: String,
     pub path: String,
     pub addon_folders: Vec<String>,
+    pub kept_files: Vec<String>,
 }
 
 #[frb(mirror(InstalledGodotVersion))]

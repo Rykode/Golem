@@ -18,6 +18,8 @@ pub mod current_version;
 pub mod diagnostics;
 #[cfg(test)]
 mod old_data_tests;
+#[cfg(test)]
+mod test_support;
 pub mod discovery;
 pub mod error;
 pub mod export_runner;

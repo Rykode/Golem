@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../api/asset_library.dart';
+import '../assets/asset_common.dart';
 import '../design/design.dart';
 import '../logic/friendly_error.dart';
 import '../motion/motion.dart';
@@ -149,7 +150,8 @@ class _AddonUpdatesModalState extends State<AddonUpdatesModal> {
         _failures.remove(key);
       });
       try {
-        await AssetLibraryApi.updateAddon(target.project.projectId, target.addon.folder, target.addon.assetId!);
+        final kept = await AssetLibraryApi.updateAddon(target.project.projectId, target.addon.folder, target.addon.assetId!);
+        toastKeptFiles(target.project.projectName, kept);
         done += targets.where((t) => t.project.projectId == target.project.projectId && t.addon.assetId == target.addon.assetId).length;
       } catch (reason) {
         if (mounted) setState(() => _failures[key] = friendlyError(reason));

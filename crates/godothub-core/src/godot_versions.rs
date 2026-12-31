@@ -479,8 +479,13 @@ struct ReleasesCache {
     fetched_at: i64,
     #[serde(default)]
     asset_target: String,
+    #[serde(default)]
+    format: u32,
     releases: Vec<GodotRelease>,
 }
+
+/// 1: the GitHub list is paged to its end. Earlier caches can be missing releases.
+const CACHE_FORMAT: u32 = 1;
 
 const CACHE_TTL_SECS: i64 = 3600;
 
@@ -489,21 +494,40 @@ fn asset_target() -> String {
 }
 
 fn read_cache_allow_stale(app: &AppHandle, source: &str) -> Option<(Vec<GodotRelease>, i64)> {
-    let file = releases_cache_file(app, source);
-    let raw = fs::read_to_string(&file).ok()?;
+    read_cache_file(&releases_cache_file(app, source), source)
+}
+
+fn read_cache_file(file: &Path, source: &str) -> Option<(Vec<GodotRelease>, i64)> {
+    let raw = fs::read_to_string(file).ok()?;
     let cache: ReleasesCache = serde_json::from_str(&raw).ok()?;
     if cache.asset_target != asset_target() {
         return None;
     }
-    Some((dedupe_releases(cache.releases), cache.fetched_at))
+    let fetched_at = cache_fetched_at(&cache, source);
+    Some((dedupe_releases(cache.releases), fetched_at))
+}
+
+/// When the cached list counts as fetched, for deciding whether to refresh it.
+/// An outdated GitHub list counts as expired, so it is still shown (also offline) while it refreshes.
+fn cache_fetched_at(cache: &ReleasesCache, source: &str) -> i64 {
+    if source == "github" && cache.format < CACHE_FORMAT {
+        0
+    } else {
+        cache.fetched_at
+    }
+}
+
+fn new_releases_cache(releases: &[GodotRelease]) -> ReleasesCache {
+    ReleasesCache {
+        fetched_at: chrono::Utc::now().timestamp(),
+        asset_target: asset_target(),
+        format: CACHE_FORMAT,
+        releases: releases.to_vec(),
+    }
 }
 
 fn write_releases_cache(app: &AppHandle, source: &str, releases: &[GodotRelease]) {
-    let cache = ReleasesCache {
-        fetched_at: chrono::Utc::now().timestamp(),
-        asset_target: asset_target(),
-        releases: releases.to_vec(),
-    };
+    let cache = new_releases_cache(releases);
     if let Ok(json) = serde_json::to_string_pretty(&cache) {
         let _ = fs::write(releases_cache_file(app, source), json);
     }
@@ -683,6 +707,45 @@ async fn fetch_archive_versions(app: AppHandle) -> Result<Vec<GodotRelease>, Str
     refresh_archive_releases(app).await
 }
 
+const RELEASES_PER_PAGE: usize = 100;
+const MAX_RELEASE_PAGES: u32 = 5;
+
+/// Appends the installable releases of one API page. True when the next page should be requested.
+/// A release below the minimum version does not end paging: the list is ordered by date, so a 3.x
+/// patch sits among newer 4.x releases and more of those follow on later pages.
+fn collect_release_page(page: &[serde_json::Value], releases: &mut Vec<GodotRelease>) -> bool {
+    for r in page {
+        let tag = r["tag_name"].as_str().unwrap_or("").to_string();
+        if tag.is_empty() {
+            continue;
+        }
+        if !meets_min_version(&tag) {
+            continue;
+        }
+        let mut assets = vec![];
+        if let Some(asset_arr) = r["assets"].as_array() {
+            for a in asset_arr {
+                let name = a["name"].as_str().unwrap_or("").to_string();
+                if !platform_asset_matcher(&name) {
+                    continue;
+                }
+                let lower = name.to_lowercase();
+                assets.push(GodotReleaseAsset {
+                    name,
+                    download_url: a["browser_download_url"].as_str().unwrap_or("").to_string(),
+                    size: a["size"].as_u64().unwrap_or(0),
+                    is_mono: lower.contains("mono"),
+                });
+            }
+        }
+        if !assets.is_empty() {
+            releases.push(GodotRelease { tag, assets });
+        }
+    }
+
+    page.len() >= RELEASES_PER_PAGE
+}
+
 async fn refresh_releases_cache(app: AppHandle) -> Result<Vec<GodotRelease>, String> {
     let settings = crate::settings::read_settings(&app);
     let token = crate::git_auth::github_oauth_token(&app)
@@ -743,40 +806,7 @@ async fn refresh_releases_cache(app: AppHandle) -> Result<Vec<GodotRelease>, Str
             Some(a) if !a.is_empty() => a.clone(),
             _ => break,
         };
-        let page_len = arr.len();
-        let mut hit_floor = false;
-
-        for r in &arr {
-            let tag = r["tag_name"].as_str().unwrap_or("").to_string();
-            if tag.is_empty() {
-                continue;
-            }
-            if !meets_min_version(&tag) {
-                hit_floor = true;
-                continue;
-            }
-            let mut assets = vec![];
-            if let Some(asset_arr) = r["assets"].as_array() {
-                for a in asset_arr {
-                    let name = a["name"].as_str().unwrap_or("").to_string();
-                    if !platform_asset_matcher(&name) {
-                        continue;
-                    }
-                    let lower = name.to_lowercase();
-                    assets.push(GodotReleaseAsset {
-                        name,
-                        download_url: a["browser_download_url"].as_str().unwrap_or("").to_string(),
-                        size: a["size"].as_u64().unwrap_or(0),
-                        is_mono: lower.contains("mono"),
-                    });
-                }
-            }
-            if !assets.is_empty() {
-                releases.push(GodotRelease { tag, assets });
-            }
-        }
-
-        if hit_floor || page_len < 100 || page >= 5 {
+        if !collect_release_page(&arr, &mut releases) || page >= MAX_RELEASE_PAGES {
             break;
         }
         page += 1;
@@ -2560,5 +2590,50 @@ mod registry_guard_tests {
         let paths: Vec<String> = read_registry_at(&base).into_iter().map(|v| v.executable_path).collect();
         assert_eq!(paths.len(), 2);
         let _ = fs::remove_dir_all(&base);
+    }
+}
+
+#[cfg(test)]
+mod release_list_tests {
+    use super::*;
+
+    fn release(tag: &str) -> serde_json::Value {
+        let assets: Vec<serde_json::Value> = archive_asset_slugs()
+            .into_iter()
+            .map(|(slug, _)| serde_json::json!({ "name": format!("Godot_v{tag}_{slug}") }))
+            .collect();
+        serde_json::json!({ "tag_name": tag, "assets": assets })
+    }
+
+    #[test]
+    fn an_older_patch_release_does_not_end_paging() {
+        let mut page = vec![release("4.3-stable"), release("3.6-stable"), release("4.2.2-stable")];
+        page.resize(RELEASES_PER_PAGE, release("4.3-rc3"));
+        let mut releases = vec![];
+
+        assert!(collect_release_page(&page, &mut releases), "the next page was not requested");
+        assert!(releases.iter().any(|r| r.tag == "4.2.2-stable"));
+        assert!(releases.iter().all(|r| r.tag != "3.6-stable"));
+    }
+
+    #[test]
+    fn a_short_page_ends_paging() {
+        assert!(!collect_release_page(&[release("4.1-stable")], &mut vec![]));
+    }
+
+    #[test]
+    fn a_list_cached_by_the_old_paging_is_refreshed_at_once() {
+        let file = std::env::temp_dir().join(format!("godothub-releases-{}.json", uuid::Uuid::new_v4()));
+        let old = serde_json::json!({ "fetched_at": 1700000000, "asset_target": asset_target(), "releases": [] });
+        fs::write(&file, old.to_string()).unwrap();
+        let fetched_at = |source| read_cache_file(&file, source).map(|(_, at)| at);
+        assert_eq!(fetched_at("github"), Some(0));
+        // The archive list was never cut short, and fetching it again takes hundreds of requests.
+        assert_eq!(fetched_at("archive"), Some(1700000000));
+        let _ = fs::remove_file(&file);
+
+        let written = serde_json::to_string(&new_releases_cache(&[])).unwrap();
+        let current: ReleasesCache = serde_json::from_str(&written).unwrap();
+        assert_eq!(cache_fetched_at(&current, "github"), current.fetched_at);
     }
 }

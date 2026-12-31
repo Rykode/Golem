@@ -242,7 +242,13 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
       ..add(
         AppSignals.on(openConsoleSignal).listen((signal) {
           final request = ConsoleRequest.from(signal.detail);
-          if (request != null) _openConsole(request.id, name: request.name, exportRun: request.exportRun);
+          if (request == null) return;
+          // Rust numbers the new run from 0 again, so nothing of the last one can be kept, least of all `done`.
+          if (request.newRun) {
+            _states[request.id] = ConsoleTabState(name: request.name ?? request.id);
+            _pollFailures = 0;
+          }
+          _openConsole(request.id, name: request.name, exportRun: request.exportRun);
         }),
       );
   }
@@ -341,7 +347,8 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
           exportRun = tracked;
         }
       }
-      if (!mounted || _activeId != id || !_open) return;
+      // A tab that changed while this was in flight (a new run, a cleared log) makes the answer stale; the next poll asks again.
+      if (!mounted || _activeId != id || !_open || !identical(_states[id], current)) return;
       final existing = _states[id];
       final nextSeq = snapshot.nextSeq.toInt();
       final restarted = existing != null && nextSeq < existing.nextSeq;
@@ -374,7 +381,9 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
       // One failed poll is usually transient; only give up after several in a row.
       if (++_pollFailures >= _maxPollFailures && mounted && _activeId == id) {
         _pollFailures = 0;
-        if (!await _stillRunning(id) && mounted) _patch(id, (s) => s.copyWith(running: false, done: true));
+        if (!await _stillRunning(id) && mounted && identical(_states[id], current)) {
+          _patch(id, (s) => s.copyWith(running: false, done: true));
+        }
       }
     } finally {
       _fetching = false;

@@ -448,6 +448,20 @@ mod tests {
         assert!(get(&server, "GET", "/ENV~1").starts_with("HTTP/1.1 404 "));
     }
 
+    /// Waits until the port can be bound again. A process that another test is
+    /// starting can hold a copy of the closed listener for a moment. Binding,
+    /// not connecting: a connection would wake a server that was never woken.
+    fn closes(port: u16) -> bool {
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        while TcpListener::bind(("127.0.0.1", port)).is_err() {
+            if std::time::Instant::now() > deadline {
+                return false;
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        true
+    }
+
     #[test]
     fn keeps_one_server_and_stops_the_previous_one() {
         let fixture = Fixture::new();
@@ -467,10 +481,10 @@ mod tests {
         assert!(!serves(&folder, "My Game.html"));
         // The system may hand the freed port straight back.
         if port(&first) != port(&second) {
-            assert!(TcpStream::connect(("127.0.0.1", port(&first))).is_err());
+            assert!(closes(port(&first)));
         }
         stop();
         assert!(!serves(&folder.join("sub"), "a.txt"));
-        assert!(TcpStream::connect(("127.0.0.1", port(&second))).is_err());
+        assert!(closes(port(&second)));
     }
 }

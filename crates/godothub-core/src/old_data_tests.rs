@@ -28,7 +28,7 @@ struct OldData {
 
 impl Drop for OldData {
     fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.root);
+        self.clean();
     }
 }
 
@@ -51,7 +51,7 @@ fn start(version: &str) -> OldData {
     let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../dev/fixtures/old-data").join(version);
     static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let run = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let root = std::env::temp_dir().join(format!("godothub-old-data-{version}-{}-{run}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("godothub-old-data-{version}-{run}-{}", uuid::Uuid::new_v4()));
     let _ = std::fs::remove_dir_all(&root);
     let root_text = root.to_string_lossy().replace('\\', "/");
     copy_fixture(&fixture, &root, &root_text);
@@ -63,6 +63,17 @@ fn start(version: &str) -> OldData {
 }
 
 impl OldData {
+    /// The folder name, unique to this run, that marks what the test left anywhere.
+    fn tag(&self) -> String {
+        self.root.file_name().unwrap().to_string_lossy().into_owned()
+    }
+
+    fn clean(&self) {
+        #[cfg(windows)]
+        crate::test_support::purge_binned(&self.tag());
+        let _ = std::fs::remove_dir_all(&self.root);
+    }
+
     fn data(&self) -> PathBuf {
         self.root.join("Ryko.GodotHub")
     }
@@ -126,6 +137,11 @@ fn first_public_release_v0_5_0() {
     assert_eq!(platformer.name, "Platformer Starter");
     assert!(Path::new(&platformer.path).join("project.godot").is_file(), "{}", platformer.path);
     assert!(!old.data().join("templates").exists());
+    #[cfg(windows)]
+    {
+        old.clean();
+        assert!(crate::test_support::binned_under(&old.tag()).is_empty(), "the test left files in the Recycle Bin");
+    }
 }
 
 #[test]
@@ -201,4 +217,9 @@ fn deleting_the_active_workspace_leaves_the_remaining_one_working() {
     rt.block_on(crate::scan::scan_for_projects_with_info(old.app.clone(), settings.project_scan_dirs.clone(), settings.scan_depth))
         .unwrap();
     assert!(!old.data().join("workspaces").join(JAMS).exists(), "the deleted workspace folder came back");
+    #[cfg(windows)]
+    {
+        old.clean();
+        assert!(crate::test_support::binned_under(&old.tag()).is_empty(), "the test left files in the Recycle Bin");
+    }
 }

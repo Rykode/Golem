@@ -1152,8 +1152,8 @@ class Translations$common$en_US {
 	/// en-US: 'Delete Template?'
 	String get template_delete_title => 'Delete Template?';
 
-	/// en-US: '"{{name}}" will be permanently removed.'
-	String get template_delete_desc => '"{{name}}" will be permanently removed.';
+	/// en-US: '"{{name}}" will be removed from your templates. A folder it came from in your template folder is kept.'
+	String get template_delete_desc => '"{{name}}" will be removed from your templates. A folder it came from in your template folder is kept.';
 
 	/// en-US: 'Local templates'
 	String get templates_tab_local => 'Local templates';
@@ -3101,6 +3101,12 @@ class Translations$common$en_US {
 
 	/// en-US: 'Clear selection'
 	String get asset_install_select_none => 'Clear selection';
+
+	/// en-US: 'Kept your existing files in {{target}}: {{files}}'
+	String get asset_kept_files => 'Kept your existing files in {{target}}: {{files}}';
+
+	/// en-US: 'Kept your existing files in {{target}}: {{files}} and {{count}} more'
+	String get asset_kept_files_more => 'Kept your existing files in {{target}}: {{files}} and {{count}} more';
 
 	/// en-US: 'Hide installed'
 	String get templates_hide_installed => 'Hide installed';
@@ -6108,8 +6114,8 @@ class Translations$settings$en_US {
 	/// en-US: 'Workspaces'
 	String get restore_modal_workspace_list => 'Workspaces';
 
-	/// en-US: 'This will overwrite your current settings and workspace data. You'll need to restart the app to apply changes.'
-	String get restore_modal_warning => 'This will overwrite your current settings and workspace data. You\'ll need to restart the app to apply changes.';
+	/// en-US: 'This overwrites the settings and data of the workspaces in the backup. Other workspaces are kept. You'll need to restart the app to apply changes.'
+	String get restore_modal_warning => 'This overwrites the settings and data of the workspaces in the backup. Other workspaces are kept. You\'ll need to restart the app to apply changes.';
 
 	/// en-US: 'Apply & Restart'
 	String get restore_modal_apply_btn => 'Apply & Restart';
@@ -6564,11 +6570,11 @@ class Translations$settings$en_US {
 	/// en-US: 'Importing replaces your current settings with the ones in this file.'
 	String get data_import_settings_confirm => 'Importing replaces your current settings with the ones in this file.';
 
-	/// en-US: 'Restoring replaces this workspace's settings, projects and categories with the backup.'
-	String get data_import_workspace_confirm => 'Restoring replaces this workspace\'s settings, projects and categories with the backup.';
+	/// en-US: 'Restoring replaces this workspace's settings, projects, categories and templates with the backup. Replaced templates go to the Recycle Bin.'
+	String get data_import_workspace_confirm => 'Restoring replaces this workspace\'s settings, projects, categories and templates with the backup. Replaced templates go to the Recycle Bin.';
 
-	/// en-US: 'Restoring replaces all settings, workspaces, projects and categories with the backup. Workspaces that are not in the backup are removed.'
-	String get data_import_app_confirm => 'Restoring replaces all settings, workspaces, projects and categories with the backup. Workspaces that are not in the backup are removed.';
+	/// en-US: 'Restoring replaces the settings, projects, categories and templates of each workspace in the backup. Workspaces that are not in the backup are kept. Replaced templates go to the Recycle Bin.'
+	String get data_import_app_confirm => 'Restoring replaces the settings, projects, categories and templates of each workspace in the backup. Workspaces that are not in the backup are kept. Replaced templates go to the Recycle Bin.';
 
 	/// en-US: 'Importing…'
 	String get importing => 'Importing…';
@@ -8787,7 +8793,7 @@ extension on Translations {
 			'common.changelog_draft_none' => 'No commits found in this range.',
 			'common.template_search_placeholder' => 'Search templates…',
 			'common.template_delete_title' => 'Delete Template?',
-			'common.template_delete_desc' => '"{{name}}" will be permanently removed.',
+			'common.template_delete_desc' => '"{{name}}" will be removed from your templates. A folder it came from in your template folder is kept.',
 			'common.templates_tab_local' => 'Local templates',
 			'common.templates_tab_asset' => 'Asset Library',
 			'common.asset_search_placeholder' => 'Search assets…',
@@ -9710,6 +9716,8 @@ extension on Translations {
 			'common.asset_install_target_done' => 'Installed',
 			'common.asset_install_select_all' => 'Select all',
 			'common.asset_install_select_none' => 'Clear selection',
+			'common.asset_kept_files' => 'Kept your existing files in {{target}}: {{files}}',
+			'common.asset_kept_files_more' => 'Kept your existing files in {{target}}: {{files}} and {{count}} more',
 			'common.templates_hide_installed' => 'Hide installed',
 			'common.template_update_available' => 'Update: {{version}}',
 			'common.template_update_tip' => 'Installed {{installed}}, the Asset Library has {{latest}}.',
@@ -10685,7 +10693,7 @@ extension on Translations {
 			'settings.restore_modal_project_scan_dirs' => '{{count}} project scan folder(s) will be restored',
 			'settings.restore_modal_version_scan_dirs' => '{{count}} Godot version folder(s) will be restored',
 			'settings.restore_modal_workspace_list' => 'Workspaces',
-			'settings.restore_modal_warning' => 'This will overwrite your current settings and workspace data. You\'ll need to restart the app to apply changes.',
+			'settings.restore_modal_warning' => 'This overwrites the settings and data of the workspaces in the backup. Other workspaces are kept. You\'ll need to restart the app to apply changes.',
 			'settings.restore_modal_apply_btn' => 'Apply & Restart',
 			'settings.restore_modal_done_title' => 'Backup restored',
 			'settings.restore_modal_done_hint' => 'Click the button below to restart and apply all changes.',
@@ -10835,8 +10843,8 @@ extension on Translations {
 			'settings.tag_no_comma' => 'Tags cannot contain commas.',
 			'settings.data_import_confirm_title' => 'Replace current data?',
 			'settings.data_import_settings_confirm' => 'Importing replaces your current settings with the ones in this file.',
-			'settings.data_import_workspace_confirm' => 'Restoring replaces this workspace\'s settings, projects and categories with the backup.',
-			'settings.data_import_app_confirm' => 'Restoring replaces all settings, workspaces, projects and categories with the backup. Workspaces that are not in the backup are removed.',
+			'settings.data_import_workspace_confirm' => 'Restoring replaces this workspace\'s settings, projects, categories and templates with the backup. Replaced templates go to the Recycle Bin.',
+			'settings.data_import_app_confirm' => 'Restoring replaces the settings, projects, categories and templates of each workspace in the backup. Workspaces that are not in the backup are kept. Replaced templates go to the Recycle Bin.',
 			'settings.importing' => 'Importing…',
 			'settings.git_disconnect_confirm_title' => 'Disconnect this account?',
 			'settings.git_disconnect_confirm_desc' => 'You will need to sign in again before you can push or pull with it.',

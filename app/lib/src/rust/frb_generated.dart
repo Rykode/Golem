@@ -1262,7 +1262,7 @@ abstract class RustLibApi extends BaseApi {
     required ProjectUpdate updates,
   });
 
-  Future<void> crateApiAddonsUpdateProjectAddon({
+  Future<List<String>> crateApiAddonsUpdateProjectAddon({
     required String id,
     required String folder,
     required String assetId,
@@ -11085,7 +11085,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<void> crateApiAddonsUpdateProjectAddon({
+  Future<List<String>> crateApiAddonsUpdateProjectAddon({
     required String id,
     required String folder,
     required String assetId,
@@ -11105,7 +11105,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
         },
         codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
+          decodeSuccessData: sse_decode_list_String,
           decodeErrorData: sse_decode_core_error,
         ),
         constMeta: kCrateApiAddonsUpdateProjectAddonConstMeta,
@@ -13085,8 +13085,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   InstallAssetResult dco_decode_install_asset_result(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return InstallAssetResult(
       assetId: dco_decode_String(arr[0]),
       title: dco_decode_String(arr[1]),
@@ -13094,6 +13094,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       targetName: dco_decode_String(arr[3]),
       path: dco_decode_String(arr[4]),
       addonFolders: dco_decode_list_String(arr[5]),
+      keptFiles: dco_decode_list_String(arr[6]),
     );
   }
 
@@ -17393,6 +17394,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_targetName = sse_decode_String(deserializer);
     var var_path = sse_decode_String(deserializer);
     var var_addonFolders = sse_decode_list_String(deserializer);
+    var var_keptFiles = sse_decode_list_String(deserializer);
     return InstallAssetResult(
       assetId: var_assetId,
       title: var_title,
@@ -17400,6 +17402,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       targetName: var_targetName,
       path: var_path,
       addonFolders: var_addonFolders,
+      keptFiles: var_keptFiles,
     );
   }
 
@@ -22252,6 +22255,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.targetName, serializer);
     sse_encode_String(self.path, serializer);
     sse_encode_list_String(self.addonFolders, serializer);
+    sse_encode_list_String(self.keptFiles, serializer);
   }
 
   @protected

@@ -111,6 +111,20 @@ pub(crate) fn record_install(
     });
 }
 
+/// The addon folders an earlier install of this asset put in the project.
+pub(crate) fn recorded_folders(app: &AppHandle, dir: &Path, asset_id: &str) -> Vec<String> {
+    sources_for(app, dir)
+        .into_iter()
+        .filter(|(_, source)| source.asset_id == asset_id)
+        .map(|(folder, _)| folder)
+        .collect()
+}
+
+/// Godot Asset Store installs are recorded too, but the Asset Library cannot be asked about them.
+fn from_store(asset_id: &str) -> bool {
+    asset_id.starts_with("store:")
+}
+
 fn project_dir(app: &AppHandle, id: &str) -> Result<(crate::models::Project, PathBuf), String> {
     let project = crate::projects::read_projects(app)
         .into_iter()
@@ -156,7 +170,8 @@ fn inventory(root: &Path, sources: &HashMap<String, AddonSource>) -> Vec<Project
                 version: first(&fields, "version"),
                 has_plugin: cfg.is_file(),
                 enabled: enabled.contains(&format!("res://addons/{folder}/plugin.cfg")),
-                asset_id: sources.get(&folder).map(|s| s.asset_id.clone()),
+                // A store id means nothing to the Asset Library, which is what this id is used with.
+                asset_id: sources.get(&folder).map(|s| s.asset_id.clone()).filter(|id| !from_store(id)),
                 folder,
             }
         })
@@ -272,6 +287,7 @@ pub async fn check_addon_updates(app: AppHandle, id: String) -> Result<Vec<Addon
             let godot = godot.clone();
             async move {
                 let (asset_id, matched_by) = match &source {
+                    Some(s) if from_store(&s.asset_id) => return None,
                     Some(s) => (s.asset_id.clone(), "install"),
                     None => (find_by_name(&http, &addon.name, godot.as_deref()).await.ok()??, "name"),
                 };
@@ -400,6 +416,7 @@ async fn check_projects(scanned: Vec<ScannedProject>, library: &impl Library) ->
     for project in &scanned {
         for (addon, source) in &project.addons {
             match source {
+                Some(source) if from_store(&source.asset_id) => {}
                 Some(source) => {
                     ids.insert(source.asset_id.clone());
                 }
@@ -435,7 +452,7 @@ async fn check_projects(scanned: Vec<ScannedProject>, library: &impl Library) ->
                 .iter()
                 .map(|(addon, source)| {
                     let (asset_id, failed) = match source {
-                        Some(source) => (Some(source.asset_id.clone()), false),
+                        Some(source) => (Some(source.asset_id.clone()).filter(|id| !from_store(id)), false),
                         None => match matches.get(&scanned.name_key(addon)) {
                             Some(Ok(id)) => (id.clone(), false),
                             Some(Err(())) => (None, true),
@@ -509,24 +526,25 @@ fn restore(backup: &Path, target: &Path) -> Result<(), String> {
     fs::rename(backup, target).map_err(|e| e.to_string())
 }
 
-/// Appends how the old addon fared once a failed update was rolled back, so the message
-/// never claims the old version was kept when it was not.
-fn rolled_back(failure: String, restored: Result<(), String>, backup: &Path) -> String {
-    match restored {
-        Ok(()) => format!("{failure}, so the old version was kept"),
-        Err(e) => format!(
-            "{failure}. The old version could not be put back ({e}); it is still at {}",
-            backup.display()
-        ),
-    }
-}
-
 pub async fn update_project_addon(
     app: AppHandle,
     id: String,
     folder: String,
     asset_id: String,
-) -> Result<(), String> {
+) -> Result<Vec<String>, String> {
+    let http = crate::http::client()?;
+    let detail = fetch_detail(&http, &asset_id).await;
+    update_addon_from(app, id, folder, asset_id, detail).await
+}
+
+/// The update once the library has been asked for the new release.
+async fn update_addon_from(
+    app: AppHandle,
+    id: String,
+    folder: String,
+    asset_id: String,
+    detail: Option<AssetDetail>,
+) -> Result<Vec<String>, String> {
     if folder.is_empty() || folder.contains(['/', '\\']) || folder.starts_with('.') {
         return Err("Invalid addon folder".into());
     }
@@ -541,24 +559,22 @@ pub async fn update_project_addon(
     }
     let folders = replaced_folders(&addons, &folder, &asset_id, &sources_for(&app, &dir));
     move_aside(&addons, &folders)?;
-    let installed = crate::asset_library::install_asset(app.clone(), asset_id, Some(id), None).await;
-    let (downloaded, failure) = match installed {
-        Ok(result) if result.addon_folders.contains(&folder) && addons.join(&folder).is_dir() => (result.addon_folders, None),
-        // The install already recorded what it did contain, so those folders stay new to match.
-        Ok(result) => (result.addon_folders, Some((format!("The new download does not contain addons/{folder}"), true))),
-        Err(error) => (Vec::new(), Some((error, false))),
+    let installed = crate::asset_library::install_update(&app, &asset_id, detail, &project.name, &dir, &folder).await;
+    let (downloaded, outcome) = match installed {
+        Ok(result) => (result.addon_folders, Ok(result.kept_files)),
+        Err(error) => (Vec::new(), Err(error)),
     };
     let restored = settle_backups(&addons, &folders, &downloaded, |backup| {
-        if trash::delete(backup).is_err() {
-            let _ = crate::templates::remove_dir_force(backup);
-        }
+        discard_backup(backup, |path| trash::delete(path).map_err(|e| e.to_string()))
     });
-    match (failure, restored) {
-        (None, Ok(())) => Ok(()),
-        (None, Err((e, backup))) => Err(format!("An addon folder could not be put back ({e}); it is still at {}", backup.display())),
-        (Some((error, false)), Ok(())) => Err(error),
-        (Some((error, _)), Ok(())) => Err(rolled_back(error, Ok(()), &addons)),
-        (Some((error, _)), Err((e, backup))) => Err(rolled_back(error, Err(e), &backup)),
+    match (outcome, restored) {
+        (Ok(kept), Ok(())) => Ok(kept),
+        (Err(error), Ok(())) => Err(format!("{error}. The old version of the addon was kept")),
+        (Ok(_), Err((e, backup))) => Err(format!("An addon folder could not be put back ({e}); it is still at {}", backup.display())),
+        (Err(error), Err((e, backup))) => Err(format!(
+            "{error}. The old version could not be put back ({e}); it is still at {}",
+            backup.display()
+        )),
     }
 }
 
@@ -593,6 +609,18 @@ fn move_aside(addons: &Path, folders: &[String]) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// Sends the replaced copy of an addon to the Recycle Bin. When that fails it stays on disk,
+/// renamed so that it does not count as an interrupted update.
+fn discard_backup(backup: &Path, recycle: impl Fn(&Path) -> Result<(), String>) {
+    let Err(error) = recycle(backup) else {
+        return;
+    };
+    let name = backup.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let kept = backup.with_file_name(format!("{}-old-{}", name.trim_end_matches("-update"), uuid::Uuid::new_v4().simple()));
+    let kept = if fs::rename(backup, &kept).is_ok() { kept } else { backup.to_path_buf() };
+    eprintln!("Old addon files kept at {}: {error}", kept.display());
 }
 
 /// Discards the old copy of each folder the download replaced and puts the others back.
@@ -760,6 +788,90 @@ mod tests {
         assert!(!backup_path(&addons, "core").exists() && !backup_path(&addons, "extra").exists());
         let _ = fs::remove_dir_all(&root);
     }
+
+    fn newer(t: &crate::test_support::TestApp, url: &str, files: &[(&str, &str)]) -> Option<AssetDetail> {
+        t.archive(url, files);
+        Some(AssetDetail {
+            asset_id: "7".into(),
+            title: "Tool".into(),
+            download_url: Some(url.into()),
+            ..Default::default()
+        })
+    }
+
+    async fn update(t: &crate::test_support::TestApp, detail: Option<AssetDetail>) -> Result<Vec<String>, String> {
+        update_addon_from(t.app.clone(), "game".into(), "tool".into(), "7".into(), detail).await
+    }
+
+    fn read(path: PathBuf) -> String {
+        fs::read_to_string(path).unwrap_or_else(|_| "<missing>".into())
+    }
+
+    #[tokio::test]
+    async fn an_update_without_the_addon_changes_nothing() {
+        let t = crate::test_support::TestApp::new();
+        let dir = t.project("game", &[("addons/tool/tool.gd", "old")]);
+        let detail = newer(&t, "https://assets.test/renamed.zip", &[("addons/renamed/tool.gd", "new"), ("loose.txt", "new")]);
+        let error = update(&t, detail).await.unwrap_err();
+        assert_eq!(error, "The new download does not contain addons/tool. The old version of the addon was kept");
+        assert_eq!(read(dir.join("addons/tool/tool.gd")), "old");
+        assert!(!dir.join("loose.txt").exists(), "a file from the rejected download stayed");
+        assert!(!dir.join("addons/renamed").exists(), "a folder from the rejected download stayed");
+    }
+
+    #[tokio::test]
+    async fn an_update_that_fails_part_way_changes_nothing() {
+        let t = crate::test_support::TestApp::new();
+        let dir = t.project("game", &[("addons/tool/tool.gd", "old"), ("zz", "mine")]);
+        let detail = newer(&t, "https://assets.test/broken.zip", &[("addons/tool/tool.gd", "new"), ("aa.txt", "new"), ("zz/inner.txt", "new")]);
+        let error = update(&t, detail).await.unwrap_err();
+        assert!(error.starts_with("Could not install zz"), "{error}");
+        assert!(error.ends_with("The old version of the addon was kept"), "{error}");
+        assert_eq!(read(dir.join("addons/tool/tool.gd")), "old");
+        assert!(!dir.join("aa.txt").exists(), "a file written before the failure is still there");
+    }
+
+    #[tokio::test]
+    async fn an_update_replaces_the_addon_and_keeps_the_projects_other_files() {
+        let t = crate::test_support::TestApp::new();
+        let dir = t.project("game", &[("addons/tool/tool.gd", "old"), ("demo/demo.gd", "mine")]);
+        let detail = newer(&t, "https://assets.test/next.zip", &[("addons/tool/tool.gd", "new"), ("demo/demo.gd", "new")]);
+        assert_eq!(update(&t, detail).await.unwrap(), ["demo/demo.gd"]);
+        assert_eq!(read(dir.join("addons/tool/tool.gd")), "new");
+        assert_eq!(read(dir.join("demo/demo.gd")), "mine");
+    }
+
+    #[test]
+    fn an_old_addon_that_cannot_be_recycled_is_kept() {
+        let t = crate::test_support::TestApp::new();
+        let dir = t.project("game", &[("addons/tool/tool.gd", "old")]);
+        let addons = dir.join("addons");
+        let folders = vec!["tool".to_string()];
+        move_aside(&addons, &folders).unwrap();
+        discard_backup(&backup_path(&addons, "tool"), |_| Err("no Recycle Bin here".into()));
+        let kept: Vec<_> = fs::read_dir(&addons).unwrap().flatten().filter(|e| e.path().join("tool.gd").is_file()).collect();
+        assert_eq!(kept.len(), 1, "the old addon was deleted");
+        assert!(kept[0].file_name().to_string_lossy().starts_with('.'), "the kept copy must not look like an addon");
+        fs::create_dir_all(addons.join("tool")).unwrap();
+        move_aside(&addons, &folders).expect("the kept copy must not block the next update");
+    }
+
+    #[tokio::test]
+    async fn store_addons_are_not_looked_up_in_the_library() {
+        let t = crate::test_support::TestApp::new();
+        let dir = t.project("game", &[("addons/tool/plugin.cfg", "[plugin]\nname=\"Cool Tool\"\nversion=\"1.0\"\n")]);
+        let mut sources = AddonSources::default();
+        sources.projects.entry(project_key(&dir)).or_default().insert("tool".into(), source("store:pub/tool", 1));
+        crate::persist::update_json::<AddonSources, _>(&sources_path(&t.app).unwrap(), |file| *file = sources).unwrap();
+        let library = FakeLibrary::default();
+        let checks = check_projects(scan_projects(&t.app), &library).await;
+        assert_eq!(checks[0].addons[0].status, "unknown");
+        assert_eq!(checks[0].addons[0].asset_id, None);
+        assert_eq!(inventory(&dir, &sources_for(&t.app, &dir))[0].asset_id, None, "a store install is not from the library");
+        assert!(library.searches.lock().unwrap().is_empty());
+        assert!(library.fetches.lock().unwrap().is_empty());
+    }
+
 
     #[tokio::test]
     async fn checks_every_project_asking_once_per_addon() {

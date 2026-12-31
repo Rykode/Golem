@@ -252,6 +252,68 @@ void main() {
     });
   });
 
+  group('during a rebase', () {
+    // git's stage 2 (NodeConflict.ours) is then the branch being rebased onto, and stage 3 (theirs) the user's own commit.
+    const swapped = NodeConflict(
+      path: 'Enemy',
+      key: 'health',
+      kind: ConflictKind.property,
+      ours: 'ONTO',
+      theirs: 'MINE',
+      base: '3',
+      oursRaw: 'ONTO',
+      theirsRaw: 'MINE',
+    );
+
+    Finder button(String label) => find.descendant(
+      of: find.byKey(const ValueKey('merge-conflict:merge:Enemy:health')),
+      matching: find.widgetWithText(GhButton, label),
+    );
+
+    Future<void> tapButton(WidgetTester tester, String label) async {
+      await tester.ensureVisible(button(label));
+      await tester.tap(button(label));
+      await base.settle(tester);
+    }
+
+    testWidgets('Ours is still the user side: its row, its button and the custom seed', (tester) async {
+      final repo = conflicted(merge([swapped]))..operation = OperationState.rebasing;
+      await pump(tester, repo);
+      await openResolver(tester);
+      expect(textOf(tester, 'merge:Enemy:health:ours-value'), 'MINE');
+      expect(textOf(tester, 'merge:Enemy:health:theirs-value'), 'ONTO');
+
+      await tapKey(tester, 'merge:Enemy:health:custom');
+      final field = find.byKey(const ValueKey('merge:Enemy:health:custom-input'));
+      expect(tester.widget<EditableText>(find.descendant(of: field, matching: find.byType(EditableText))).controller.text, 'MINE');
+
+      await tapButton(tester, g('scene_merge_ours'));
+      expect(textOf(tester, 'merge:Enemy:health:result'), 'MINE');
+      await tapKey(tester, 'merge-apply');
+      expect(repo.sceneMergeApplied['level.tscn']!.single.choice, MergeChoice.theirs, reason: 'the user commit is stage 3');
+      await base.drainToasts(tester);
+    });
+
+    testWidgets('Theirs is the branch rebased onto', (tester) async {
+      final repo = conflicted(merge([swapped]))..operation = OperationState.rebasing;
+      await pump(tester, repo);
+      await openResolver(tester);
+      await tapButton(tester, g('scene_merge_theirs'));
+      expect(textOf(tester, 'merge:Enemy:health:result'), 'ONTO');
+      await tapKey(tester, 'merge-apply');
+      expect(repo.sceneMergeApplied['level.tscn']!.single.choice, MergeChoice.ours, reason: 'the onto branch is stage 2');
+      await base.drainToasts(tester);
+    });
+
+    testWidgets('a parse error names the side the same way', (tester) async {
+      final repo = conflicted(merge(const [], changes: const [], fallback: 'ours: line 3: unterminated header'))
+        ..operation = OperationState.rebasing;
+      await pump(tester, repo);
+      await openResolver(tester);
+      expect(find.text('theirs: line 3: unterminated header'), findsOneWidget);
+    });
+  });
+
   group('layout', () {
     for (final c in [
       (name: 'width 280', scale: 1.0, dir: TextDirection.ltr),

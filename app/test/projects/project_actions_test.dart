@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -1104,6 +1105,120 @@ void main() {
       expect(find.text('Demo · Windows'), findsOneWidget);
       expect(find.text('Export failed hard'), findsOneWidget);
       expect(find.text('C:/out/demo.exe'), findsOneWidget);
+    });
+
+    // A tool keeps its id across runs, and Rust starts each run with an empty buffer numbered from 0 again.
+    Future<void> rerunTool(WidgetTester tester, {required bool firstFinished}) async {
+      var output = ['old 1', 'old 2', 'old 3'];
+      var running = true;
+      rust
+        ..on('crateApiProjectsListRunningProjects', () async => <RunningProjectInfo>[])
+        ..on(
+          'crateApiConsoleGetProjectConsole',
+          ({required String id, BigInt? since}) async => ConsoleSnapshot(
+            id: id,
+            lines: [
+              for (var i = (since ?? BigInt.zero).toInt(); i < output.length; i++)
+                ConsoleLine(seq: BigInt.from(i), stream: ConsoleStream.stdout, text: output[i]),
+            ],
+            nextSeq: BigInt.from(output.length),
+            running: running,
+            exitCode: running ? null : 0,
+            restored: false,
+          ),
+        );
+      await pumpHost(tester, body: const ProjectConsoleWindow());
+      requestOpenConsole('tool:p1:lint', name: 'Lint', newRun: true);
+      await settle(tester);
+      expect(find.text('old 1'), findsOneWidget);
+      if (firstFinished) {
+        running = false;
+        await settle(tester);
+        expect(find.text(ghTr('running')), findsNothing);
+      }
+
+      output = ['new 1', 'new 2', 'new 3', 'new 4', 'new 5'];
+      running = true;
+      requestOpenConsole('tool:p1:lint', name: 'Lint', newRun: true);
+      await settle(tester);
+    }
+
+    for (final firstFinished in [true, false]) {
+      testWidgets('running a tool again shows the whole new run, previous one ${firstFinished ? 'finished' : 'still tracked'}', (
+        tester,
+      ) async {
+        await rerunTool(tester, firstFinished: firstFinished);
+        for (var i = 1; i <= 5; i++) {
+          expect(find.text('new $i'), findsOneWidget);
+        }
+        expect(find.text('old 1'), findsNothing);
+        expect(find.text(ghTr('running')), findsOneWidget);
+      });
+    }
+
+    testWidgets('an answer about the previous run that arrives late is dropped', (tester) async {
+      final late = Completer<ConsoleSnapshot>();
+      var calls = 0;
+      ConsoleSnapshot snapshot(String id, List<String> output, int since, {required bool running}) => ConsoleSnapshot(
+        id: id,
+        lines: [
+          for (var i = since; i < output.length; i++) ConsoleLine(seq: BigInt.from(i), stream: ConsoleStream.stdout, text: output[i]),
+        ],
+        nextSeq: BigInt.from(output.length),
+        running: running,
+        exitCode: running ? null : 0,
+        restored: false,
+      );
+      rust
+        ..on('crateApiProjectsListRunningProjects', () async => <RunningProjectInfo>[])
+        ..on('crateApiConsoleGetProjectConsole', ({required String id, BigInt? since}) {
+          if (++calls == 1) return late.future;
+          return Future.value(snapshot(id, ['new 1', 'new 2'], (since ?? BigInt.zero).toInt(), running: true));
+        });
+      await pumpHost(tester, body: const ProjectConsoleWindow());
+      requestOpenConsole('tool:p1:lint', name: 'Lint', newRun: true);
+      await settle(tester);
+      requestOpenConsole('tool:p1:lint', name: 'Lint', newRun: true);
+      await tester.pump();
+      late.complete(snapshot('tool:p1:lint', ['old 1', 'old 2', 'old 3'], 0, running: false));
+      await settle(tester);
+      expect(find.text('old 1'), findsNothing);
+      expect(find.text('new 1'), findsOneWidget);
+      expect(find.text('new 2'), findsOneWidget);
+    });
+
+    testWidgets('giving up on the previous run does not mark the new one done', (tester) async {
+      final stillRunning = Completer<List<RunningProjectInfo>>();
+      var failures = 0;
+      var failing = true;
+      rust
+        ..on('crateApiProjectsListRunningProjects', () => failures >= 5 ? stillRunning.future : Future.value(<RunningProjectInfo>[]))
+        ..on('crateApiConsoleGetProjectConsole', ({required String id, BigInt? since}) async {
+          if (failing) {
+            failures++;
+            throw 'bridge error';
+          }
+          return ConsoleSnapshot(
+            id: id,
+            lines: [if ((since ?? BigInt.zero) == BigInt.zero) ConsoleLine(seq: BigInt.zero, stream: ConsoleStream.stdout, text: 'new 1')],
+            nextSeq: BigInt.one,
+            running: true,
+            restored: false,
+          );
+        });
+      await pumpHost(tester, body: const ProjectConsoleWindow());
+      requestOpenConsole('tool:p1:lint', name: 'Lint', newRun: true);
+      for (var i = 0; i < 10 && failures < 5; i++) {
+        await tester.pump(const Duration(milliseconds: consolePollMs));
+      }
+      expect(failures, 5);
+      failing = false;
+      requestOpenConsole('tool:p1:lint', name: 'Lint', newRun: true);
+      await tester.pump();
+      stillRunning.complete(const []);
+      await settle(tester);
+      expect(find.text('new 1'), findsOneWidget);
+      expect(find.text(ghTr('running')), findsOneWidget);
     });
   });
 

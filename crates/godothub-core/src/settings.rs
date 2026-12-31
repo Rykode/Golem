@@ -110,12 +110,13 @@ struct SettingsExport {
     project_totals: Option<Vec<ProjectTotalTime>>,
 }
 
-/// Machine-specific secrets and the pre-commit shell command never go into an
+/// Machine-specific secrets, executables and the pre-commit shell command never go into an
 /// exported file, which may be shared.
 pub(crate) fn sanitize_for_export(mut s: AppSettings) -> AppSettings {
     s.github_token = None;
     s.external_editor_path = None;
     s.git_precommit_command = String::new();
+    s.butler_path = None;
     s
 }
 
@@ -126,6 +127,8 @@ pub(crate) fn merge_imported_settings(imported: AppSettings, current: AppSetting
     merged.dismissed_project_paths = current.dismissed_project_paths;
     merged.github_token = current.github_token;
     merged.external_editor_path = current.external_editor_path;
+    // An executable that an itch upload runs.
+    merged.butler_path = current.butler_path;
     merged.git_precommit_command = current.git_precommit_command;
     // A shared file must not be able to switch command execution on either.
     merged.git_precommit_check = current.git_precommit_check;
@@ -203,6 +206,20 @@ pub fn reset_settings(app: AppHandle) -> Result<AppSettings, String> {
     };
     write_settings(&app, &reset).map_err(|e| e.to_string())?;
     Ok(reset)
+}
+
+#[cfg(test)]
+mod butler_tests {
+    use super::*;
+
+    #[test]
+    fn a_backup_cannot_choose_the_butler_executable() {
+        let theirs = AppSettings { butler_path: Some("theirs.exe".into()), ..AppSettings::default() };
+        let mine = AppSettings { butler_path: Some("mine.exe".into()), ..AppSettings::default() };
+        assert_eq!(sanitize_for_export(theirs.clone()).butler_path, None);
+        assert_eq!(merge_imported_settings(theirs.clone(), mine).butler_path.as_deref(), Some("mine.exe"));
+        assert_eq!(merge_imported_settings(theirs, AppSettings::default()).butler_path, None);
+    }
 }
 
 #[cfg(test)]

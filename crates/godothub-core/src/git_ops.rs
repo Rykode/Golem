@@ -353,7 +353,10 @@ fn undo_entry(
         "--keep"
     };
     let reset = git_env(path, &["reset", mode, &target], env)?;
-    if !reset.status.success() {
+    // `--keep` refuses after a mixed reset: the files it moved now differ from the index although they are the target's.
+    if !reset.status.success()
+        && !(action == ReflogAction::Reset && move_back_without_writing(path, &target, env)?)
+    {
         let detail = git_helpers::output_stderr(&reset).trim().to_string();
         return Err(
             format!("Couldn't undo, your changes were left alone. {detail}")
@@ -365,6 +368,74 @@ fn undo_entry(
         hash: target,
         action,
     })
+}
+
+/// Moves HEAD and the index to `target` without writing a single file. Only when every path that differs between
+/// HEAD and `target` already holds the target's content in the work tree and nothing else is staged on it;
+/// otherwise `Ok(false)` and nothing is touched. Staged changes to other paths stay staged.
+fn move_back_without_writing(
+    path: &str,
+    target: &str,
+    env: &[(&str, &str)],
+) -> Result<bool, String> {
+    let ctx = repo_ctx(path, env)?;
+    let list = |args: &[&str], env: &[(&str, &str)]| -> Result<Vec<String>, String> {
+        let out = git_env(&ctx.top, args, env)?;
+        if !out.status.success() {
+            return Err(failure(&out, "Couldn't compare the files"));
+        }
+        Ok(String::from_utf8_lossy(&out.stdout)
+            .split('\0')
+            .filter(|p| !p.is_empty())
+            .map(str::to_string)
+            .collect())
+    };
+    if !unmerged_anywhere(&ctx.top, env)?.is_empty() {
+        return Ok(false);
+    }
+    let changed = list(&["diff-tree", "-r", "--no-renames", "--name-only", "-z", "HEAD", target], env)?;
+    let staged = list(&["diff-index", "--cached", "--no-renames", "--name-only", "-z", "HEAD"], env)?;
+    let not_target = list(&["diff-index", "--cached", "--no-renames", "--name-only", "-z", target], env)?;
+    // `git reset -- foo` also resets `foo/...`, so staged paths below a moved path count as well.
+    let below = |p: &str| {
+        changed
+            .iter()
+            .any(|c| p.strip_prefix(c.as_str()).is_some_and(|rest| rest.starts_with('/')))
+    };
+    if staged
+        .iter()
+        .any(|p| not_target.contains(p) && (changed.contains(p) || below(p)))
+    {
+        return Ok(false);
+    }
+    // The work tree is compared with the target through a scratch index, so filters and line endings apply.
+    let index = TempIndex::new(&ctx.git_dir);
+    let mut scratch = env.to_vec();
+    scratch.push(("GIT_INDEX_FILE", index.0.as_str()));
+    list(&["read-tree", target], &scratch)?;
+    list(&["update-index", "-q", "--refresh"], &scratch)?;
+    let differs = list(&["diff-files", "--name-only", "-z"], &scratch)?;
+    let in_target = list(&["ls-tree", "-r", "--name-only", "-z", target], env)?;
+    let differs: std::collections::HashSet<&str> = differs.iter().map(String::as_str).collect();
+    let in_target: std::collections::HashSet<&str> = in_target.iter().map(String::as_str).collect();
+    let holds_target = changed.iter().all(|p| {
+        if in_target.contains(p.as_str()) {
+            !differs.contains(p.as_str())
+        } else {
+            std::fs::symlink_metadata(std::path::Path::new(&ctx.top).join(p)).is_err()
+        }
+    });
+    if !holds_target {
+        return Ok(false);
+    }
+    let literal = literal_env(env);
+    for group in chunks(&changed) {
+        let mut args = vec!["reset", "-q", target, "--"];
+        args.extend(group);
+        list(&args, &literal)?;
+    }
+    list(&["reset", "-q", "--soft", target], env)?;
+    Ok(true)
 }
 
 pub async fn git_reflog(path: String, limit: u32) -> Result<Vec<ReflogEntry>, String> {
@@ -600,6 +671,7 @@ fn c_quote(path: &str) -> String {
     out
 }
 
+#[derive(Clone)]
 struct TreeEntry {
     mode: String,
     sha: String,
@@ -652,6 +724,28 @@ fn index_entries(
         all.retain(|e| wanted.contains(e.path.as_str()));
     }
     Ok(all)
+}
+
+/// The "ours" version (stage 2) of the conflicted files among `files`.
+fn ours_entries(top: &str, files: &[String], env: &[(&str, &str)]) -> Result<Vec<TreeEntry>, String> {
+    let out = git_env(top, &["ls-files", "-u", "-z"], env)?;
+    if !out.status.success() {
+        return Err(failure(&out, "Couldn't read the conflicts"));
+    }
+    let wanted: std::collections::HashSet<&str> = files.iter().map(String::as_str).collect();
+    Ok(String::from_utf8_lossy(&out.stdout)
+        .split('\0')
+        .filter_map(|record| {
+            let (info, path) = record.split_once('\t')?;
+            let mut info = info.split(' ');
+            let (mode, sha, stage) = (info.next()?, info.next()?, info.next()?);
+            (stage == "2" && wanted.contains(path)).then(|| TreeEntry {
+                mode: mode.to_string(),
+                sha: sha.to_string(),
+                path: path.to_string(),
+            })
+        })
+        .collect())
 }
 
 /// A scratch index file next to the real one; removed when dropped. The real index is never read or written.
@@ -808,7 +902,12 @@ fn snapshot_entries(
     let files = entry_paths(entries);
     let index = index_entries(&ctx.top, &files, env)?;
     let work = worktree_entries(ctx, &files, &index, env)?;
-    let index_tree = write_tree(ctx, &index, env)?;
+    // A conflicted file has no unstaged entry to record. Ours is kept, so restoring does not stage its deletion.
+    let mut staged = index.clone();
+    if entries.iter().any(StatusEntry::unmerged) {
+        staged.extend(ours_entries(&ctx.top, &files, env)?);
+    }
+    let index_tree = write_tree(ctx, &staged, env)?;
     let work_tree = write_tree(ctx, &work, env)?;
     let cenv = commit_env(env);
     let out = git_env(
@@ -937,8 +1036,18 @@ fn chunks(paths: &[String]) -> Vec<Vec<&str>> {
     out
 }
 
+/// Whether a folder between `top` and `dir` (inclusive) is a link, which would lead outside the work tree.
+fn linked_folder_on_the_way(top: &str, dir: &std::path::Path) -> bool {
+    let mut walk = std::path::PathBuf::from(top);
+    dir.strip_prefix(top).unwrap_or(dir).components().any(|part| {
+        walk.push(part);
+        std::fs::symlink_metadata(&walk).is_ok_and(|m| m.is_symlink())
+    })
+}
+
 /// Removes a regular file or a symlink (never followed) and the folders it leaves empty. `Ok(true)`: it is gone
-/// (or already was). `Ok(false)`: it is something else (a folder, a device, a socket) and was left alone.
+/// (or already was). `Ok(false)`: it is something else (a folder, a device, a socket), or it is only reachable
+/// through a linked folder, and was left alone.
 #[cfg(test)]
 fn remove_with_empty_parents(top: &str, rel: &str) -> Result<bool, String> {
     remove_below(top, top, rel)
@@ -948,6 +1057,9 @@ fn remove_with_empty_parents(top: &str, rel: &str) -> Result<bool, String> {
 /// which may sit inside the repository), never `stop` itself.
 fn remove_below(top: &str, stop: &str, rel: &str) -> Result<bool, String> {
     let full = std::path::Path::new(top).join(rel);
+    if full.parent().is_some_and(|p| linked_folder_on_the_way(top, p)) {
+        return Ok(false);
+    }
     let meta = match std::fs::symlink_metadata(&full) {
         Ok(m) => m,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(true),
@@ -1306,8 +1418,7 @@ pub(crate) fn restore_snapshot(path: &str, id: &str, env: &[(&str, &str)]) -> Re
     let current: Vec<StatusEntry> = status_entries(&ctx.top, &[], env)?
         .into_iter()
         .filter(|e| {
-            !e.unmerged()
-                && !is_directory(&ctx, e)
+            !is_directory(&ctx, e)
                 && (wanted.contains(e.path.as_str())
                     || e.orig.as_deref().is_some_and(|o| wanted.contains(o)))
         })
@@ -1370,17 +1481,13 @@ fn write_restored_file(top: &str, rel: &str, mode: &str, bytes: &[u8]) -> Result
     let full = std::path::Path::new(top).join(rel);
     if let Some(parent) = full.parent() {
         // A symlinked folder on the way would send the write outside the work tree, so none is followed.
-        let mut walk = std::path::PathBuf::from(top);
-        let below = parent.strip_prefix(top).unwrap_or(parent);
-        for part in below.components() {
-            walk.push(part);
-            if std::fs::symlink_metadata(&walk).is_ok_and(|m| m.is_symlink()) {
-                return Err(format!("{rel}: a folder on the way is a link, so it was not written"));
-            }
+        if linked_folder_on_the_way(top, parent) {
+            return Err(format!("{rel}: a folder on the way is a link, so it was not written"));
         }
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
-    if std::fs::symlink_metadata(&full).is_ok_and(|m| m.is_symlink()) && mode != "120000" {
+    // A link already there is replaced, never written through.
+    if std::fs::symlink_metadata(&full).is_ok_and(|m| m.is_symlink()) {
         std::fs::remove_file(&full).or_else(|_| std::fs::remove_dir(&full)).map_err(|e| format!("{rel}: {e}"))?;
     }
     #[cfg(unix)]
@@ -1388,6 +1495,21 @@ fn write_restored_file(top: &str, rel: &str, mode: &str, bytes: &[u8]) -> Result
         let _ = std::fs::remove_file(&full);
         let target = String::from_utf8_lossy(bytes).to_string();
         return std::os::unix::fs::symlink(target, &full).map_err(|e| e.to_string());
+    }
+    #[cfg(windows)]
+    if mode == "120000" {
+        let target = String::from_utf8_lossy(bytes).replace('/', "\\");
+        let _ = std::fs::remove_file(&full);
+        let is_dir = full.parent().is_some_and(|p| p.join(&target).is_dir());
+        let linked = if is_dir {
+            std::os::windows::fs::symlink_dir(&target, &full)
+        } else {
+            std::os::windows::fs::symlink_file(&target, &full)
+        };
+        // Without the right to create links, the target is written as text, as Git itself does there.
+        if linked.is_ok() {
+            return Ok(());
+        }
     }
     std::fs::write(&full, bytes).map_err(|e| format!("{rel}: {e}"))?;
     #[cfg(unix)]
@@ -1489,10 +1611,12 @@ pub(crate) fn git_ok(path: &str, args: &[&str], env: &[(&str, &str)]) -> bool {
         .unwrap_or(false)
 }
 
-/// Conflicted paths under the project folder, relative to it (what checkout and add need when the project sits in
-/// a repo subfolder). A git failure is an error, not an empty list.
+/// Conflicted paths anywhere in the repository, relative to the project folder (what checkout and add need when the
+/// project sits in a repo subfolder); those outside it start with `../`. A git failure is an error, not an empty list.
 pub(crate) fn unmerged_files(path: &str, env: &[(&str, &str)]) -> Result<Vec<String>, String> {
-    let out = git_env(path, &["ls-files", "-u", "-z"], env)?;
+    let ctx = repo_ctx(path, env)?;
+    // `ls-files` only lists the folder it runs in, so it runs at the top.
+    let out = git_env(&ctx.top, &["ls-files", "-u", "-z"], env)?;
     if !out.status.success() {
         return Err(failure(&out, "Couldn't read the conflicts"));
     }
@@ -1503,7 +1627,10 @@ pub(crate) fn unmerged_files(path: &str, env: &[(&str, &str)]) -> Result<Vec<Str
             continue;
         };
         if seen.insert(file.to_string()) {
-            files.push(file.to_string());
+            files.push(match file.strip_prefix(ctx.prefix.as_str()) {
+                Some(inside) => inside.to_string(),
+                None => format!("{}{file}", "../".repeat(ctx.prefix.matches('/').count())),
+            });
         }
     }
     Ok(files)
@@ -2096,7 +2223,7 @@ fn snapshot_tracked(
     let ctx = repo_ctx(path, env)?;
     let mut entries: Vec<StatusEntry> = status_entries(&ctx.top, &[], env)?
         .into_iter()
-        .filter(|e| !e.untracked() && !e.unmerged() && !is_directory(&ctx, e))
+        .filter(|e| !e.untracked() && !is_directory(&ctx, e))
         .collect();
     for file in colliding_files(&ctx, target, env)? {
         let entry = StatusEntry {

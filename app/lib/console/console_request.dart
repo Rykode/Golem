@@ -3,11 +3,14 @@ import '../state/app_signals.dart';
 import '../titlebar/providers.dart' show openConsoleSignal;
 
 class ConsoleRequest {
-  const ConsoleRequest({required this.id, this.name, this.exportRun});
+  const ConsoleRequest({required this.id, this.name, this.exportRun, this.newRun = false});
 
   final String id;
   final String? name;
   final ExportRun? exportRun;
+
+  /// A run was just started under [id]. Tools and itch uploads reuse their id, so what the tab holds is the last run's.
+  final bool newRun;
 
   static ConsoleRequest? from(Object? detail) {
     if (detail is ConsoleRequest) return detail;
@@ -23,7 +26,7 @@ class ConsoleRequest {
   }
 }
 
-void requestOpenConsole(String id, {String? name, ExportRun? exportRun}) =>
-    AppSignals.emit(openConsoleSignal, ConsoleRequest(id: id, name: name, exportRun: exportRun));
+void requestOpenConsole(String id, {String? name, ExportRun? exportRun, bool newRun = false}) =>
+    AppSignals.emit(openConsoleSignal, ConsoleRequest(id: id, name: name, exportRun: exportRun, newRun: newRun));
 
 void requestOpenExportConsole(ExportRun run) => requestOpenConsole(run.id, name: '${run.projectName} · ${run.presetName}', exportRun: run);

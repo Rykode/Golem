@@ -193,6 +193,7 @@ void main() {
       await tester.tap(find.text(ts('app_backup_restore_btn')));
       await base.settle(tester);
       expect(calls, isEmpty);
+      expect(find.textContaining('not in the backup are kept'), findsOneWidget);
       await tester.tap(find.text(ts('app_backup_restore_btn')).last);
       await base.settle(tester);
       expect(calls, ['import-app:C:/in/full.json']);
@@ -245,8 +246,10 @@ void main() {
       await base.settle(tester);
       expect(calls.last, 'save-url:https://gist.github.com/xyz');
       expect(find.byType(RestoreProgressModal), findsOneWidget);
+      expect(calls.where((c) => c.startsWith('save-url:')), hasLength(1));
       Navigator.of(tester.element(find.byType(RestoreProgressModal))).pop();
       await base.settle(tester);
+      expect(calls.last, 'save-url:', reason: 'Cancel forgets the pasted link');
     });
 
     testWidgets('discord: toggle, exclude a project and custom presence', (tester) async {

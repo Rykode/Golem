@@ -98,6 +98,13 @@ void main() {
     expect(reset.themePreset, 'custom');
   });
 
+  test('resetting the appearance from a light theme leaves a theme mode and background that match', () {
+    final light = copySettings(baseSettings, themeMode: 'light', backgroundColor: defaultBackgroundLight);
+    final reset = withAppearanceReset(light);
+    expect(reset.themeMode, 'dark');
+    expect(reset.backgroundColor, defaultBackground);
+  });
+
   testWidgets('shows the rail, switches categories by click and arrows, and opens credits from the version chip', (tester) async {
     await pumpSettings(tester);
     for (final (id, _) in settingsCategories) {

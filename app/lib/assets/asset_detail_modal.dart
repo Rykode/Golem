@@ -115,9 +115,10 @@ class _AssetDetailModalState extends ConsumerState<AssetDetailModal> {
     try {
       if (_asset.source == 'store') {
         final (publisher, slug) = parseStoreId(_asset.assetId);
-        await AssetLibraryApi.installStoreAsset(publisher, slug, _asset.title, install.projectId, null);
+        final installed = await AssetLibraryApi.installStoreAsset(publisher, slug, _asset.title, install.projectId, null);
+        toastKeptFiles(install.projectName, installed.keptFiles);
       } else {
-        await AssetLibraryApi.updateAddon(install.projectId, install.folder, _asset.assetId);
+        toastKeptFiles(install.projectName, await AssetLibraryApi.updateAddon(install.projectId, install.folder, _asset.assetId));
       }
       await installations.refresh();
       ghToasts.pushToast(GhToastType.success, ghTr('asset_updated_toast', args: {'title': _asset.title, 'project': install.projectName}));
@@ -464,7 +465,8 @@ class _AssetDetailModalState extends ConsumerState<AssetDetailModal> {
                     variant: GhButtonVariant.primary,
                     size: GhTextSize.xs,
                   )
-                else
+                // The Asset Store gives no release to compare against.
+                else if (_asset.source != 'store')
                   GhBadge(label: ghTr('asset_up_to_date'), tone: GhTone.mint, icon: GhIcons.check),
               ],
             ),

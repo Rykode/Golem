@@ -65,7 +65,7 @@ class _ProjectToolsPanelState extends State<ProjectToolsPanel> {
     setState(() => _starting = tool.id);
     try {
       final id = await ExportsApi.runTool(widget.project.id, tool.id);
-      requestOpenConsole(id, name: '${widget.project.name} · ${_t('tool_${tool.id}')}');
+      requestOpenConsole(id, name: '${widget.project.name} · ${_t('tool_${tool.id}')}', newRun: true);
       widget.onStarted();
     } catch (reason) {
       ghToasts.pushToast(GhToastType.error, '$reason');
@@ -486,8 +486,7 @@ class _ProjectBuildModalState extends ConsumerState<ProjectBuildModal> {
             compactBrowse: true,
             enabled: !busy,
           ),
-          if (preset.templateError != null)
-            GhFieldMessage(preset.templateError!, error: true, inset: false),
+          if (preset.templateError != null) GhFieldMessage(preset.templateError!, error: true, inset: false),
           if (preset.missingTemplates.isNotEmpty)
             GhAlertBox(
               tone: GhAlertTone.amber,

@@ -700,4 +700,41 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
         assert!(labels.is_empty());
     }
+
+    // -- conflicts outside the project folder -----------------------------------------------------------------
+
+    /// `game/` is the project folder; `side` and `main` differ only in `top.txt`, outside it.
+    fn root_conflict(name: &str) -> PathBuf {
+        let dir = repo(name);
+        sh(&dir, &["config", "core.autocrlf", "false"]);
+        fs::create_dir_all(dir.join("game")).unwrap();
+        commit_file(&dir, "game/a.txt", "a\n", "a");
+        commit_file(&dir, "top.txt", "base\n", "base");
+        sh(&dir, &["checkout", "-q", "-b", "side"]);
+        commit_file(&dir, "top.txt", "side\n", "side");
+        sh(&dir, &["checkout", "-q", "main"]);
+        dir
+    }
+
+    #[test]
+    fn a_rebase_stopped_outside_the_project_folder_reports_the_conflict() {
+        let dir = root_conflict("rootrebase");
+        commit_file(&dir, "top.txt", "main\n", "main");
+        let result = rebase_start(p(&dir.join("game")), "side", false, &[]);
+        let _ = fs::remove_dir_all(&dir);
+        let result = result.unwrap();
+        assert_eq!(result.state, MergeState::Conflicts);
+        assert_eq!(result.conflicts, vec!["../top.txt".to_string()]);
+    }
+
+    #[test]
+    fn an_autostash_conflict_outside_the_project_folder_is_not_reported_as_clean() {
+        let dir = root_conflict("rootstash");
+        fs::write(dir.join("top.txt"), "dirty\n").unwrap();
+        let result = rebase_start(p(&dir.join("game")), "side", true, &[]);
+        let _ = fs::remove_dir_all(&dir);
+        let result = result.unwrap();
+        assert_eq!(result.state, MergeState::Conflicts);
+        assert_eq!(result.conflicts, vec!["../top.txt".to_string()]);
+    }
 }

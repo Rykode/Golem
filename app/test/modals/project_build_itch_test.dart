@@ -1,10 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:godothub/console/console_request.dart';
 import 'package:godothub/logic/settings_copy.dart';
 import 'package:godothub/modals/project_build_modal.dart';
 import 'package:godothub/src/rust/api/dto.dart' as dto;
 import 'package:godothub/src/rust/api/types.dart';
 import 'package:godothub/src/ui_prefs.dart';
+import 'package:godothub/state/app_signals.dart';
+import 'package:godothub/titlebar/providers.dart' show openConsoleSignal;
 import 'package:godothub/ui/core/i18n.dart';
 import 'package:godothub/ui/reusables/modal_kit.dart';
 
@@ -46,7 +49,12 @@ void main() {
           ),
         ],
       )
-      ..on('crateApiItchPushExportToItch', ({required String runId, required String target, required String channel, String? version}) async {
+      ..on('crateApiItchPushExportToItch', ({
+        required String runId,
+        required String target,
+        required String channel,
+        String? version,
+      }) async {
         pushed.add('$runId $target:$channel $version');
         return 'tool:p1:itch';
       });
@@ -95,9 +103,12 @@ void main() {
     expect(find.text(ghTr('build_export.itch_summary', args: {'target': 'someone/demo:windows'})), findsOneWidget);
     expect(pushed, isEmpty);
 
+    final opened = <ConsoleRequest>[];
+    AppSignals.on(openConsoleSignal).listen((signal) => opened.add(ConsoleRequest.from(signal.detail)!));
     await tester.tap(confirm);
     await settle(tester);
     expect(pushed, ['run1 someone/demo:windows 1.2.0']);
+    expect(opened.single.newRun, isTrue, reason: 'the upload keeps one console id across runs');
     expect(UiPrefsStore.instance.getItem('itch_upload:p1'), contains('someone/demo'));
 
     await open(tester);
@@ -105,6 +116,22 @@ void main() {
     await settle(tester);
     expect(find.text(ghTr('build_export.itch_summary', args: {'target': 'someone/demo:windows'})), findsOneWidget);
     expect(pushed, hasLength(1));
+  });
+
+  testWidgets('running a tool opens its console as a new run', (tester) async {
+    rust
+      ..on(
+        'crateApiToolRunnerListProjectTools',
+        ({required String id}) async => const [ProjectTool(id: 'gdlint', kind: 'lint', available: true)],
+      )
+      ..on('crateApiToolRunnerRunProjectTool', ({required String id, required String tool}) async => 'tool:p1:gdlint');
+    await open(tester);
+    final opened = <ConsoleRequest>[];
+    AppSignals.on(openConsoleSignal).listen((signal) => opened.add(ConsoleRequest.from(signal.detail)!));
+    await tester.ensureVisible(find.text(ghTr('build_export.tool_run')));
+    await tester.tap(find.text(ghTr('build_export.tool_run')));
+    await settle(tester);
+    expect((opened.single.id, opened.single.newRun), ('tool:p1:gdlint', true));
   });
 
   testWidgets('a missing butler is reported and cannot be confirmed', (tester) async {

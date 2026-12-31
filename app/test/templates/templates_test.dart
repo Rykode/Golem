@@ -253,6 +253,7 @@ void main() {
     await base.settle(tester, 4);
     expect(find.byType(GhConfirmDialog), findsOneWidget);
     expect(find.textContaining('Arena', findRichText: true), findsWidgets);
+    expect(find.textContaining('template folder is kept', findRichText: true), findsOneWidget);
     await tester.tap(find.text(ghTr('delete')).last);
     await base.settle(tester, 4);
     expect(backend.calls, contains('delete:a'));

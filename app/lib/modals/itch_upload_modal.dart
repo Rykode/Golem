@@ -81,7 +81,7 @@ class _ItchUploadModalState extends State<ItchUploadModal> {
     try {
       final id = await ItchApi.push(widget.run.id, target, channel, preview.version);
       ItchApi.remember(widget.run.projectId, widget.run.presetName, target, channel);
-      requestOpenConsole(id, name: '${widget.run.projectName} · ${_t('itch_console')}');
+      requestOpenConsole(id, name: '${widget.run.projectName} · ${_t('itch_console')}', newRun: true);
       if (!mounted) return;
       widget.onClose();
       widget.onStarted();
@@ -100,13 +100,7 @@ class _ItchUploadModalState extends State<ItchUploadModal> {
     spacing: theme.space(2),
     children: [
       GhFieldLabel(label),
-      GhTextInput(
-        key: ValueKey(keyName),
-        controller: controller,
-        placeholder: hint ?? label,
-        semanticLabel: label,
-        mono: true,
-      ),
+      GhTextInput(key: ValueKey(keyName), controller: controller, placeholder: hint ?? label, semanticLabel: label, mono: true),
     ],
   );
 

@@ -20,7 +20,7 @@ pub async fn check_all_addon_updates() -> Result<Vec<ProjectAddonCheck>, CoreErr
     godothub_core::addons::check_all_addon_updates(app).await.map_err(CoreError::from)
 }
 
-pub async fn update_project_addon(id: String, folder: String, asset_id: String) -> Result<(), CoreError> {
+pub async fn update_project_addon(id: String, folder: String, asset_id: String) -> Result<Vec<String>, CoreError> {
     let app = app()?;
     godothub_core::addons::update_project_addon(app, id, folder, asset_id).await.map_err(CoreError::from)
 }

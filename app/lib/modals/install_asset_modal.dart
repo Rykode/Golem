@@ -119,18 +119,18 @@ class _InstallAssetModalState extends ConsumerState<InstallAssetModal> {
     ];
   }
 
-  Future<void> _installOne(AssetInstallTarget tab, String targetId) async {
+  Future<InstallAssetResult> _installOne(AssetInstallTarget tab, String targetId) async {
     if (_asset.source == 'store') {
       final (publisher, slug) = parseStoreId(_asset.assetId);
       if (tab == AssetInstallTarget.project) {
-        await AssetLibraryApi.installStoreAsset(publisher, slug, _asset.title, targetId, null);
+        return AssetLibraryApi.installStoreAsset(publisher, slug, _asset.title, targetId, null);
       } else {
-        await AssetLibraryApi.installStoreAsset(publisher, slug, _asset.title, null, targetId);
+        return AssetLibraryApi.installStoreAsset(publisher, slug, _asset.title, null, targetId);
       }
     } else if (tab == AssetInstallTarget.project) {
-      await AssetLibraryApi.install(_asset.assetId, targetId, null);
+      return AssetLibraryApi.install(_asset.assetId, targetId, null);
     } else {
-      await AssetLibraryApi.install(_asset.assetId, null, targetId);
+      return AssetLibraryApi.install(_asset.assetId, null, targetId);
     }
   }
 
@@ -147,7 +147,8 @@ class _InstallAssetModalState extends ConsumerState<InstallAssetModal> {
     final results = <String, String?>{};
     for (final target in targets) {
       try {
-        await _installOne(tab, target.id);
+        final installed = await _installOne(tab, target.id);
+        toastKeptFiles(installed.targetName, installed.keptFiles);
         results[target.id] = null;
         widget.onInstalled((assetId: _asset.assetId, targetType: tab, targetName: target.name));
       } catch (e) {
