@@ -170,7 +170,9 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     if (!down && !up) return KeyEventResult.ignored;
     final index = categories.indexWhere((c) => c.$1 == _cat);
     final length = categories.length;
-    final next = categories[down ? (index + 1) % length : (index - 1 + length) % length].$1;
+    // A page that is not in the rail (Credits) starts from whichever end the arrow comes in at.
+    final previous = index < 0 ? length - 1 : (index - 1 + length) % length;
+    final next = categories[down ? (index + 1) % length : previous].$1;
     _changeCategory(next);
     _railNode(next).requestFocus();
     return KeyEventResult.handled;

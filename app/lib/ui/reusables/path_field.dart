@@ -223,17 +223,23 @@ class _GhPathFieldState extends State<GhPathField> {
   }
 
   void _onFocus() {
-    if (!_node.hasFocus && widget.controller.text.trim().isNotEmpty && widget.controller.text != _committed) _validate();
+    // Not while this text is already being checked: a second check would supersede the one a submit is waiting on.
+    if (!_node.hasFocus && widget.controller.text.trim().isNotEmpty && widget.controller.text != _committed && widget.controller.text != _checking) {
+      _validate();
+    }
   }
 
   int _check = 0;
+  String? _checking;
 
   /// A UNC path is checked off the UI isolate, so a dead share does not freeze the window. Returns whether
   /// the path is fine once the check is done.
   Future<bool> _validateUnc() async {
     final raw = widget.controller.text;
     final check = ++_check;
+    _checking = raw;
     final error = await ghPathErrorAsync(raw, widget.kind, required: widget.required, extensions: widget.extensions);
+    if (_checking == raw) _checking = null;
     if (!mounted || check != _check) return false;
     setState(() {
       _touched = true;

@@ -98,6 +98,30 @@
     {
       "category": "fix",
       "text": "A failed export restores the previous files"
+    },
+    {
+      "category": "improve",
+      "text": "The bug report no longer attaches your log unless you turn it on"
+    },
+    {
+      "category": "improve",
+      "text": "Resetting settings keeps your template folder, and the reset dialog says what is cleared"
+    },
+    {
+      "category": "fix",
+      "text": "Launch arguments with quotes reach Godot unchanged, and Windows Terminal opens folders with a semicolon in their name"
+    },
+    {
+      "category": "fix",
+      "text": "Coloured console lines are sorted into errors and warnings correctly"
+    },
+    {
+      "category": "fix",
+      "text": "First-run setup keeps keyboard focus, and shortcuts no longer open windows over it"
+    },
+    {
+      "category": "fix",
+      "text": "Small problems in settings, dialogs, path fields, notifications and the task tray"
     }
   ],
   "known_issues": [],

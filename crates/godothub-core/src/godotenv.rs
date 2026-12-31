@@ -408,9 +408,9 @@ fn write_global_json_pin(root: &Path, number: &GodotVersionNumber) -> Result<(),
 
     let Ok(mut json) = serde_json::from_str::<serde_json::Value>(&existing) else {
         // Not strict JSON (comments, trailing commas): edit the text and leave the rest as it is.
-        return match edit_global_json_text(&existing, &version) {
+        return match edit_global_json_text(&existing, &version).or_else(|| add_msbuild_sdks(&existing, &version)) {
             Some(text) => write(&text),
-            None => Ok(()),
+            None => Err("Could not add the Godot version to global.json without changing the rest of the file".to_string()),
         };
     };
 
@@ -441,6 +441,33 @@ fn write_global_json_pin(root: &Path, number: &GodotVersionNumber) -> Result<(),
     );
     let out = serde_json::to_string_pretty(&json).map_err(|e| e.to_string())?;
     write(&(out + "\n"))
+}
+
+/// Adds an `msbuild-sdks` object as the first entry of a `global.json` that has none. The file may
+/// hold comments, so the text is edited instead of parsed.
+fn add_msbuild_sdks(existing: &str, version: &str) -> Option<String> {
+    if existing.contains("\"msbuild-sdks\"") {
+        return None;
+    }
+    let after_brace = skip_json_trivia(existing).strip_prefix('{')?;
+    let (head, tail) = existing.split_at(existing.len() - after_brace.len());
+    let eol = if existing.contains("\r\n") { "\r\n" } else { "\n" };
+    let end = if skip_json_trivia(tail).starts_with('}') { eol } else { "," };
+    Some(format!("{head}{eol}  \"msbuild-sdks\": {{{eol}    \"Godot.NET.Sdk\": \"{version}\"{eol}  }}{end}{tail}"))
+}
+
+fn skip_json_trivia(mut text: &str) -> &str {
+    loop {
+        text = text.trim_start_matches(|c: char| c.is_whitespace() || c == '\u{feff}');
+        let comment_end = if text.starts_with("//") {
+            text.find('\n')
+        } else if text.starts_with("/*") {
+            text.find("*/").map(|at| at + 2)
+        } else {
+            return text;
+        };
+        text = &text[comment_end.unwrap_or(text.len())..];
+    }
 }
 
 /// Sets `Godot.NET.Sdk` by editing lines: replaces its value, or adds it as the first entry of an
@@ -486,4 +513,37 @@ fn replace_sdk_value(line: &str, version: &str) -> String {
     out.push_str(version);
     out.push_str(&line[qend..]);
     out
+}
+
+#[cfg(test)]
+mod global_json_pin_tests {
+    use super::*;
+
+    fn pinned(name: &str, before: &str) -> (Result<(), String>, String) {
+        let dir = std::env::temp_dir().join(format!("godothub-pin-{name}-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("global.json"), before).unwrap();
+        let result = write_global_json_pin(&dir, &parse_version("4.5.1-stable").unwrap());
+        let after = fs::read_to_string(dir.join("global.json")).unwrap();
+        let _ = fs::remove_dir_all(&dir);
+        (result, after)
+    }
+
+    #[test]
+    fn a_commented_global_json_without_msbuild_sdks_gets_the_pin() {
+        let (result, after) = pinned("add", "// SDK for CI\n{\n  \"sdk\": { \"version\": \"8.0.100\" } // keep\n}\n");
+        result.unwrap();
+        assert_eq!(
+            after,
+            "// SDK for CI\n{\n  \"msbuild-sdks\": {\n    \"Godot.NET.Sdk\": \"4.5.1\"\n  },\n  \"sdk\": { \"version\": \"8.0.100\" } // keep\n}\n"
+        );
+    }
+
+    #[test]
+    fn a_pin_that_cannot_be_written_is_an_error() {
+        let before = "{\n  // one line\n  \"msbuild-sdks\": { \"Other.Sdk\": \"1.0.0\" }\n}\n";
+        let (result, after) = pinned("refuse", before);
+        assert!(result.is_err());
+        assert_eq!(after, before);
+    }
 }

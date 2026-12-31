@@ -145,9 +145,22 @@ String assembleBugReport(String description, String specs, String errors, [Strin
 
 const bugReportMaxUrlChars = 7000;
 
+/// The first [end] code units of [value], without splitting a character made of two of them.
+String _head(String value, int end) {
+  if (end >= value.length) return value;
+  if (end > 0 && (value.codeUnitAt(end - 1) & 0xFC00) == 0xD800) return value.substring(0, end - 1);
+  return value.substring(0, end);
+}
+
+/// [value] from [start] on, without splitting a character made of two code units.
+String _tail(String value, int start) {
+  if (start > 0 && start < value.length && (value.codeUnitAt(start) & 0xFC00) == 0xDC00) return value.substring(start + 1);
+  return value.substring(start);
+}
+
 String bugReportIssueUrl(String description, String specs, String errors, [String log = '', String steps = '', String expected = '']) {
   final trimmed = log.trim();
-  var issueLog = trimmed.length > bugReportMaxIssueLogChars ? trimmed.substring(trimmed.length - bugReportMaxIssueLogChars) : trimmed;
+  var issueLog = trimmed.length > bugReportMaxIssueLogChars ? _tail(trimmed, trimmed.length - bugReportMaxIssueLogChars) : trimmed;
   var desc = description.trim();
   var stepsText = steps.trim();
   var expectedText = expected.trim();
@@ -158,7 +171,7 @@ String bugReportIssueUrl(String description, String specs, String errors, [Strin
       .replace(
         queryParameters: {
           'template': 'bug_report.yaml',
-          'title': title.length > 72 ? title.substring(0, 72) : title,
+          'title': _head(title, 72),
           'description': desc,
           if (stepsText.isNotEmpty) 'steps-to-reproduce': stepsText,
           if (expectedText.isNotEmpty) 'expected-behavior': expectedText,
@@ -170,12 +183,12 @@ String bugReportIssueUrl(String description, String specs, String errors, [Strin
       .toString();
   var url = build();
   // GitHub rejects very long query strings; cut the bulkiest fields first
-  String cut(String value, int over) => value.substring(0, value.length - (over ~/ 3 + 1).clamp(1, value.length));
+  String cut(String value, int over) => _head(value, value.length - (over ~/ 3 + 1).clamp(1, value.length));
   while (url.length > bugReportMaxUrlChars) {
     final over = url.length - bugReportMaxUrlChars;
     if (issueLog.isNotEmpty) {
       // the log is kept from its newest end
-      issueLog = issueLog.substring((over ~/ 3 + 1).clamp(1, issueLog.length));
+      issueLog = _tail(issueLog, (over ~/ 3 + 1).clamp(1, issueLog.length));
     } else if (errorText.length > 200) {
       errorText = cut(errorText, over);
     } else if (expectedText.isNotEmpty) {
@@ -251,7 +264,8 @@ class _BugReportModalState extends ConsumerState<BugReportModal> {
   ({String specs, String errors})? _system;
   String _version = '';
   String _log = '';
-  bool _includeLog = true;
+  // Off until asked for: the log can hold local paths and a user name, and the issue is public.
+  bool _includeLog = false;
   bool _preview = false;
   bool _missingDescription = false;
   bool _copied = false;

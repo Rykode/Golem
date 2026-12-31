@@ -77,6 +77,7 @@ class GhImportButtonState extends State<GhImportButton> {
       }
     } catch (e) {
       debugPrint('[new-ui] import failed: $e');
+      ghToasts.pushToast(GhToastType.error, '$e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }

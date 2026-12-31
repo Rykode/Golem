@@ -171,6 +171,7 @@ class _CheckForUpdatesModalState extends ConsumerState<CheckForUpdatesModal> {
   Timer? _simulation;
   Timer? _finish;
   int _check = 0;
+  bool _installing = false;
 
   bool get _preview => widget.mode == CheckForUpdatesMode.preview;
 
@@ -335,6 +336,9 @@ class _CheckForUpdatesModalState extends ConsumerState<CheckForUpdatesModal> {
         notes: update.body,
         update: update,
         install: () async {
+          // A second press while the first download runs would only fail with "already downloading".
+          if (_installing) return;
+          _installing = true;
           final meter = DownloadSpeedMeter();
           final clock = Stopwatch()..start();
           var last = const UpdateDownloadProgress(downloaded: 0);
@@ -370,6 +374,8 @@ class _CheckForUpdatesModalState extends ConsumerState<CheckForUpdatesModal> {
             _set(UpdateStateType.done, doneSize: last.total ?? last.downloaded, doneElapsed: clock.elapsed);
           } catch (e) {
             _set(UpdateStateType.error, message: '$e');
+          } finally {
+            _installing = false;
           }
         },
       );

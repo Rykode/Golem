@@ -221,20 +221,25 @@ pub async fn import_settings(app: AppHandle, path: String) -> Result<AppSettings
 
 pub fn reset_settings(app: AppHandle) -> Result<AppSettings, String> {
     let current = read_settings(&app);
-    let reset = AppSettings {
+    let reset = reset_from(current);
+    write_settings(&app, &reset).map_err(|e| e.to_string())?;
+    Ok(reset)
+}
+
+fn reset_from(current: AppSettings) -> AppSettings {
+    AppSettings {
         download_dir: current.download_dir,
         default_project_location: current.default_project_location,
         project_scan_dirs: current.project_scan_dirs,
         version_scan_dirs: current.version_scan_dirs,
+        template_scan_dir: current.template_scan_dir,
         scan_depth: current.scan_depth,
         icon_scan_depth: current.icon_scan_depth,
         setup_complete: current.setup_complete,
         language: current.language,
         dismissed_project_paths: current.dismissed_project_paths,
         ..AppSettings::default()
-    };
-    write_settings(&app, &reset).map_err(|e| e.to_string())?;
-    Ok(reset)
+    }
 }
 
 #[cfg(test)]
@@ -341,5 +346,16 @@ mod reset_tests {
         assert!(exe.is_file(), "the install was deleted");
         assert!(data.join("godot-versions.json").is_file());
         assert!(!data.join("workspaces").join("w").exists());
+    }
+}
+
+#[cfg(test)]
+mod reset_template_folder_tests {
+    use super::*;
+
+    #[test]
+    fn resetting_keeps_the_template_folder_like_the_other_scan_folders() {
+        let current = AppSettings { template_scan_dir: Some("D:/Templates".into()), ..AppSettings::default() };
+        assert_eq!(reset_from(current).template_scan_dir.as_deref(), Some("D:/Templates"));
     }
 }

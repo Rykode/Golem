@@ -43,7 +43,8 @@ enum TaskStatus {
 
   bool get active => this == queued || this == running;
 
-  bool get dismissible => !active;
+  /// A paused task stays when the finished ones are cleared.
+  bool get dismissible => !active && this != paused;
 }
 
 @immutable

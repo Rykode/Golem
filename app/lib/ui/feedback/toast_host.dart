@@ -93,13 +93,38 @@ class GhToastCard extends StatelessWidget {
       liveRegion: true,
       child: onHold == null
           ? card
-          : MouseRegion(
-              onEnter: (_) => onHold(true),
-              onExit: (_) => onHold(false),
-              child: Focus(canRequestFocus: false, skipTraversal: true, onFocusChange: onHold, child: card),
-            ),
+          : _ToastHold(onHold: onHold, child: card),
     );
   }
+}
+
+/// Holds the toast while the pointer or the keyboard focus is on it: one leaving does not release the other.
+class _ToastHold extends StatefulWidget {
+  const _ToastHold({required this.onHold, required this.child});
+
+  final ValueChanged<bool> onHold;
+  final Widget child;
+
+  @override
+  State<_ToastHold> createState() => _ToastHoldState();
+}
+
+class _ToastHoldState extends State<_ToastHold> {
+  bool _hovered = false;
+  bool _focused = false;
+
+  void _set({bool? hovered, bool? focused}) {
+    _hovered = hovered ?? _hovered;
+    _focused = focused ?? _focused;
+    widget.onHold(_hovered || _focused);
+  }
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    onEnter: (_) => _set(hovered: true),
+    onExit: (_) => _set(hovered: false),
+    child: Focus(canRequestFocus: false, skipTraversal: true, onFocusChange: (focused) => _set(focused: focused), child: widget.child),
+  );
 }
 
 class _ToastActionButton extends StatelessWidget {

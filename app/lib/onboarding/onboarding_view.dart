@@ -96,6 +96,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> with SingleTick
     final workspaces = ref.read(workspacesProvider);
     _intro = _introFor(workspaces);
     _introDecided = workspaces.loaded;
+    if (_introDecided && !_intro) _focusKeyScope();
     _reveal.finish();
     Api.scanGodotRecentProjects()
         .then((list) {
@@ -439,31 +440,35 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> with SingleTick
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TitleBar(isMac: widget.isMac ?? Platform.isMacOS, minimal: true),
-                    Expanded(
-                      child: AnimatedOpacity(
-                        opacity: _shellFading ? 0 : 1,
-                        duration: motion.gsap(0.4),
-                        curve: GhEase.easeIn,
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(theme.space(4), theme.space(2), theme.space(4), theme.space(4)),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: theme.space(4),
-                            children: [
-                              GhPoseTransition(animation: _revealTracks[0], from: _shellFrom, child: aside),
-                              Expanded(
-                                child: GhPoseTransition(animation: _revealTracks[1], from: _shellFrom, child: main),
-                              ),
-                            ],
+                // The wizard under the intro is not reachable by keyboard until the intro has gone.
+                ExcludeFocus(
+                  excluding: _intro,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TitleBar(isMac: widget.isMac ?? Platform.isMacOS, minimal: true),
+                      Expanded(
+                        child: AnimatedOpacity(
+                          opacity: _shellFading ? 0 : 1,
+                          duration: motion.gsap(0.4),
+                          curve: GhEase.easeIn,
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(theme.space(4), theme.space(2), theme.space(4), theme.space(4)),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              spacing: theme.space(4),
+                              children: [
+                                GhPoseTransition(animation: _revealTracks[0], from: _shellFrom, child: aside),
+                                Expanded(
+                                  child: GhPoseTransition(animation: _revealTracks[1], from: _shellFrom, child: main),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 if (_intro)
                   Positioned.fill(
@@ -1058,7 +1063,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> with SingleTick
       if (l.value == draft.language) language = l;
     }
     final pages = previewPages(draft).map((p) => p.label).join(', ');
-    final mode = _ts(draft.themeMode == 'system' ? 'system' : draft.themeMode);
+    final mode = draft.themeMode == 'system' ? _ts('system') : ghTr('theme_${draft.themeMode}');
     final presetName = themePreset(draft.themePreset)?.name ?? _ts('theme_preset_custom');
     final templates = isFeatureEnabled(draft, GhFeatureId.templates.id);
     final none = ghTr('none');

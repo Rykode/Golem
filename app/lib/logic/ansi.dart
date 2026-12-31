@@ -236,17 +236,19 @@ AnsiStyle _applySgr(AnsiStyle style, String params) {
       next.color = _ansi16[code.toInt() - 90 + 8];
     } else if (code >= 100 && code <= 107) {
       next.background = _ansi16[code.toInt() - 100 + 8];
-    } else if (code == 38 || code == 48) {
+    } else if (code == 38 || code == 48 || code == 58) {
+      // 58 is the underline colour: not drawn, but its arguments are not style codes either.
       final foreground = code == 38;
+      final drawn = code != 58;
       if (at(i + 1) == 5) {
         final resolved = _resolve256(at(i + 2));
-        if (resolved != null) next.setTarget(foreground, resolved);
+        if (drawn && resolved != null) next.setTarget(foreground, resolved);
         i += 2;
       } else if (at(i + 1) == 2) {
         final r = at(i + 2);
         final g = at(i + 3);
         final b = at(i + 4);
-        if (r != null && g != null && b != null) {
+        if (drawn && r != null && g != null && b != null) {
           next.setTarget(foreground, _rgbToHex(r, g, b));
         }
         i += 4;

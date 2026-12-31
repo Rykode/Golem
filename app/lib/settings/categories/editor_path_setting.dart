@@ -52,6 +52,12 @@ class _EditorPathSettingState extends ConsumerState<EditorPathSetting> {
       _loaded = true;
       _controller.text = settings.externalEditorPath ?? '';
     }
+    // A change made elsewhere (a reset, an import) replaces the field's text, so a later blur does not write the old path back.
+    ref.listen(settingsProvider.select((s) => s.value?.externalEditorPath), (_, next) {
+      // Only a real difference: assigning the same text would move the caret.
+      final value = next ?? '';
+      if (_controller.text != value) _controller.text = value;
+    });
     final theme = GhTheme.of(context);
     return SettingRow(
       label: _ts('editor_path_label'),

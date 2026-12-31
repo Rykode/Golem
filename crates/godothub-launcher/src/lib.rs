@@ -1,11 +1,14 @@
 use std::io;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
 pub const STATE_FILE: &str = "launcher.json";
 pub const APP_DIR_PREFIX: &str = "app-";
 const PARTIAL_SUFFIX: &str = ".partial";
+// A partial folder younger than this may still be being unpacked by another copy of GOLEM.
+const PARTIAL_GRACE: Duration = Duration::from_secs(24 * 60 * 60);
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct State {
@@ -68,7 +71,10 @@ impl Layout {
     }
 
     pub fn read_state(&self) -> io::Result<State> {
-        let state: State = serde_json::from_str(&std::fs::read_to_string(self.state_path())?).map_err(|e| invalid(e.to_string()))?;
+        let mut state: State = serde_json::from_str(&std::fs::read_to_string(self.state_path())?).map_err(|e| invalid(e.to_string()))?;
+        // Both become folder names; dropping a bad one still lets the current version start.
+        state.previous = state.previous.filter(|v| valid_version(v));
+        state.failed = state.failed.filter(|v| valid_version(v));
         if valid_version(&state.current) {
             Ok(state)
         } else {
@@ -203,11 +209,17 @@ impl Layout {
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().to_string();
             let is_app_dir = name.starts_with(APP_DIR_PREFIX) && entry.file_type().is_ok_and(|t| t.is_dir());
-            if is_app_dir && !keep.contains(&name) {
+            let in_progress = name.ends_with(PARTIAL_SUFFIX) && recently_modified(&entry);
+            if is_app_dir && !keep.contains(&name) && !in_progress {
                 let _ = std::fs::remove_dir_all(entry.path());
             }
         }
     }
+}
+
+fn recently_modified(entry: &std::fs::DirEntry) -> bool {
+    let modified = entry.metadata().and_then(|m| m.modified());
+    modified.is_ok_and(|at| at.elapsed().map_or(true, |age| age < PARTIAL_GRACE))
 }
 
 #[cfg(test)]
@@ -380,5 +392,49 @@ mod tests {
         let layout = Layout::new(&root.0);
         std::fs::write(layout.state_path(), r#"{"current":"0.1.0","trial":false}"#).unwrap();
         assert_eq!(layout.read_state().unwrap().crash, None);
+    }
+
+    #[test]
+    fn pruning_leaves_a_download_that_is_still_being_unpacked() {
+        let root = Root::new("partial");
+        let layout = installed(&root, "0.1.0");
+        let partial = root.0.join("app-0.3.0.partial");
+        std::fs::create_dir_all(&partial).unwrap();
+        layout.confirm("0.1.0").unwrap();
+        assert!(partial.is_dir());
+    }
+
+    #[test]
+    fn pruning_removes_a_partial_left_behind_long_ago() {
+        let root = Root::new("old-partial");
+        let layout = installed(&root, "0.1.0");
+        let partial = root.0.join("app-0.0.9.partial");
+        std::fs::create_dir_all(&partial).unwrap();
+        age(&partial, 2 * 24 * 60 * 60);
+        layout.confirm("0.1.0").unwrap();
+        assert!(!partial.exists());
+    }
+
+    fn age(dir: &Path, seconds: u64) {
+        let mut options = std::fs::OpenOptions::new();
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::OpenOptionsExt;
+            // FILE_FLAG_BACKUP_SEMANTICS is needed to open a folder.
+            options.write(true).custom_flags(0x0200_0000);
+        }
+        #[cfg(not(windows))]
+        options.read(true);
+        let then = std::time::SystemTime::now() - std::time::Duration::from_secs(seconds);
+        options.open(dir).unwrap().set_modified(then).unwrap();
+    }
+
+    #[test]
+    fn folder_names_in_the_state_file_are_checked_like_the_current_one() {
+        let root = Root::new("bad-previous");
+        let layout = Layout::new(&root.0);
+        std::fs::write(layout.state_path(), r#"{"current":"0.1.0","previous":"x/../..","failed":"../y"}"#).unwrap();
+        let state = layout.read_state().unwrap();
+        assert_eq!((state.previous, state.failed), (None, None));
     }
 }

@@ -63,7 +63,7 @@ AppSettings withAppearanceReset(AppSettings settings) {
     themeMode: 'dark',
     customCss: '',
     animationIntensity: 'full',
-    viewEntrance: 'fade',
+    viewEntrance: defaultSettings.viewEntrance,
     projectIconOpacity: defaultProjectIconOpacity.round(),
     projectCardStyle: 'hub',
     raisedContrast: defaultRaisedContrast,
@@ -133,7 +133,7 @@ class _AppearanceSettingsState extends ConsumerState<AppearanceSettings> {
         SettingsSubsection(
           id: 'appearance-presets',
           title: lts('theme_preset_label'),
-          searchText: '${lts('theme_preset_label')} ${lts('theme_preset_custom')} ${lts('preset_light_group')} ${lts('preset_dark_group')}',
+          searchText: '${lts('theme_preset_label')} ${lts('theme_preset_custom')} ${lts('preset_light_group')} ${lts('preset_dark_group')} ${ghTr('setting_accent_color')} ${ghTr('setting_background_color')} ${lts('raised_contrast_label')}',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: theme.space(2),

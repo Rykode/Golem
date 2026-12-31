@@ -278,7 +278,7 @@ void main() {
     await base.settle(tester, 4);
     await tester.tap(stepButton('finish'));
     await base.settle(tester, 4);
-    expect(find.text('${ghTr('settings:light')} · ${ghTr('settings:theme_preset_custom')}'), findsOneWidget);
+    expect(find.text('${ghTr('theme_light')} · ${ghTr('settings:theme_preset_custom')}'), findsOneWidget);
     expect(find.text(ghTr('onboarding:project_folders')), findsOneWidget);
     expect(find.text('1'), findsWidgets);
   });

@@ -372,6 +372,41 @@ fn quote_script_arg(arg: &str) -> String {
     quote_arg(&arg.replace('%', "%%"))
 }
 
+/// One launch argument inside a `.cmd` script. A `"` flips cmd's quote state, so an argument that
+/// holds one is escaped the way the program's argument parser reads it (`\"`), and then every
+/// character cmd would act on gets a `^`, the quotes included.
+#[cfg(target_os = "windows")]
+fn quote_script_launch_arg(arg: &str) -> Result<String, String> {
+    if arg.contains(['\r', '\n']) {
+        return Err("Launch arguments cannot contain a line break when Godot opens in a console".into());
+    }
+    if !arg.contains('"') {
+        return Ok(quote_script_arg(arg));
+    }
+    let mut quoted = String::from('"');
+    let mut backslashes = 0;
+    for c in arg.chars() {
+        if c == '"' {
+            quoted.extend(std::iter::repeat_n('\\', backslashes + 1));
+        }
+        backslashes = if c == '\\' { backslashes + 1 } else { 0 };
+        quoted.push(c);
+    }
+    quoted.extend(std::iter::repeat_n('\\', backslashes));
+    quoted.push('"');
+
+    let mut escaped = String::new();
+    for c in quoted.chars() {
+        match c {
+            '%' => escaped.push('%'),
+            '^' | '"' | '&' | '|' | '<' | '>' | '(' | ')' => escaped.push('^'),
+            _ => {}
+        }
+        escaped.push(c);
+    }
+    Ok(escaped)
+}
+
 #[cfg(target_os = "windows")]
 fn script_title(raw: &str) -> String {
     let cleaned: String = console_title(raw)
@@ -386,14 +421,14 @@ fn script_title(raw: &str) -> String {
 }
 
 #[cfg(target_os = "windows")]
-fn console_script_body(program: &Path, args: &[String], title: &str) -> String {
+fn console_script_body(program: &Path, args: &[String], title: &str) -> Result<String, String> {
     // cmd reads the script in the OEM code page; UTF-8 keeps accented and CJK paths intact.
     let mut body = String::from("@echo off\r\nchcp 65001 >nul\r\n");
     body.push_str(&format!("title {}\r\n", script_title(title)));
     body.push_str(&quote_script_arg(&program.display().to_string()));
     for arg in args {
         body.push(' ');
-        body.push_str(&quote_script_arg(arg));
+        body.push_str(&quote_script_launch_arg(arg)?);
     }
     body.push_str("\r\n");
     body.push_str("set \"godothub_status=%errorlevel%\"\r\n");
@@ -403,7 +438,7 @@ fn console_script_body(program: &Path, args: &[String], title: &str) -> String {
     body.push_str("  echo [GodotHub] This window stays open so you can read the output above.\r\n");
     body.push_str("  pause\r\n");
     body.push_str(")\r\n");
-    body
+    Ok(body)
 }
 
 #[cfg(target_os = "windows")]
@@ -415,7 +450,7 @@ pub fn spawn_program_in_console(
 ) -> Result<Child, String> {
     let script = write_launch_script(
         app,
-        &console_script_body(program, args, title),
+        &console_script_body(program, args, title)?,
         "cmd",
         launch_stamp(),
     )?;
@@ -466,5 +501,56 @@ mod tests {
             without_bundle_entries(&value, bundle),
             Some(joined(&["/tmp/.mount_abcdef/usr/lib", "/usr/lib"]))
         );
+    }
+}
+
+#[cfg(all(test, target_os = "windows"))]
+mod console_script_tests {
+    use super::*;
+
+    /// Run by the generated script in place of Godot; prints what it was given.
+    #[test]
+    fn print_argv() {
+        let args: Vec<String> = std::env::args().collect();
+        if let Some(at) = args.iter().position(|a| a == "--") {
+            println!("\nARGV {:?}", &args[at + 1..]);
+        }
+    }
+
+    #[test]
+    fn launch_arguments_reach_the_program_unchanged_through_the_cmd_script() {
+        let sent: Vec<String> = [
+            r#"say "hi""#,
+            r#"a"b & echo INJECTED"#,
+            r#"<x>|(y)^ "z""#,
+            r#"C:\dir\"q"\"#,
+            r#"50% "done" %PATH%"#,
+            "plain words & more",
+            "100%",
+        ]
+        .map(String::from)
+        .to_vec();
+        let mut args: Vec<String> = ["terminal::console_script_tests::print_argv", "--exact", "--nocapture", "--"].map(String::from).to_vec();
+        args.extend(sent.clone());
+
+        let dir = std::env::temp_dir().join(format!("godothub-console-args-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let script = dir.join("launch.cmd");
+        std::fs::write(&script, console_script_body(&std::env::current_exe().unwrap(), &args, "t").unwrap()).unwrap();
+        let output = Command::new("cmd")
+            .raw_arg(format!("/C \"\"{}\"\"", script.display()))
+            .stdin(std::process::Stdio::null())
+            .output()
+            .unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+
+        let out = String::from_utf8_lossy(&output.stdout);
+        assert!(out.contains(&format!("ARGV {sent:?}")), "{out}");
+    }
+
+    #[test]
+    fn a_line_break_in_an_argument_is_refused_instead_of_starting_a_new_script_line() {
+        let args = vec!["one\r\necho two".to_string()];
+        assert!(console_script_body(Path::new("godot.exe"), &args, "t").is_err());
     }
 }
