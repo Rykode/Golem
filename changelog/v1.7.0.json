@@ -13,7 +13,7 @@
     },
     {
       "category": "improve",
-      "text": "Custom builds found by a scan now show the custom build tag and no longer offer official updates"
+      "text": "Custom builds found by a scan now show the custom build tag and no longer accidentally offer official godot build updates"
     }
   ],
   "known_issues": [],
