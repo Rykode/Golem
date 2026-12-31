@@ -247,6 +247,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 
   void _togglePalette() {
+    if (_onboarding) return;
     if (_paletteOpen) {
       _dismiss(_paletteRoute);
       return;
@@ -290,7 +291,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 
   void _openCreateProject() {
-    if (_createProjectOpen || !mounted) return;
+    if (_createProjectOpen || _onboarding || !mounted) return;
     _createProjectOpen = true;
     showGhModal<void>(
       context,
@@ -846,6 +847,10 @@ class _AppShellState extends ConsumerState<AppShell> {
     // Kept alive from the start, so work begun before a quit is known about.
     ref.listen(taskTrayProvider, (_, _) {});
     ref.listen(runningExportsProvider, (_, _) {});
+    // The Git sidebar holds a project of one workspace, so a switch closes it.
+    ref.listen(workspacesProvider.select((w) => w.activeId), (previous, _) {
+      if (previous != null && previous.isNotEmpty && _git != null) setState(() => _git = null);
+    });
     ref.watch(openTodosProvider);
     ref.watch(todoDueNotificationsProvider);
     final theme = GhTheme.of(context);

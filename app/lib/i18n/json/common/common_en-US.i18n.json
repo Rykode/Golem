@@ -681,7 +681,7 @@
   "git_remove_remote": "Remove remote",
   "git_commit_placeholder": "Commit message…",
   "restart_required_title": "Restart required",
-  "restart_required_desc": "This change requires GOLEM to restart to take full effect. The setting has been saved and will apply when you relaunch the app.",
+  "restart_required_desc": "This change requires GOLEM to restart to take full effect. Restart now to apply it, or cancel to leave it as it is.",
   "found_dismissed_title(plural)": {
     "one": "Previously removed project found",
     "other": "${count} previously removed projects found"

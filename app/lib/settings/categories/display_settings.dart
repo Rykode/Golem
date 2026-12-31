@@ -127,7 +127,7 @@ class DisplaySettings extends ConsumerWidget {
         SettingsSubsection(
           id: 'display-titlebar',
           title: lts('titlebar_buttons'),
-          searchText: '${lts('titlebar_buttons')} ${lts('show_support_label')} ${lts('show_star_label')} ${lts('show_changelog_label')}',
+          searchText: '${lts('titlebar_buttons')} ${lts('show_support_label')} ${lts('show_star_label')} ${lts('show_changelog_label')} ${lts('show_bug_label')} ${lts('show_tray_label')} ${lts('show_language_label')}',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: theme.space(4),

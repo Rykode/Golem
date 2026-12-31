@@ -875,7 +875,9 @@ class _VersionsViewState extends ConsumerState<VersionsView> {
                 },
                 onComplete: () => _versions.refreshInstalled().ignore(),
                 onScanStart: () => setState(() => _scanning = true),
-                onScanEnd: () => setState(() => _scanning = false),
+                onScanEnd: () {
+                  if (mounted) setState(() => _scanning = false);
+                },
               ),
             ],
             child: GhSearchBar(

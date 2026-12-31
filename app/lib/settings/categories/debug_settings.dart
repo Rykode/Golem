@@ -77,7 +77,11 @@ class _DebugSettingsState extends ConsumerState<DebugSettings> {
             'Flutter on ${Platform.operatingSystem} ${Platform.operatingSystemVersion}, Dart ${Platform.version.split(' ').first}',
         'language': Platform.localeName,
         'window': '${size.width.round()}x${size.height.round()} @${ratio % 1 == 0 ? ratio.toInt() : ratio}x',
-        'settings': await _settingsJson(),
+        // The time totals name every project folder, and nothing needs them to debug.
+        'settings': switch (await _settingsJson()) {
+          final Map<String, Object?> all => Map.of(all)..removeWhere((key, _) => const {'time_stats', 'project_totals'}.contains(key)),
+          final other => other,
+        },
       };
       await Clipboard.setData(ClipboardData(text: const JsonEncoder.withIndent('  ').convert(info)));
       _toast(GhToastType.success, 'Debug info copied to clipboard');
@@ -387,7 +391,7 @@ class _DebugSettingsState extends ConsumerState<DebugSettings> {
             ),
             _DebugRow(
               label: 'Reload window',
-              description: 'Reloads the interface without restarting the backend.',
+              description: 'Restarts GOLEM to reload the interface.',
               children: [_DebugButton(label: 'Reload', onPressed: () => _restartAndToast('Could not reload the window').ignore())],
             ),
             _DebugRow(

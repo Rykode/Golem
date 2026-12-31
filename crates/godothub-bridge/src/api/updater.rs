@@ -164,10 +164,7 @@ pub async fn restart_to_update() -> Result<bool, CoreError> {
     let (prepared, spare) = {
         let mut pending = PENDING.lock().unwrap_or_else(|e| e.into_inner());
         let prepared = pending.take().ok_or_else(|| CoreError::from("No update has been downloaded".to_string()))?;
-        let spare = match &prepared {
-            updater::PreparedUpdate::Ready => updater::PreparedUpdate::Ready,
-            updater::PreparedUpdate::Installer(info, bytes) => updater::PreparedUpdate::Installer(info.clone(), bytes.clone()),
-        };
+        let spare = prepared.clone();
         (prepared, spare)
     };
     let applied = tokio::task::spawn_blocking(move || updater::finish(prepared, &mut |_| {}))

@@ -79,7 +79,7 @@ class _OnyxSettingState extends ConsumerState<OnyxSetting> {
         ),
         Text(_ts('onyx_desc'), style: help),
         Text(
-          _checking || status == null ? _ts('onyx_checking') : _message(status),
+          _checking ? _ts('onyx_checking') : (status == null ? _ts('onyx_check_failed') : _message(status)),
           style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, color: ready ? theme.mint : theme.muted),
         ),
         Row(

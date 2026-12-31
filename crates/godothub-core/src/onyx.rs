@@ -27,9 +27,14 @@ fn binary_name() -> &'static str {
 }
 
 fn candidates() -> Vec<PathBuf> {
+    candidates_from(std::env::var_os("PATH"))
+}
+
+fn candidates_from(path: Option<std::ffi::OsString>) -> Vec<PathBuf> {
     let mut out = Vec::new();
-    if let Some(paths) = std::env::var_os("PATH") {
-        out.extend(std::env::split_paths(&paths).map(|dir| dir.join(binary_name())));
+    if let Some(paths) = path {
+        // A relative entry would run whatever `onyx` sits in the current folder.
+        out.extend(std::env::split_paths(&paths).filter(|dir| dir.is_absolute()).map(|dir| dir.join(binary_name())));
     }
     if cfg!(windows) {
         // The installer puts per-user installs in %LOCALAPPDATA%\Programs and
@@ -190,5 +195,19 @@ mod tests {
         assert!(!is_up_to_date(None, Some("1.2.0")));
         assert!(is_up_to_date(Some("1.2.0"), None));
         assert!(!is_up_to_date(None, None));
+    }
+}
+
+#[cfg(test)]
+mod path_tests {
+    use super::*;
+
+    #[test]
+    fn relative_path_entries_are_not_searched_for_onyx() {
+        let absolute = std::env::temp_dir().join("onyx-bin");
+        let path = std::env::join_paths([PathBuf::from("."), PathBuf::from("tools"), PathBuf::new(), absolute.clone()]).unwrap();
+        let found = candidates_from(Some(path));
+        assert!(found.contains(&absolute.join(binary_name())));
+        assert!(found.iter().all(|p| p.is_absolute()), "{found:?}");
     }
 }

@@ -180,6 +180,8 @@ class _GhModalShellState extends State<GhModalShell> {
       if (_menuOpen || widget.onClose == null) {
         return KeyEventResult.ignored;
       }
+      // A held key closes one layer: the press that shut a menu must not go on to shut the dialog.
+      if (event is KeyRepeatEvent) return KeyEventResult.handled;
       _close();
       return KeyEventResult.handled;
     }

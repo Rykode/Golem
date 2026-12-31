@@ -297,13 +297,14 @@ void main() {
       expect(find.textContaining('## ${ghTr('bug_report_system')}'), findsOneWidget);
       expect(find.textContaining('- **${ghTr('bug_report_version')}**: 2.0.0'), findsOneWidget);
       expect(find.textContaining('`[09:05:07]` (FlutterError) Overflow by 3px'), findsOneWidget);
-      expect(find.textContaining('line two'), findsOneWidget);
+      // The log is only attached when asked for.
+      expect(find.textContaining('line two'), findsNothing);
 
       await tester.ensureVisible(find.byKey(const ValueKey('bug-report-include-log')));
       await base.settle(tester, 2);
       await tester.tap(find.byKey(const ValueKey('bug-report-include-log')));
       await base.settle(tester, 2);
-      expect(find.textContaining('line two'), findsNothing);
+      expect(find.textContaining('line two'), findsOneWidget);
     });
 
     testWidgets('copies a report with every section and opens a prefilled issue', (tester) async {

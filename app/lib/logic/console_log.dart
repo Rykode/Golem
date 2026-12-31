@@ -14,9 +14,15 @@ final RegExp _errorPattern = RegExp(
 
 final Expando<ConsoleLevel> _levelCache = Expando<ConsoleLevel>('consoleLevel');
 
+/// Colour codes end in a letter, which would hide the word boundary in front of a coloured word.
+final RegExp _colorCodes = RegExp(r'\x1b\[[0-9;:]*m');
+
+String _plain(String text) => text.contains('\x1b') ? text.replaceAll(_colorCodes, '') : text;
+
 ConsoleLevel _detectLevel(ConsoleLine line) {
-  if (_warningPattern.hasMatch(line.text)) return ConsoleLevel.warning;
-  if (_errorPattern.hasMatch(line.text)) return ConsoleLevel.error;
+  final text = _plain(line.text);
+  if (_warningPattern.hasMatch(text)) return ConsoleLevel.warning;
+  if (_errorPattern.hasMatch(text)) return ConsoleLevel.error;
   return line.stream == ConsoleStream.stderr ? ConsoleLevel.error : ConsoleLevel.info;
 }
 
@@ -52,7 +58,7 @@ List<ConsoleEntry> annotateConsoleLines(List<ConsoleLine> lines) {
   final entries = <ConsoleEntry>[];
   for (final line in lines) {
     final previous = carried;
-    final level = previous != null && _stackFramePattern.hasMatch(line.text) ? previous : classifyConsoleLine(line);
+    final level = previous != null && _stackFramePattern.hasMatch(_plain(line.text)) ? previous : classifyConsoleLine(line);
     carried = level;
     entries.add(ConsoleEntry(line: line, level: level));
   }

@@ -60,16 +60,20 @@ abstract class ApiDataNotifier<T> extends Notifier<ApiData<T>> {
     return previous == null ? ApiData<T>(data: initial) : previous.copyWith(loading: true);
   }
 
+  int _request = 0;
+
   Future<void> refresh() async {
     final generation = _generation;
+    final request = ++_request;
     state = state.copyWith(loading: true, clearError: true);
     try {
       final data = await fetch();
-      if (generation != _generation || !ref.mounted) return;
+      // An older fetch that finishes last does not replace a newer result.
+      if (generation != _generation || request != _request || !ref.mounted) return;
       _loadedGeneration = generation;
       state = ApiData<T>(data: data, loaded: true, loading: false);
     } catch (error) {
-      if (generation != _generation || !ref.mounted) return;
+      if (generation != _generation || request != _request || !ref.mounted) return;
       // A failed refresh keeps what was already loaded, so a transient error does not
       // replace a populated view with an error screen.
       // Data carried over from before a rebuild (a workspace switch) is not kept.

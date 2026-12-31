@@ -27,7 +27,10 @@ class _CliToolSectionState extends State<CliToolSection> {
     super.initState();
     Api.cliToolStatus().then((status) {
       if (mounted) setState(() => _status = status);
-    }, onError: (Object _) {});
+    }, onError: (Object e) {
+      // Say that the check failed, instead of showing the tool as not installed with no reason.
+      if (mounted) setState(() => _message = settingsErrorText(e));
+    });
   }
 
   Future<void> _run(Future<CliToolStatus> Function() action, String messageKey) async {

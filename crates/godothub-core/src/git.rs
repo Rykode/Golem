@@ -1622,6 +1622,13 @@ fn remove_failed_clone(folder: &Path) {
     }
 }
 
+/// The folder as `wt -d` takes it.
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+fn wt_directory_arg(path: &str) -> String {
+    // Windows Terminal reads `;` in its command line as the start of another command.
+    path.replace(';', "\\;")
+}
+
 pub async fn open_terminal(_app: crate::AppHandle, path: String) -> Result<(), String> {
     tokio::task::spawn_blocking(move || {
         let dir = PathBuf::from(&path);
@@ -1631,7 +1638,7 @@ pub async fn open_terminal(_app: crate::AppHandle, path: String) -> Result<(), S
 
         #[cfg(target_os = "windows")]
         {
-            let result = Command::new("wt").arg("-d").arg(&path).spawn();
+            let result = Command::new("wt").arg("-d").arg(wt_directory_arg(&path)).spawn();
             if result.is_err() {
                 Command::new("cmd")
                     .args(["/C", "start", "", "cmd"])
@@ -2659,5 +2666,18 @@ mod audit_tests {
         let error = got.unwrap_err();
         assert!(error.contains("checkout failed"), "{error}");
         assert!(left.is_empty(), "left {left:?}");
+    }
+}
+
+#[cfg(test)]
+mod wt_tests {
+    use super::*;
+
+    #[test]
+    fn windows_terminal_does_not_split_a_folder_name_at_a_semicolon() {
+        assert_eq!(wt_directory_arg(r"C:\games\a;b"), r"C:\games\a\;b");
+        // A folder name starting with `;` already follows a backslash; wt strips exactly one.
+        assert_eq!(wt_directory_arg(r"C:\games\;b"), r"C:\games\\;b");
+        assert_eq!(wt_directory_arg(r"C:\games\plain folder"), r"C:\games\plain folder");
     }
 }

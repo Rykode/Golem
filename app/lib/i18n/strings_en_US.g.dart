@@ -2085,8 +2085,8 @@ class Translations$common$en_US {
 	/// en-US: 'Restart required'
 	String get restart_required_title => 'Restart required';
 
-	/// en-US: 'This change requires GOLEM to restart to take full effect. The setting has been saved and will apply when you relaunch the app.'
-	String get restart_required_desc => 'This change requires GOLEM to restart to take full effect. The setting has been saved and will apply when you relaunch the app.';
+	/// en-US: 'This change requires GOLEM to restart to take full effect. Restart now to apply it, or cancel to leave it as it is.'
+	String get restart_required_desc => 'This change requires GOLEM to restart to take full effect. Restart now to apply it, or cancel to leave it as it is.';
 
 	/// en-US: '(one) {Previously removed project found} (other) {${count} previously removed projects found}'
 	String found_dismissed_title({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count,
@@ -5742,8 +5742,8 @@ class Translations$settings$en_US {
 	/// en-US: 'Reset all settings?'
 	String get reset_all_title => 'Reset all settings?';
 
-	/// en-US: 'This restores every setting on this page, download folder, scan folders, appearance, and behavior, back to their defaults. This can't be undone.'
-	String get reset_all_desc => 'This restores every setting on this page, download folder, scan folders, appearance, and behavior, back to their defaults. This can\'t be undone.';
+	/// en-US: 'This restores appearance, behavior and other settings to their defaults. Your download folder, default project location and scan folders are kept. Your editor path, pre-commit command and GitHub token are cleared. This can't be undone.'
+	String get reset_all_desc => 'This restores appearance, behavior and other settings to their defaults. Your download folder, default project location and scan folders are kept. Your editor path, pre-commit command and GitHub token are cleared. This can\'t be undone.';
 
 	/// en-US: 'Delete all app data?'
 	String get delete_all_title => 'Delete all app data?';
@@ -6440,6 +6440,9 @@ class Translations$settings$en_US {
 
 	/// en-US: 'Looking for Onyx…'
 	String get onyx_checking => 'Looking for Onyx…';
+
+	/// en-US: 'Could not check for Onyx.'
+	String get onyx_check_failed => 'Could not check for Onyx.';
 
 	/// en-US: 'Check again'
 	String get onyx_check_again => 'Check again';
@@ -9220,7 +9223,7 @@ extension on Translations {
 			'common.git_remove_remote' => 'Remove remote',
 			'common.git_commit_placeholder' => 'Commit message…',
 			'common.restart_required_title' => 'Restart required',
-			'common.restart_required_desc' => 'This change requires GOLEM to restart to take full effect. The setting has been saved and will apply when you relaunch the app.',
+			'common.restart_required_desc' => 'This change requires GOLEM to restart to take full effect. Restart now to apply it, or cancel to leave it as it is.',
 			'common.found_dismissed_title' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: 'Previously removed project found', other: '${count} previously removed projects found', ), 
 			'common.found_dismissed_title_one' => 'Previously removed project found',
 			'common.found_dismissed_title_other' => '{{count}} previously removed projects found',
@@ -10692,7 +10695,7 @@ extension on Translations {
 			'settings.mm_dd_yyyy' => 'MM-DD-YYYY',
 			'settings.yyyy_mm_dd' => 'YYYY-MM-DD',
 			'settings.reset_all_title' => 'Reset all settings?',
-			'settings.reset_all_desc' => 'This restores every setting on this page, download folder, scan folders, appearance, and behavior, back to their defaults. This can\'t be undone.',
+			'settings.reset_all_desc' => 'This restores appearance, behavior and other settings to their defaults. Your download folder, default project location and scan folders are kept. Your editor path, pre-commit command and GitHub token are cleared. This can\'t be undone.',
 			'settings.delete_all_title' => 'Delete all app data?',
 			'settings.delete_all_desc' => 'This permanently deletes every workspace, project, category, template, and setting GOLEM has stored, and restarts you at first-time setup. Your project folders and installed Godot versions are not touched. This can\'t be undone.',
 			'settings.empty_hint_projects' => 'No folders added, nothing will be scanned at startup, and new projects will ask where to save each time.',
@@ -10918,6 +10921,7 @@ extension on Translations {
 			'settings.onyx_download' => 'Download Onyx',
 			'settings.onyx_update' => 'Update Onyx',
 			'settings.onyx_checking' => 'Looking for Onyx…',
+			'settings.onyx_check_failed' => 'Could not check for Onyx.',
 			'settings.onyx_check_again' => 'Check again',
 			'settings.cli_tool_title' => 'Command-line tool',
 			'settings.cli_tool_install' => 'Install',
@@ -11120,9 +11124,9 @@ extension on Translations {
 			'todos.open_count_one' => '{{count}} to-do',
 			'todos.open_count_other' => '{{count}} to-dos',
 			'todos.overdue_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: '${count} overdue', other: '${count} overdue', ), 
-			'todos.overdue_count_one' => '{{count}} overdue',
 			_ => null,
 		} ?? switch (path) {
+			'todos.overdue_count_one' => '{{count}} overdue',
 			'todos.overdue_count_other' => '{{count}} overdue',
 			'todos.tile_summary' => '{{overdue}} overdue · {{soon}} due this week',
 			'todos.tile_empty' => 'Nothing overdue or due this week.',

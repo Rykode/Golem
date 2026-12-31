@@ -276,7 +276,8 @@ void main() {
       tray.registerTask(const TrayTask(id: 'paused', type: TaskType.downloadGodot, label: 'P', status: TaskStatus.paused));
       tray.registerTask(const TrayTask(id: 'clone', type: TaskType.cloneRepo, label: 'Clone 2', status: TaskStatus.running));
       expect(tasks().map((t) => t.label), ['Clone 2', 'Sync', 'P']);
-      expect(container.read(taskTrayDismissibleCountProvider), 2);
+      // Only the finished one: a paused task stays.
+      expect(container.read(taskTrayDismissibleCountProvider), 1);
 
       tray.updateTask('clone', status: TaskStatus.error, errorMessage: 'denied');
       expect(tasks().first.errorMessage, 'denied');

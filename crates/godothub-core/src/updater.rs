@@ -410,6 +410,8 @@ pub fn update_from_manifest(manifest: &Manifest, current: &str, kind: InstallKin
         .ok_or_else(|| format!("The update has no download for {}", keys.join(" or ")))?;
     let installer = match installer {
         Some(Installer::InApp) if target != keys[0] => Some(Installer::Nsis),
+        // The setup program would add a second, per-user copy next to the MSI one.
+        Some(Installer::Msi) if target != keys[0] => return Err(format!("The update has no download for {}", keys[0])),
         other => other,
     };
     Ok(Some(UpdateInfo {
@@ -594,9 +596,11 @@ fn temp_dir_for(version: &str) -> Result<PathBuf, String> {
     Ok(dir)
 }
 
+#[derive(Clone)]
 pub enum PreparedUpdate {
     Ready,
-    Installer(Box<UpdateInfo>, Vec<u8>),
+    // Shared so that the copy kept for a retry does not double the installer in memory.
+    Installer(Box<UpdateInfo>, std::sync::Arc<Vec<u8>>),
 }
 
 fn installs_on_restart(update: &UpdateInfo) -> bool {
@@ -626,7 +630,7 @@ pub fn format_size(bytes: u64) -> String {
 pub fn prepare(update: &UpdateInfo, bytes: Vec<u8>, log: Log) -> Result<PreparedUpdate, String> {
     if installs_on_restart(update) {
         log(format!("The {} installer will run when GOLEM restarts", update.installer.map_or("update", Installer::name)));
-        return Ok(PreparedUpdate::Installer(Box::new(update.clone()), bytes));
+        return Ok(PreparedUpdate::Installer(Box::new(update.clone()), bytes.into()));
     }
     install(update, &bytes, log)?;
     Ok(PreparedUpdate::Ready)
@@ -1435,5 +1439,37 @@ mod tests {
             msi_arguments(Path::new(r"C:\t\GodotHub.msi")),
             r#"/i "C:\t\GodotHub.msi" /passive /promptrestart AUTOLAUNCHAPP=True LAUNCHAPPARGS="""#
         );
+    }
+}
+
+#[cfg(all(test, target_os = "windows"))]
+mod installer_choice_tests {
+    use super::*;
+
+    #[test]
+    fn an_msi_install_is_never_offered_the_setup_program() {
+        let manifest = Manifest::parse(
+            r#"{"version": "1.6.0", "platforms": {"windows-x86_64": {"signature": "s", "url": "https://github.com/x/setup.exe"},
+                "windows-aarch64": {"signature": "s", "url": "https://github.com/x/setup.exe"}}}"#,
+        )
+        .unwrap();
+        assert!(update_from_manifest(&manifest, "1.0.0", InstallKind::Installed(Installer::Msi)).is_err());
+        assert!(update_from_manifest(&manifest, "1.0.0", InstallKind::Installed(Installer::Nsis)).unwrap().is_some());
+    }
+
+    #[test]
+    fn a_retry_copy_of_a_downloaded_installer_shares_its_bytes() {
+        let manifest = Manifest::parse(
+            r#"{"version": "1.6.0", "platforms": {"windows-x86_64": {"signature": "s", "url": "https://github.com/x/setup.exe"},
+                "windows-aarch64": {"signature": "s", "url": "https://github.com/x/setup.exe"}}}"#,
+        )
+        .unwrap();
+        let info = update_from_manifest(&manifest, "1.0.0", InstallKind::Installed(Installer::Nsis)).unwrap().unwrap();
+        let prepared = PreparedUpdate::Installer(Box::new(info), vec![1; 64].into());
+        let spare = prepared.clone();
+        let (PreparedUpdate::Installer(_, a), PreparedUpdate::Installer(_, b)) = (&prepared, &spare) else {
+            panic!("not an installer");
+        };
+        assert_eq!(a.as_ptr(), b.as_ptr());
     }
 }
