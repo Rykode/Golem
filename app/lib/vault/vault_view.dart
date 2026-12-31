@@ -16,6 +16,7 @@ import '../state/app_signals.dart';
 import '../state/keyboard_shortcuts.dart' show focusSearchSignal;
 import '../state/projects.dart';
 import '../state/settings.dart';
+import '../state/task_tray.dart';
 import '../state/workspaces.dart';
 import '../ui/controls/search_bar.dart';
 import '../ui/core/button.dart';
@@ -199,9 +200,13 @@ class _VaultViewState extends ConsumerState<VaultView> {
       description: item.name.isNotEmpty ? ghTr('vault_delete_desc', args: {'name': item.name}) : ghTr('cannot_undo'),
       confirmLabel: ghTr('delete'),
     );
-    if (!ok || !_deleting.add(item.id)) return;
+    if (!ok || !mounted || !_deleting.add(item.id)) return;
     try {
-      await VaultApi.delete(item.id);
+      await taskTrayOf(context).trackRemoval(
+        id: 'vault-${item.id}',
+        name: item.name.isNotEmpty ? item.name : item.id,
+        action: () => VaultApi.delete(item.id),
+      );
       if (mounted) setState(() => _items = _items.where((i) => i.id != item.id).toList());
     } catch (e) {
       ghToasts.pushToast(GhToastType.error, friendlyError(e));

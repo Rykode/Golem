@@ -10,6 +10,7 @@ import '../../api/diagnostics.dart';
 import '../../api/settings.dart';
 import '../../api/updater.dart';
 import '../../design/design.dart';
+import '../../i18n/i18n.dart';
 import '../../logic/debug_mode.dart';
 import '../../logic/settings_copy.dart';
 import '../../modals/survey_editor_modal.dart';
@@ -19,6 +20,7 @@ import '../../state/app_signals.dart';
 import '../../state/app_version.dart';
 import '../../state/settings.dart';
 import '../../state/shell_signals.dart';
+import '../../state/task_tray.dart';
 import '../../state/update_available.dart';
 import '../../survey/survey.dart';
 import '../../ui/core/interaction.dart';
@@ -86,7 +88,7 @@ class _DebugSettingsState extends ConsumerState<DebugSettings> {
 
   Future<void> _wipeAppData() async {
     try {
-      await Api.resetAppData();
+      await taskTrayOf(context).trackRemoval(id: 'app-data', name: t.common.item_app_data, action: Api.resetAppData);
       await _relaunch();
     } catch (e) {
       _toast(GhToastType.error, 'Could not wipe app data: $e');

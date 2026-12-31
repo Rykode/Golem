@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../api/api.dart';
 import '../../design/design.dart';
 import '../../src/rust/api/types.dart';
+import '../../state/task_tray.dart';
 import '../../ui/core/i18n.dart';
 import '../settings_parts.dart';
 import 'settings_option_controls.dart';
@@ -67,7 +68,16 @@ class _CliToolSectionState extends State<CliToolSection> {
             onPressed: _busy
                 ? null
                 : () => installed
-                      ? _run(Api.uninstallCliTool, 'cli_tool_uninstalled_msg')
+                      ? _run(
+                          () => taskTrayOf(context).trackRemoval(
+                            id: 'cli-tool',
+                            name: t.common.item_cli_tool,
+                            kind: TrayRemoval.remove,
+                            describe: settingsErrorText,
+                            action: Api.uninstallCliTool,
+                          ),
+                          'cli_tool_uninstalled_msg',
+                        )
                       : _run(Api.installCliTool, 'cli_tool_installed_msg'),
           ),
           if (message != null)

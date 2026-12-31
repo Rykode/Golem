@@ -7,6 +7,8 @@ import '../src/rust/api/types.dart';
 import '../src/ui_prefs.dart';
 import 'api_data.dart';
 import 'app_signals.dart';
+import 'task_tray.dart';
+import '../i18n/i18n.dart';
 
 const changelogEntryAddedSignal = 'app:changelog-entry-added';
 const changelogSeenKey = 'changelog_seen_ids';
@@ -36,7 +38,12 @@ class ChangelogNotifier extends ApiDataNotifier<List<ChangelogEntry>> {
   }
 
   Future<void> removeEntry(String id) async {
-    await ChangelogApi.delete(id);
+    final version = state.data.where((entry) => entry.id == id).firstOrNull?.version ?? id;
+    await ref.read(taskTrayProvider.notifier).trackRemoval(
+      id: 'changelog-$id',
+      name: t.common.item_changelog.args({'version': version}),
+      action: () => ChangelogApi.delete(id),
+    );
     await refresh();
   }
 }

@@ -24,6 +24,7 @@ import '../support/fake_rust.dart';
 import '../support/settings_fakes.dart';
 import '../titlebar_test.dart' show baseSettings;
 import '../ui/i18n_setup.dart';
+import '../support/tray.dart';
 
 late FakeRustApi rust;
 late List<AppSettings> saved;
@@ -301,6 +302,7 @@ void main() {
       await tester.tap(find.text(ts('delete_app_data')).last);
       await base.settle(tester, 4);
       expect(calls, contains('wipe'));
+      expect(trayRows(tester), contains('completed Deleted app data'));
       expect(loads, greaterThan(loadsBefore));
       await tester.pump(const Duration(seconds: 13));
     });
@@ -339,6 +341,7 @@ void main() {
       await tester.tap(find.text(ghTr('version_uninstall_confirm')));
       await base.settle(tester, 3);
       expect(find.text(ts('cli_tool_uninstalled_msg')), findsOneWidget);
+      expect(trayRows(tester), contains('completed Removed command line tool'));
       expect(find.text(ts('cli_tool_install')), findsOneWidget);
     });
   });

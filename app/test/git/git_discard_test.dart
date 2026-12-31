@@ -13,6 +13,7 @@ import '../support/fake_git.dart';
 import '../support/fake_rust.dart';
 import '../titlebar_test.dart' show baseSettings;
 import '../ui/i18n_setup.dart';
+import '../support/tray.dart';
 
 String g(String key) => ghTr('git:$key');
 
@@ -174,6 +175,19 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('git-more-menu')));
       await base.settle(tester, 4);
     }
+
+    testWidgets('disconnecting an account from the sidebar shows in the tray', (tester) async {
+      final repo = FakeGitRepo(files: oneFile)..auth = const GitAuthState(github: GitAccountInfo(username: 'octo'), pats: []);
+      await pump(tester, repo);
+      await openMenu(tester);
+      await tester.tap(find.text(g('auth_connected_accounts')));
+      await base.settle(tester, 4);
+      await tester.tap(find.text(ghTr('git_disconnect')));
+      await base.settle(tester);
+      expect(repo.calls, contains('disconnect:github'));
+      expect(trayRows(tester), ['completed Removed GitHub connection']);
+      await base.drainToasts(tester);
+    });
 
     testWidgets('with Undo off and Safe discard on the history item is there and shows only the discards', (tester) async {
       final repo = await pump(

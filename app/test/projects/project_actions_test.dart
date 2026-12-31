@@ -42,6 +42,7 @@ import 'package:godothub/ui/feedback/modal_shell.dart';
 import 'package:godothub/ui/feedback/toast_host.dart';
 
 import '../support/fake_rust.dart';
+import '../support/tray.dart';
 import '../support/settings_fakes.dart';
 import '../titlebar_test.dart' show baseSettings;
 import '../ui/i18n_setup.dart';
@@ -546,6 +547,7 @@ void main() {
       await tester.tap(find.text(ghTr('project_doctor.action_clear_cache')));
       await settle(tester);
       expect(fixed, ['cache']);
+      expect(trayRows(tester), ['completed Deleted ${demo.name} cache']);
       expect(rust.callCount('crateApiDtoDiagnoseProject'), 2);
       await drainToasts(tester);
     });
@@ -929,6 +931,51 @@ void main() {
       await tester.tap(find.text(ghTr('todos:scan_code')));
       await settle(tester);
       expect(rust.callCount('crateApiTodoSyncSyncProjectTodos'), 2);
+      await drainToasts(tester);
+    });
+
+    testWidgets('deleting a task shows in the tray, and a failed save says why', (tester) async {
+      var store = [todo('a', 'Write intro'), todo('b', 'Fix jump')];
+      var fail = false;
+      rust
+        ..on('crateApiProjectTodosListProjectTodos', ({required String projectId}) async => store)
+        ..on('crateApiProjectTodosListOpenTodos', () async => <OpenTodo>[])
+        ..on('crateApiProjectTodosSaveProjectTodos', ({required String projectId, required List<ProjectTodo> todos}) async {
+          if (fail) throw 'disk full';
+          return store = todos;
+        })
+        ..on(
+          'crateApiTodoSyncSyncProjectTodos',
+          ({required String projectId, required bool scanComments}) async => TodoSyncResult(
+            todos: store,
+            scanned: scanComments,
+            imported: BigInt.zero,
+            closed: BigInt.zero,
+            reopened: BigInt.zero,
+            updated: BigInt.zero,
+            closedByCommits: BigInt.zero,
+            gitAvailable: true,
+          ),
+        );
+      await pumpHost(tester, body: SingleChildScrollView(child: ProjectTodoPanel(projectId: 'p1', onLoaded: () {}, onClose: () {})));
+      await settle(tester);
+
+      Future<void> deleteFirst() async {
+        await tester.tap(find.bySemanticsLabel(ghTr('todos:task_actions')).first);
+        await settle(tester, 4);
+        await tester.tap(find.text(ghTr('delete')).last);
+        await settle(tester, 4);
+        await tester.tap(find.text(ghTr('delete')).last);
+        await settle(tester);
+      }
+
+      await deleteFirst();
+      expect(store.map((t) => t.title), ['Fix jump']);
+      expect(trayRows(tester), ['completed Deleted Write intro']);
+
+      fail = true;
+      await deleteFirst();
+      expect(trayRows(tester), contains("error Couldn't delete Fix jump"));
       await drainToasts(tester);
     });
 

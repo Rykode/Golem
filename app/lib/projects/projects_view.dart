@@ -34,6 +34,7 @@ import '../state/projects.dart';
 import '../state/scroll_compensation.dart';
 import '../state/settings.dart';
 import '../state/shell_signals.dart';
+import '../state/task_tray.dart';
 import '../state/workspaces.dart';
 import '../ui/reusables/state_panel.dart';
 import '../ui/controls/toggle.dart';
@@ -369,6 +370,8 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
     );
   }
 
+  int _batches = 0;
+
   Future<void> _confirmBatch({required bool delete}) async {
     final tr = context.tr.common;
     final count = _actionIds().length;
@@ -393,16 +396,44 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
     final targets = [for (final id in _actionIds()) ?projects.where((p) => p.id == id).firstOrNull];
     final removed = <Project>[];
     Object? failure;
-    for (final p in targets) {
-      try {
-        await _projects.remove(p.id, delete);
-        removed.add(p);
-      } catch (e) {
-        failure = e;
+    Future<void> removeAll({void Function(int done)? onStep}) async {
+      for (final (i, p) in targets.indexed) {
+        try {
+          await _projects.remove(p.id, delete, track: onStep == null);
+          removed.add(p);
+        } catch (e) {
+          failure = e;
+        }
+        onStep?.call(i + 1);
       }
     }
+
+    if (targets.length > 1) {
+      // One row for the whole batch, failed if any project in it could not be removed.
+      final tray = ref.read(taskTrayProvider.notifier);
+      final batch = 'projects-${++_batches}';
+      final taskId = removalTaskId(batch);
+      try {
+        await tray.trackRemoval(
+          id: batch,
+          name: t.common.n_projects(count: targets.length),
+          kind: delete ? TrayRemoval.delete : TrayRemoval.remove,
+          failedName: () => t.common.item_some_projects.args({'failed': targets.length - removed.length, 'total': targets.length}),
+          action: () async {
+            final run = removeAll(onStep: (done) => tray.updateTask(taskId, progress: TaskProgress(done, targets.length)));
+            tray.updateTask(taskId, progress: TaskProgress(0, targets.length));
+            await run;
+            if (failure != null) throw failure!;
+          },
+        );
+      } catch (_) {
+        // Reported below with the rest.
+      }
+    } else {
+      await removeAll();
+    }
     _clearSelection();
-    if (failure != null) _failed(failure);
+    if (failure != null) _failed(failure!);
     if (!delete && removed.isNotEmpty) {
       ghToasts.pushToast(
         GhToastType.info,

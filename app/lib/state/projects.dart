@@ -8,6 +8,7 @@ import '../api/settings.dart';
 import '../src/rust/api/types.dart';
 import 'api_data.dart';
 import 'scan_progress.dart';
+import 'task_tray.dart';
 import 'workspaces.dart';
 
 const String projectHealthChangedSignal = 'app:project-health-changed';
@@ -88,7 +89,18 @@ class ProjectsNotifier extends ApiDataNotifier<List<Project>> {
     }
   }
 
-  Future<void> remove(String id, bool deleteFiles) {
+  /// [track] is off when the caller already shows this removal in the tray as part of a larger one.
+  Future<void> remove(String id, bool deleteFiles, {bool track = true}) {
+    if (!track) return _remove(id, deleteFiles);
+    return ref.read(taskTrayProvider.notifier).trackRemoval(
+      id: 'project-$id',
+      name: projects.where((p) => p.id == id).firstOrNull?.name ?? id,
+      kind: deleteFiles ? TrayRemoval.delete : TrayRemoval.remove,
+      action: () => _remove(id, deleteFiles),
+    );
+  }
+
+  Future<void> _remove(String id, bool deleteFiles) {
     setData(
       (prev) => [
         for (final p in prev)

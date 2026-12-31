@@ -4,6 +4,7 @@ import '../api/git.dart';
 import '../design/design.dart';
 import '../modals/diff_viewer_modal.dart';
 import '../src/rust/api/types.dart';
+import '../state/task_tray.dart';
 import '../ui/controls/spin.dart';
 import '../ui/controls/text_input.dart';
 import '../ui/core/i18n.dart';
@@ -104,7 +105,17 @@ class _GitBranchesTabState extends State<GitBranchesTab> {
       variant: GhConfirmVariant.danger,
     );
     if (!ok || !mounted) return;
-    await _stashAction(() => _git.stashDrop(index), 'stash_dropped_ok');
+    final tray = taskTrayOf(context);
+    await _stashAction(
+      () => tray.trackRemoval(
+        id: 'stash-$ref',
+        name: t.common.item_stash.args({'name': ref}),
+        describe: gitShortError,
+        ignore: isBusyError,
+        action: () => _git.stashDrop(index),
+      ),
+      'stash_dropped_ok',
+    );
   }
 
   Widget _branchesSection(GhTheme theme) {

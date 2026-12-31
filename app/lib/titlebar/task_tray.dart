@@ -246,6 +246,7 @@ class _TaskItem extends ConsumerWidget {
     TaskType.cloneRepo => (GhIcons.gitBranch, tokens.mint),
     TaskType.importProjects => (GhIcons.folderPlus, tokens.accentBright),
     TaskType.importVersions => (GhIcons.cloudArrowDown, tokens.accentBright),
+    TaskType.delete => (GhIcons.trash, tokens.muted),
   };
 
   Widget _action(

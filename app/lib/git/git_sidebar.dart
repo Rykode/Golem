@@ -44,6 +44,7 @@ import 'git_merge_banner.dart';
 import 'git_sync.dart';
 import 'git_undo.dart';
 import '../ui/shell/smooth_scroll.dart';
+import '../state/task_tray.dart';
 
 export 'git_controller.dart' show gitAutoFetchInterval, isStagedChange, isUnstagedChange;
 
@@ -304,8 +305,16 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
   }
 
   Future<void> _disconnect(String provider) async {
+    final tray = taskTrayOf(context);
     try {
-      await _git.disconnect(provider);
+      await tray.trackRemoval(
+        id: 'git-account-$provider',
+        name: t.common.item_account.args({'name': provider == 'gitlab' ? 'GitLab' : 'GitHub'}),
+        kind: TrayRemoval.remove,
+        describe: gitShortError,
+        ignore: isBusyError,
+        action: () => _git.disconnect(provider),
+      );
     } catch (e) {
       _fail(e);
       rethrow;

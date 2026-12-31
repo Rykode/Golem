@@ -6,6 +6,7 @@ import 'package:godothub/state/workspaces.dart';
 
 import '../support/fake_rust.dart';
 import 'data_fixtures.dart';
+import '../support/tray.dart';
 
 const _list = 'crateApiCategoriesListCategories';
 
@@ -102,6 +103,7 @@ void main() {
     await notifier.rename('a', 'Art');
     expect((await notifier.update('b', 'Bee', '#000', true)).hidden, isTrue);
     await notifier.remove('n');
+    expect(trayRowsOf(container), ['completed Deleted category Category n']);
     expect(ids(container.read(categoriesProvider).data), ['a', 'b', 'c']);
     await notifier.assignFolder('a', '/x');
     await notifier.unassignFolder('a', '/x');

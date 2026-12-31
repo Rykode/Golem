@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
 import '../src/rust/api/types.dart';
+import '../state/task_tray.dart';
 import '../ui/core/button.dart';
 import '../ui/core/i18n.dart';
 import '../ui/feedback/confirm_dialog.dart';
@@ -144,7 +145,18 @@ class _GitRemotesModalState extends State<GitRemotesModal> {
       variant: GhConfirmVariant.danger,
     );
     if (!ok || !mounted) return;
-    await _run(() => _git.removeRemote(remote.name), gitTr('remote_removed'));
+    final tray = taskTrayOf(context);
+    await _run(
+      () => tray.trackRemoval(
+        id: 'git-remote-${remote.name}',
+        name: t.common.item_git_remote.args({'name': remote.name}),
+        kind: TrayRemoval.remove,
+        describe: gitShortError,
+        ignore: isBusyError,
+        action: () => _git.removeRemote(remote.name),
+      ),
+      gitTr('remote_removed'),
+    );
   }
 
   Widget _addForm(GhTheme theme, bool idle) {
