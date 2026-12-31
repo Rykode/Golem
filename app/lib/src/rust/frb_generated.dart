@@ -207,6 +207,7 @@ abstract class RustLibApi extends BaseApi {
     String? iconPath,
     String? templateId,
     String? category,
+    String? renderer,
   });
 
   Future<CreateRepoResult> crateApiGitAuthCreateRemoteRepo({
@@ -2010,6 +2011,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     String? iconPath,
     String? templateId,
     String? category,
+    String? renderer,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -2021,6 +2023,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_opt_String(iconPath, serializer);
           sse_encode_opt_String(templateId, serializer);
           sse_encode_opt_String(category, serializer);
+          sse_encode_opt_String(renderer, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -2040,6 +2043,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           iconPath,
           templateId,
           category,
+          renderer,
         ],
         apiImpl: this,
       ),
@@ -2056,6 +2060,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           "iconPath",
           "templateId",
           "category",
+          "renderer",
         ],
       );
 

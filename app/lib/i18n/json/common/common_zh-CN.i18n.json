@@ -1233,6 +1233,8 @@
   "create_project_name_required": "请为项目命名。",
   "create_project_location_required": "请选择用于创建项目的文件夹。",
   "create_project_version_control": "版本控制",
+  "create_project_renderer": "Renderer",
+  "create_project_renderer_template": "Set by the template",
   "tag_manager_intro": "{{name}} 上的标签。点击标签可重命名。",
   "tag_new_label": "新标签",
   "asset_install_intro_project": "选择要将 {{title}} 安装到的项目。",

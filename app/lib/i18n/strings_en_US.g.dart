@@ -2778,6 +2778,12 @@ class Translations$common$en_US {
 	/// en-US: 'Version control'
 	String get create_project_version_control => 'Version control';
 
+	/// en-US: 'Renderer'
+	String get create_project_renderer => 'Renderer';
+
+	/// en-US: 'Set by the template'
+	String get create_project_renderer_template => 'Set by the template';
+
 	/// en-US: 'Tags on {{name}}. Click a tag to rename it.'
 	String get tag_manager_intro => 'Tags on {{name}}. Click a tag to rename it.';
 
@@ -9597,6 +9603,8 @@ extension on Translations {
 			'common.create_project_name_required' => 'Give the project a name.',
 			'common.create_project_location_required' => 'Choose a folder to create it in.',
 			'common.create_project_version_control' => 'Version control',
+			'common.create_project_renderer' => 'Renderer',
+			'common.create_project_renderer_template' => 'Set by the template',
 			'common.tag_manager_intro' => 'Tags on {{name}}. Click a tag to rename it.',
 			'common.tag_new_label' => 'New tag',
 			'common.asset_install_intro_project' => 'Choose the project to install {{title}} into.',
@@ -9962,10 +9970,10 @@ extension on Translations {
 			'git.pulled_ok' => 'Pulled.',
 			'git.pushed_ok' => 'Pushed.',
 			'git.branch_created' => 'Branch created.',
-			'git.branch_deleted' => 'Branch deleted.',
-			'git.changes_stashed_ok' => 'Changes stashed.',
 			_ => null,
 		} ?? switch (path) {
+			'git.branch_deleted' => 'Branch deleted.',
+			'git.changes_stashed_ok' => 'Changes stashed.',
 			'git.stash_applied_ok' => 'Stash applied.',
 			'git.stash_popped_ok' => 'Stash popped.',
 			'git.stash_dropped_ok' => 'Stash dropped.',
@@ -10476,10 +10484,10 @@ extension on Translations {
 			'settings.advanced' => 'Advanced',
 			'settings.integrations' => 'Integrations',
 			'settings.motion' => 'Motion',
-			'settings.data' => 'Data & Backup',
-			'settings.git_auth_title' => 'Sign in with {{provider}}',
 			_ => null,
 		} ?? switch (path) {
+			'settings.data' => 'Data & Backup',
+			'settings.git_auth_title' => 'Sign in with {{provider}}',
 			'settings.git_auth_copy_code' => 'Copy code',
 			'settings.git_auth_copy_link' => 'Copy link',
 			'settings.git_auth_waiting' => 'Waiting for you to authorize…',
@@ -10990,10 +10998,10 @@ extension on Translations {
 			'versions.source_mise' => 'mise',
 			'versions.switch_to_archive' => 'Switch to Godot Archive',
 			'versions.sort_version_latest' => 'Latest',
-			'versions.sort_version_oldest' => 'Oldest',
-			'versions.sort_version_recently_installed' => 'Recently installed',
 			_ => null,
 		} ?? switch (path) {
+			'versions.sort_version_oldest' => 'Oldest',
+			'versions.sort_version_recently_installed' => 'Recently installed',
 			'versions.sort_version_oldest_installed' => 'Oldest installed',
 			'versions.set_as_current' => 'Set as Current',
 			'versions.unset_current' => 'Unset current',

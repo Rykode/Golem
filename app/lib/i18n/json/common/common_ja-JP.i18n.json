@@ -1237,6 +1237,8 @@
   "create_project_name_required": "プロジェクト名を入力してください。",
   "create_project_location_required": "作成先のフォルダを選んでください。",
   "create_project_version_control": "バージョン管理",
+  "create_project_renderer": "Renderer",
+  "create_project_renderer_template": "Set by the template",
   "tag_manager_intro": "{{name}} のタグです。タグをクリックすると名前を変更できます。",
   "tag_new_label": "新しいタグ",
   "asset_install_intro_project": "{{title}} をインストールするプロジェクトを選んでください。",

@@ -72,6 +72,7 @@ abstract final class ProjectsApi {
     String? iconPath,
     String? templateId,
     String? category,
+    String? renderer,
   ]) => rust.createProject(
     name: name,
     location: location,
@@ -79,6 +80,7 @@ abstract final class ProjectsApi {
     iconPath: iconPath,
     templateId: templateId,
     category: category,
+    renderer: renderer,
   );
 
   static Future<void> remove(String id, bool deleteFiles) => rust.removeProject(id: id, deleteFiles: deleteFiles);

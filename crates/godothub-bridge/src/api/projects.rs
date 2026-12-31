@@ -20,9 +20,9 @@ pub async fn restore_projects_from_backup() -> Result<usize, CoreError> {
     godothub_core::projects::restore_projects_from_backup(app).await.map_err(CoreError::from)
 }
 
-pub async fn create_project(name: String, location: String, godot_version: String, icon_path: Option<String>, template_id: Option<String>, category: Option<String>) -> Result<Project, CoreError> {
+pub async fn create_project(name: String, location: String, godot_version: String, icon_path: Option<String>, template_id: Option<String>, category: Option<String>, renderer: Option<String>) -> Result<Project, CoreError> {
     let app = app()?;
-    godothub_core::projects::create_project(app, name, location, godot_version, icon_path, template_id, category).await.map_err(CoreError::from)
+    godothub_core::projects::create_project(app, name, location, godot_version, icon_path, template_id, category, renderer).await.map_err(CoreError::from)
 }
 
 pub async fn duplicate_project(id: String, name: String, dest_dir: Option<String>) -> Result<Project, CoreError> {

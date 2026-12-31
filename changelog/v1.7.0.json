@@ -4,6 +4,10 @@
   "date": "2026-12-31",
   "notes": [
     {
+      "category": "add",
+      "text": "Choose the renderer when creating a project: Forward+, Mobile or Compatibility (OpenGL)"
+    },
+    {
       "category": "fix",
       "text": "Custom Godot builds that did not show up in your versions, or could not be added with Add custom build, are now recognized"
     },

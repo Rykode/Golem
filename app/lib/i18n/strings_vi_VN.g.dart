@@ -994,6 +994,8 @@ class _Translations$common$vi_VN extends Translations$common$en_US {
 	@override String get create_project_name_required => 'Give the project a name.';
 	@override String get create_project_location_required => 'Choose a folder to create it in.';
 	@override String get create_project_version_control => 'Version control';
+	@override String get create_project_renderer => 'Renderer';
+	@override String get create_project_renderer_template => 'Set by the template';
 	@override String get tag_manager_intro => 'Tags on {{name}}. Click a tag to rename it.';
 	@override String get tag_new_label => 'New tag';
 	@override String get asset_install_intro_project => 'Choose the project to install {{title}} into.';
@@ -4172,6 +4174,8 @@ extension on TranslationsViVn {
 			'common.create_project_name_required' => 'Give the project a name.',
 			'common.create_project_location_required' => 'Choose a folder to create it in.',
 			'common.create_project_version_control' => 'Version control',
+			'common.create_project_renderer' => 'Renderer',
+			'common.create_project_renderer_template' => 'Set by the template',
 			'common.tag_manager_intro' => 'Tags on {{name}}. Click a tag to rename it.',
 			'common.tag_new_label' => 'New tag',
 			'common.asset_install_intro_project' => 'Choose the project to install {{title}} into.',
@@ -4537,10 +4541,10 @@ extension on TranslationsViVn {
 			'git.pulled_ok' => 'Đã pull.',
 			'git.pushed_ok' => 'Đã push.',
 			'git.branch_created' => 'Đã tạo branch.',
-			'git.branch_deleted' => 'Đã xóa branch.',
-			'git.changes_stashed_ok' => 'Đã stash các thay đổi.',
 			_ => null,
 		} ?? switch (path) {
+			'git.branch_deleted' => 'Đã xóa branch.',
+			'git.changes_stashed_ok' => 'Đã stash các thay đổi.',
 			'git.stash_applied_ok' => 'Đã apply stash.',
 			'git.stash_popped_ok' => 'Đã pop stash.',
 			'git.stash_dropped_ok' => 'Đã drop stash.',
@@ -5051,10 +5055,10 @@ extension on TranslationsViVn {
 			'settings.advanced' => 'Nâng cao',
 			'settings.integrations' => 'Tích hợp',
 			'settings.motion' => 'Motion',
-			'settings.data' => 'Data & Backup',
-			'settings.git_auth_title' => 'Đăng nhập bằng {{provider}}',
 			_ => null,
 		} ?? switch (path) {
+			'settings.data' => 'Data & Backup',
+			'settings.git_auth_title' => 'Đăng nhập bằng {{provider}}',
 			'settings.git_auth_copy_code' => 'Sao chép mã',
 			'settings.git_auth_copy_link' => 'Copy link',
 			'settings.git_auth_waiting' => 'Đang chờ bạn ủy quyền…',
@@ -5565,10 +5569,10 @@ extension on TranslationsViVn {
 			'versions.source_mise' => 'mise',
 			'versions.switch_to_archive' => 'Chuyển sang Godot Archive',
 			'versions.sort_version_latest' => 'Latest',
-			'versions.sort_version_oldest' => 'Oldest',
-			'versions.sort_version_recently_installed' => 'Recently Installed',
 			_ => null,
 		} ?? switch (path) {
+			'versions.sort_version_oldest' => 'Oldest',
+			'versions.sort_version_recently_installed' => 'Recently Installed',
 			'versions.sort_version_oldest_installed' => 'Oldest Installed',
 			'versions.set_as_current' => 'Set as Current',
 			'versions.unset_current' => 'Unset Current',

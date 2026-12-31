@@ -1060,6 +1060,8 @@ class _Translations$common$ru_RU extends Translations$common$en_US {
 	@override String get create_project_name_required => 'Give the project a name.';
 	@override String get create_project_location_required => 'Choose a folder to create it in.';
 	@override String get create_project_version_control => 'Version control';
+	@override String get create_project_renderer => 'Renderer';
+	@override String get create_project_renderer_template => 'Set by the template';
 	@override String get tag_manager_intro => 'Tags on {{name}}. Click a tag to rename it.';
 	@override String get tag_new_label => 'New tag';
 	@override String get asset_install_intro_project => 'Choose the project to install {{title}} into.';
@@ -4343,6 +4345,8 @@ extension on TranslationsRuRu {
 			'common.create_project_name_required' => 'Give the project a name.',
 			'common.create_project_location_required' => 'Choose a folder to create it in.',
 			'common.create_project_version_control' => 'Version control',
+			'common.create_project_renderer' => 'Renderer',
+			'common.create_project_renderer_template' => 'Set by the template',
 			'common.tag_manager_intro' => 'Tags on {{name}}. Click a tag to rename it.',
 			'common.tag_new_label' => 'New tag',
 			'common.asset_install_intro_project' => 'Choose the project to install {{title}} into.',
@@ -4708,10 +4712,10 @@ extension on TranslationsRuRu {
 			'git.pulled_ok' => 'Pulled.',
 			'git.pushed_ok' => 'Pushed.',
 			'git.branch_created' => 'Branch created.',
-			'git.branch_deleted' => 'Branch deleted.',
-			'git.changes_stashed_ok' => 'Changes stashed.',
 			_ => null,
 		} ?? switch (path) {
+			'git.branch_deleted' => 'Branch deleted.',
+			'git.changes_stashed_ok' => 'Changes stashed.',
 			'git.stash_applied_ok' => 'Stash applied.',
 			'git.stash_popped_ok' => 'Stash popped.',
 			'git.stash_dropped_ok' => 'Stash dropped.',
@@ -5222,10 +5226,10 @@ extension on TranslationsRuRu {
 			'settings.advanced' => 'Дополнительно',
 			'settings.integrations' => 'Integrations',
 			'settings.motion' => 'Motion',
-			'settings.data' => 'Data & Backup',
-			'settings.git_auth_title' => 'Sign in with {{provider}}',
 			_ => null,
 		} ?? switch (path) {
+			'settings.data' => 'Data & Backup',
+			'settings.git_auth_title' => 'Sign in with {{provider}}',
 			'settings.git_auth_copy_code' => 'Copy code',
 			'settings.git_auth_copy_link' => 'Copy link',
 			'settings.git_auth_waiting' => 'Waiting for you to authorize…',
@@ -5736,10 +5740,10 @@ extension on TranslationsRuRu {
 			'versions.source_mise' => 'mise',
 			'versions.switch_to_archive' => 'Switch to Godot Archive',
 			'versions.sort_version_latest' => 'Latest',
-			'versions.sort_version_oldest' => 'Oldest',
-			'versions.sort_version_recently_installed' => 'Recently Installed',
 			_ => null,
 		} ?? switch (path) {
+			'versions.sort_version_oldest' => 'Oldest',
+			'versions.sort_version_recently_installed' => 'Recently Installed',
 			'versions.sort_version_oldest_installed' => 'Oldest Installed',
 			'versions.set_as_current' => 'Set as Current',
 			'versions.unset_current' => 'Unset Current',
