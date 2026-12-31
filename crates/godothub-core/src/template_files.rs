@@ -1,5 +1,5 @@
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::project_metadata::{is_metadata_entry, LEGACY_FILES, METADATA_DIR};
 
@@ -53,36 +53,133 @@ pub(crate) fn copy_dir(src: &Path, dst: &Path, skip_dirs: &[&str]) -> Result<(),
     Ok(())
 }
 
-// Asset installs merge into existing projects, so preserve the destination's marker
-// and project settings as well as ignoring any identity carried by the download.
-// Repo files the project already has (README, LICENSE, .gitignore, export_presets.cfg...) are kept;
-// everything else, including top-level scripts and the addons/ folders, is overwritten.
-pub(crate) fn merge_asset_into(src: &Path, dst: &Path) -> Result<(), String> {
-    prepare_destination(src, dst)?;
-    let skip_dirs: &[&str] = &[".godot", ".git", "node_modules"];
-    let protect_project_file = dst.join("project.godot").is_file();
-    for entry in fs::read_dir(src).map_err(|error| error.to_string())? {
-        let entry = entry.map_err(|error| error.to_string())?;
-        let name = entry.file_name();
-        let name_str = name.to_string_lossy();
-        if is_metadata_entry(&name)
-            || skip_dirs.contains(&name_str.as_ref())
-            || (protect_project_file && name_str == "project.godot")
-        {
-            continue;
-        }
-        let src_path = entry.path();
-        let dst_path = dst.join(&name);
-        let linked = entry.file_type().map(|t| t.is_symlink()).unwrap_or(false);
-        if src_path.is_dir() {
-            if !linked {
-                copy_dir(&src_path, &dst_path, skip_dirs)?;
+/// What asset installs did to existing folders: the files left alone, and enough to take it all back.
+#[derive(Default)]
+pub(crate) struct Merge {
+    /// Files that were already there and differ from the download, relative to the folder merged into.
+    pub kept: Vec<String>,
+    created: Vec<PathBuf>,
+    /// Overwritten files and where their old contents are.
+    replaced: Vec<(PathBuf, PathBuf)>,
+    saved: Option<PathBuf>,
+}
+
+impl Merge {
+    /// Copies an asset into a folder. Asset installs merge into existing projects, so a file that is
+    /// already there stays, unless it is inside one of the `owned` addon folders, which an earlier
+    /// install of the same asset put there. The project's marker and settings are never taken from
+    /// the download, nor is any identity it carries.
+    pub fn add(&mut self, src: &Path, dst: &Path, owned: &[String]) -> Result<(), String> {
+        prepare_destination(src, dst)?;
+        let protect_project_file = dst.join("project.godot").is_file();
+        self.walk(src, dst, "", owned, protect_project_file)
+    }
+
+    fn walk(&mut self, src: &Path, dst: &Path, inside: &str, owned: &[String], protect_project_file: bool) -> Result<(), String> {
+        let mut entries = fs::read_dir(src)
+            .map_err(|error| error.to_string())?
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|error| error.to_string())?;
+        entries.sort_by_key(fs::DirEntry::file_name);
+        for entry in entries {
+            let name = entry.file_name();
+            let name_str = name.to_string_lossy();
+            let top = inside.is_empty();
+            if is_metadata_entry(&name)
+                || [".godot", ".git", "node_modules"].contains(&name_str.as_ref())
+                || (top && protect_project_file && name_str == "project.godot")
+            {
+                continue;
             }
-        } else if !(dst_path.exists() && is_project_owned_file(&name_str)) {
-            fs::copy(&src_path, &dst_path).map_err(|error| error.to_string())?;
+            let relative = if top { name_str.to_string() } else { format!("{inside}/{name_str}") };
+            let (src_path, dst_path) = (entry.path(), dst.join(&name));
+            let failed = |error: std::io::Error| format!("Could not install {relative}: {error}");
+            if src_path.is_dir() {
+                // Linked folders are skipped: following them can loop or pull in files from outside the download.
+                if entry.file_type().is_ok_and(|t| t.is_symlink()) {
+                    continue;
+                }
+                if !dst_path.is_dir() {
+                    fs::create_dir(&dst_path).map_err(failed)?;
+                    self.created.push(dst_path.clone());
+                }
+                self.walk(&src_path, &dst_path, &relative, owned, protect_project_file)?;
+            } else if fs::symlink_metadata(&dst_path).is_err() {
+                self.created.push(dst_path.clone());
+                fs::copy(&src_path, &dst_path).map_err(failed)?;
+            } else if same_contents(&src_path, &dst_path) {
+                continue;
+            } else if dst_path.is_file() && owned.iter().any(|folder| relative.starts_with(&format!("addons/{folder}/"))) {
+                self.save(&dst_path)?;
+                fs::copy(&src_path, &dst_path).map_err(failed)?;
+            } else if !(top && is_project_owned_file(&name_str)) && !self.kept.contains(&relative) {
+                self.kept.push(relative);
+            }
+        }
+        Ok(())
+    }
+
+    fn save(&mut self, file: &Path) -> Result<(), String> {
+        let folder = match &self.saved {
+            Some(folder) => folder.clone(),
+            None => {
+                let folder = std::env::temp_dir().join(format!("godothub-merge-undo-{}", uuid::Uuid::new_v4()));
+                fs::create_dir_all(&folder).map_err(|error| error.to_string())?;
+                self.saved = Some(folder.clone());
+                folder
+            }
+        };
+        let copy = folder.join(self.replaced.len().to_string());
+        fs::copy(file, &copy).map_err(|error| format!("Could not back up {}: {error}", file.display()))?;
+        self.replaced.push((file.to_path_buf(), copy));
+        Ok(())
+    }
+
+    /// Takes back everything written. What could not be taken back is named in the error.
+    pub fn undo(&mut self) -> Result<(), String> {
+        let mut stuck = Vec::new();
+        for (file, copy) in self.replaced.drain(..).rev() {
+            if !same_contents(&copy, &file) && fs::copy(&copy, &file).is_err() {
+                stuck.push(format!("{} (old copy at {})", file.display(), copy.display()));
+            }
+        }
+        if !stuck.is_empty() {
+            // The old copies are all that is left of those files.
+            self.saved = None;
+        }
+        for path in self.created.drain(..).rev() {
+            let removed = if path.is_dir() { fs::remove_dir(&path) } else { fs::remove_file(&path) };
+            if removed.is_err_and(|error| error.kind() != std::io::ErrorKind::NotFound) {
+                stuck.push(path.display().to_string());
+            }
+        }
+        if stuck.is_empty() {
+            Ok(())
+        } else {
+            Err(format!("These could not be restored: {}", stuck.join(", ")))
         }
     }
-    Ok(())
+}
+
+impl Drop for Merge {
+    fn drop(&mut self) {
+        if let Some(folder) = &self.saved {
+            let _ = fs::remove_dir_all(folder);
+        }
+    }
+}
+
+fn same_contents(a: &Path, b: &Path) -> bool {
+    use std::io::{BufReader, Read};
+    let (Ok(a), Ok(b)) = (fs::File::open(a), fs::File::open(b)) else {
+        return false;
+    };
+    let length = |file: &fs::File| file.metadata().map(|m| m.len()).ok();
+    if length(&a) != length(&b) {
+        return false;
+    }
+    let mut other = BufReader::new(b).bytes();
+    BufReader::new(a).bytes().all(|byte| matches!((byte, other.next()), (Ok(x), Some(Ok(y))) if x == y))
 }
 
 // Repo files that come along in an asset zip but belong to the user's project, not to the asset.
@@ -191,6 +288,13 @@ pub(crate) fn remove_dir_force(dir: &Path) -> Result<(), String> {
     walk(dir)
 }
 
+pub(crate) fn delete_dir_best_effort(dir: &Path) -> bool {
+    trash::delete_all([dir])
+        .map_err(|e| e.to_string())
+        .or_else(|_| remove_dir_force(dir))
+        .is_ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -202,7 +306,7 @@ mod tests {
     }
 
     #[test]
-    fn asset_merge_keeps_existing_top_level_files_but_merges_addons() {
+    fn asset_merge_keeps_existing_files_but_updates_owned_addons() {
         let root = scratch("merge");
         let (src, dst) = (root.join("src"), root.join("dst"));
         fs::create_dir_all(src.join("addons/x")).unwrap();
@@ -212,10 +316,27 @@ mod tests {
         fs::write(src.join("addons/x/plugin.cfg"), "new").unwrap();
         fs::write(dst.join("README.md"), "mine").unwrap();
         fs::write(dst.join("addons/x/plugin.cfg"), "old").unwrap();
-        merge_asset_into(&src, &dst).unwrap();
+        Merge::default().add(&src, &dst, &["x".to_string()]).unwrap();
         assert_eq!(fs::read_to_string(dst.join("README.md")).unwrap(), "mine");
         assert_eq!(fs::read_to_string(dst.join("LICENSE")).unwrap(), "asset");
         assert_eq!(fs::read_to_string(dst.join("addons/x/plugin.cfg")).unwrap(), "new");
         let _ = fs::remove_dir_all(root);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn delete_dir_best_effort_sends_the_folder_to_the_recycle_bin() {
+        let root = scratch("recycle");
+        fs::create_dir_all(&root).unwrap();
+        fs::write(root.join("keep.txt"), "x").unwrap();
+        let name = root.file_name().unwrap().to_string_lossy().into_owned();
+        assert!(delete_dir_best_effort(&root));
+        assert!(!root.exists());
+        let binned: Vec<_> = trash::os_limited::list().unwrap().into_iter().filter(|i| i.name == name).collect();
+        let found = binned.len();
+        crate::test_support::purge_binned(&name);
+        let left = crate::test_support::binned_under(&name).len();
+        assert_eq!(left, 0, "the test left files in the Recycle Bin");
+        assert_eq!(found, 1, "folder was deleted permanently");
     }
 }

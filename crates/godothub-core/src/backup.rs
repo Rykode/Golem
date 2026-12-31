@@ -124,6 +124,94 @@ fn restore_template(dir: &Path, backup: &TemplateBackup) -> Result<(), String> {
     crate::templates::write_template_json(dir, &backup.meta)
 }
 
+/// A sync mirrors a template's source folder over the library copy, so a restored template is only
+/// linked to a folder here that already holds the same files: the one at its path, or one of the same
+/// name in the template scan folder. Unlinked, the next sync gives it a folder of its own. A backup
+/// from someone else never gets to choose a folder.
+fn restored_meta(meta: &ProjectTemplate, restored: &Path, scan_dir: Option<&str>, trusted: bool) -> ProjectTemplate {
+    let mut meta = meta.clone();
+    let follows = meta.source_path.as_deref().is_some_and(|source| {
+        let source = Path::new(source);
+        let folder = if source.is_dir() {
+            Some(source.to_path_buf())
+        } else {
+            scan_dir.zip(source.file_name()).map(|(scan, name)| Path::new(scan.trim()).join(name))
+        };
+        folder.is_some_and(|folder| crate::templates::same_content(restored, &folder))
+    });
+    if !trusted || !follows {
+        meta.source_path = None;
+    }
+    meta
+}
+
+const RESTORED_FILES: [&str; 4] = ["settings.json", "projects.json", "categories.json", "project_todos.json"];
+
+/// What a restore into one workspace folder overwrote, so that a later failure can put it back.
+struct Undo {
+    files: Vec<(PathBuf, Option<Vec<u8>>)>,
+    root: PathBuf,
+    /// Set once the templates were swapped: where the previous ones are, if there were any.
+    old_templates: Option<Option<PathBuf>>,
+    /// Written only once everything else succeeded: it goes into the project folders, which have
+    /// no undo, and cannot fail.
+    time_stats: Option<(PathBuf, crate::time_stats::TimeStatsStore)>,
+}
+
+impl Undo {
+    fn new(dir: &Path) -> Self {
+        let mut files = Vec::new();
+        for name in RESTORED_FILES {
+            let path = dir.join(name);
+            for path in [persist::backup_path(&path), path] {
+                match fs::read(&path) {
+                    Ok(bytes) => files.push((path, Some(bytes))),
+                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => files.push((path, None)),
+                    // Unreadable: the restore cannot overwrite it either.
+                    Err(_) => {}
+                }
+            }
+        }
+        Undo { files, root: templates_root_for(dir), old_templates: None, time_stats: None }
+    }
+
+    fn roll_back(self) {
+        if let Some(old) = self.old_templates {
+            // What is at the root now came out of the backup.
+            let _ = fs::remove_dir_all(&self.root);
+            if let Some(old) = old {
+                let _ = fs::rename(old, &self.root);
+            }
+        }
+        for (path, before) in self.files {
+            match before {
+                Some(bytes) if fs::read(&path).ok().as_ref() != Some(&bytes) => {
+                    let _ = persist::write_bytes(&path, &bytes);
+                }
+                None if path.is_file() => {
+                    let _ = fs::remove_file(&path);
+                }
+                _ => {}
+            }
+        }
+    }
+
+    /// The replaced templates go to the Recycle Bin. If that fails they stay on disk.
+    fn commit(self) {
+        if let Some((dir, stats)) = &self.time_stats {
+            crate::time_stats::write_stats_to(dir, stats);
+        }
+        if let Some(Some(old)) = self.old_templates {
+            // Only succeeds when the folder is empty.
+            if fs::remove_dir(&old).is_err() {
+                if let Err(e) = trash::delete_all([&old]) {
+                    eprintln!("Replaced templates kept at {}: {e}", old.display());
+                }
+            }
+        }
+    }
+}
+
 /// Network shares from a backup someone else made are not trusted: they would be scanned and listed
 /// without the user having chosen them.
 fn is_remote_share(path: &str) -> bool {
@@ -153,7 +241,7 @@ pub(crate) fn build_workspace_backup_in(dir: &Path, ws: &Workspace) -> Result<Wo
     if let Ok(entries) = fs::read_dir(&root) {
         for entry in entries.flatten() {
             let dir = entry.path();
-            if !dir.is_dir() {
+            if !dir.is_dir() || crate::templates::is_replaced_copy(&dir) {
                 continue;
             }
             let Some(meta) = crate::templates::read_template_json(&dir) else {
@@ -189,13 +277,36 @@ pub(crate) fn build_workspace_backup(app: &AppHandle) -> Result<WorkspaceBackup,
     build_workspace_backup_in(&dir, ws)
 }
 
-/// `trusted` is false for a backup that someone else made (a pasted gist): network shares in it are dropped.
+/// `trusted` is false for a backup that someone else made (a pasted gist): network shares in it are
+/// dropped, and it cannot choose the folders that are searched for engines or templates.
 pub(crate) fn apply_workspace_backup_in(dir: &Path, backup: WorkspaceBackup, trusted: bool) -> Result<AppSettings, String> {
+    let (settings, undo) = apply_undoable(dir, backup, trusted)?;
+    undo.commit();
+    Ok(settings)
+}
+
+/// Applies a backup, leaving the folder as it was when anything fails.
+fn apply_undoable(dir: &Path, backup: WorkspaceBackup, trusted: bool) -> Result<(AppSettings, Undo), String> {
+    let mut undo = Undo::new(dir);
+    match write_backup(dir, backup, trusted, &mut undo) {
+        Ok(settings) => Ok((settings, undo)),
+        Err(e) => {
+            let _ = fs::remove_dir_all(dir.join("templates.restoring"));
+            undo.roll_back();
+            Err(e)
+        }
+    }
+}
+
+fn write_backup(dir: &Path, backup: WorkspaceBackup, trusted: bool, undo: &mut Undo) -> Result<AppSettings, String> {
     let current_settings = crate::settings::read_settings_from(dir);
     // Local-only fields (token, editor path, pre-commit command and flag) are kept from this machine.
-    let mut settings = crate::settings::merge_imported_settings(backup.settings, current_settings);
+    let mut settings = crate::settings::merge_imported_settings(backup.settings, current_settings.clone());
     if !trusted {
         drop_remote_shares(&mut settings);
+        // Engines found in these folders are run to read their version.
+        settings.version_scan_dirs = current_settings.version_scan_dirs;
+        settings.template_scan_dir = current_settings.template_scan_dir;
     }
 
     // Templates are written to a side folder first, so a failed write leaves the current ones alone.
@@ -210,10 +321,10 @@ pub(crate) fn apply_workspace_backup_in(dir: &Path, backup: WorkspaceBackup, tru
                 if !is_safe_relative(&t.meta.id) || t.meta.id.contains(['/', '\\']) {
                     continue;
                 }
-                if let Err(e) = restore_template(&staging.join(&t.meta.id), t) {
-                    let _ = fs::remove_dir_all(&staging);
-                    return Err(e);
-                }
+                let restored = staging.join(&t.meta.id);
+                restore_template(&restored, t)?;
+                let meta = restored_meta(&t.meta, &restored, settings.template_scan_dir.as_deref(), trusted);
+                crate::templates::write_template_json(&restored, &meta)?;
             }
             Some(staging)
         }
@@ -241,8 +352,7 @@ pub(crate) fn apply_workspace_backup_in(dir: &Path, backup: WorkspaceBackup, tru
     }
 
     if let Some(staging) = staged_templates {
-        let old = dir.join("templates.replaced");
-        let _ = fs::remove_dir_all(&old);
+        let old = dir.join(format!("templates.replaced-{}", uuid::Uuid::new_v4()));
         let had_old = root.exists();
         if had_old {
             fs::rename(&root, &old).map_err(|e| format!("Could not replace the current templates: {e}"))?;
@@ -253,16 +363,14 @@ pub(crate) fn apply_workspace_backup_in(dir: &Path, backup: WorkspaceBackup, tru
             }
             return Err(format!("Could not put the restored templates in place: {e}"));
         }
-        let _ = fs::remove_dir_all(&old);
-    }
-
-    if let Some(stats) = &backup.time_stats {
-        crate::time_stats::write_stats_to(dir, stats);
+        undo.old_templates = Some(had_old.then_some(old));
     }
 
     if let Some(todos) = &backup.project_todos {
         crate::project_todos::write_todos_to(dir, todos)?;
     }
+
+    undo.time_stats = backup.time_stats.map(|stats| (dir.to_path_buf(), stats));
 
     Ok(settings)
 }
@@ -324,64 +432,65 @@ pub(crate) fn build_app_backup(app: &AppHandle) -> Result<AppBackup, String> {
     })
 }
 
+fn restore_into_workspace(
+    app: &AppHandle,
+    wb: WorkspaceBackup,
+    trusted: bool,
+    undos: &mut Vec<Undo>,
+    restored_ids: &mut Vec<String>,
+) -> Result<(), String> {
+    let wname = wb.workspace.name.clone();
+    let wicon = wb.workspace.icon.clone();
+    let wcolor = wb.workspace.color.clone();
+    let existing = crate::workspace::read_state(app)
+        .workspaces
+        .into_iter()
+        .find(|w| w.name.eq_ignore_ascii_case(&wname));
+    let (id, is_new) = match existing {
+        Some(ws) => (ws.id, false),
+        None => (crate::workspace::create_workspace_silent(app, wname.clone(), wicon.clone(), wcolor.clone())?.id, true),
+    };
+    restored_ids.push(id.clone());
+    let (_, undo) = apply_undoable(&crate::workspace::workspace_dir(app, &id), wb, trusted)?;
+    undos.push(undo);
+    if !is_new {
+        let _ = crate::workspace::update_workspace(app.clone(), id, Some(wname), Some(wicon), Some(wcolor));
+    }
+    Ok(())
+}
+
 pub(crate) fn apply_app_backup(app: &AppHandle, backup: AppBackup, trusted: bool) -> Result<AppSettings, String> {
     if backup.workspaces.is_empty() {
         return Err("The backup doesn't contain any workspaces".into());
     }
 
-    let mut restored_ids: std::collections::HashSet<String> = std::collections::HashSet::new();
+    // All or nothing: each workspace can be put back until the last one has been written.
+    let before = crate::workspace::read_state(app);
+    let mut undos = Vec::new();
+    let mut restored_ids = Vec::new();
 
     for wb in backup.workspaces {
-        let wname = wb.workspace.name.clone();
-        let wicon = wb.workspace.icon.clone();
-        let wcolor = wb.workspace.color.clone();
-        let state = crate::workspace::read_state(app);
-        let existing = state
-            .workspaces
-            .iter()
-            .find(|w| w.name.eq_ignore_ascii_case(&wname))
-            .cloned();
-        match existing {
-            Some(ws) => {
-                restored_ids.insert(ws.id.clone());
-                let dir = crate::workspace::workspace_dir(app, &ws.id);
-                apply_workspace_backup_in(&dir, wb, trusted)?;
-                let _ = crate::workspace::update_workspace(
-                    app.clone(),
-                    ws.id,
-                    Some(wname),
-                    Some(wicon),
-                    Some(wcolor),
-                );
+        if let Err(e) = restore_into_workspace(app, wb, trusted, &mut undos, &mut restored_ids) {
+            for undo in undos.into_iter().rev() {
+                undo.roll_back();
             }
-            None => {
-                let ws = crate::workspace::create_workspace_silent(app, wname, wicon, wcolor)?;
-                restored_ids.insert(ws.id.clone());
-                let dir = crate::workspace::workspace_dir(app, &ws.id);
-                apply_workspace_backup_in(&dir, wb, trusted)?;
+            for id in restored_ids.iter().filter(|id| before.workspaces.iter().all(|w| &w.id != *id)) {
+                let _ = fs::remove_dir_all(crate::workspace::workspace_dir(app, id));
             }
+            let _ = crate::workspace::write_state(app, &before);
+            return Err(e);
         }
     }
+    for undo in undos {
+        undo.commit();
+    }
 
-    {
-        let mut state = crate::workspace::read_state(app);
-        let to_remove: Vec<String> = state
-            .workspaces
-            .iter()
-            .filter(|w| !restored_ids.contains(&w.id))
-            .map(|w| w.id.clone())
-            .collect();
-        if !to_remove.is_empty() {
-            for id in &to_remove {
-                if let Some(idx) = state.workspaces.iter().position(|w| &w.id == id) {
-                    state.workspaces.remove(idx);
-                    let _ = std::fs::remove_dir_all(crate::workspace::workspace_dir(app, id));
-                }
-            }
-            if state.workspaces.is_empty() {
-            } else if !state.workspaces.iter().any(|w| w.id == state.active_id) {
-                state.active_id = state.workspaces[0].id.clone();
-            }
+    // Workspaces the backup does not have are kept. Show a restored one.
+    let mut state = crate::workspace::read_state(app);
+    if let Some(first) = restored_ids.first() {
+        if !restored_ids.contains(&state.active_id) {
+            state.active_id = first.clone();
+            // The restore is done by now; failing to switch must not report it as failed.
             let _ = crate::workspace::write_state(app, &state);
         }
     }
@@ -472,6 +581,192 @@ mod tests {
     }
 
     use super::is_safe_relative;
+    use crate::test_support::TestApp;
+
+    fn names(app: &crate::AppHandle) -> Vec<String> {
+        crate::workspace::read_state(app).workspaces.iter().map(|w| w.name.clone()).collect()
+    }
+
+    fn template(id: &str, source: Option<&Path>) -> ProjectTemplate {
+        serde_json::from_value(serde_json::json!({
+            "id": id, "name": id, "description": "", "godot_version": "", "created_at": "", "path": "",
+            "source_path": source.map(|p| p.to_string_lossy().to_string()),
+        }))
+        .unwrap()
+    }
+
+    fn backup_of(name: &str, dir: &Path) -> WorkspaceBackup {
+        let mut w = ws();
+        w.name = name.into();
+        build_workspace_backup_in(dir, &w).unwrap()
+    }
+
+    #[test]
+    fn app_restore_keeps_local_workspaces_the_backup_does_not_have() {
+        let t = TestApp::new();
+        let local = crate::workspace::create_workspace_silent(&t.app, "Only here".into(), "i".into(), "c".into()).unwrap();
+        let file = crate::workspace::workspace_dir(&t.app, &local.id).join("mine.txt");
+        fs::write(&file, "mine").unwrap();
+        let mut state = crate::workspace::read_state(&t.app);
+        state.active_id = local.id.clone();
+        crate::workspace::write_state(&t.app, &state).unwrap();
+        let src = t.root.join("src");
+        fs::create_dir_all(&src).unwrap();
+        let backup = AppBackup { exported_at: String::new(), workspaces: vec![backup_of("Cloud", &src)] };
+        apply_app_backup(&t.app, backup, true).unwrap();
+        assert!(names(&t.app).contains(&"Only here".to_string()), "{:?}", names(&t.app));
+        assert!(file.is_file());
+        let state = crate::workspace::read_state(&t.app);
+        let active = state.workspaces.iter().find(|w| w.id == state.active_id).unwrap();
+        assert_eq!(active.name, "Cloud", "the restored data is shown");
+    }
+
+    #[test]
+    fn a_restore_that_fails_part_way_changes_nothing() {
+        let t = TestApp::new();
+        let (dir, src) = (t.root.join("ws"), t.root.join("src"));
+        fs::create_dir_all(dir.join("templates/old")).unwrap();
+        fs::write(dir.join("templates/old/keep.gd"), "x").unwrap();
+        fs::create_dir_all(src.join("templates/new")).unwrap();
+        crate::templates::write_template_json(&src.join("templates/new"), &template("new", None)).unwrap();
+        crate::settings::write_settings_to(&dir, &AppSettings { scan_depth: 2, ..AppSettings::default() }).unwrap();
+        fs::create_dir_all(&src).unwrap();
+        crate::settings::write_settings_to(&src, &AppSettings { scan_depth: 5, ..AppSettings::default() }).unwrap();
+        let mut backup = backup_of("W", &src);
+        backup.project_todos = Some(Default::default());
+        // A folder where the todo file goes makes the last step fail.
+        fs::create_dir_all(dir.join("project_todos.json")).unwrap();
+        assert!(apply_workspace_backup_in(&dir, backup, true).is_err());
+        assert_eq!(crate::settings::read_settings_from(&dir).scan_depth, 2);
+        assert!(dir.join("templates/old/keep.gd").is_file());
+        assert!(!dir.join("templates/new").exists());
+        assert!(!dir.join("projects.json").exists());
+    }
+
+    #[test]
+    fn an_app_restore_that_fails_on_a_later_workspace_undoes_the_earlier_ones() {
+        let t = TestApp::new();
+        let first = crate::workspace::create_workspace_silent(&t.app, "First".into(), "i".into(), "c".into()).unwrap();
+        let second = crate::workspace::create_workspace_silent(&t.app, "Second".into(), "i".into(), "c".into()).unwrap();
+        let first_dir = crate::workspace::workspace_dir(&t.app, &first.id);
+        crate::settings::write_settings_to(&first_dir, &AppSettings { scan_depth: 2, ..AppSettings::default() }).unwrap();
+        fs::create_dir_all(crate::workspace::workspace_dir(&t.app, &second.id).join("project_todos.json")).unwrap();
+        let src = t.root.join("src");
+        fs::create_dir_all(&src).unwrap();
+        crate::settings::write_settings_to(&src, &AppSettings { scan_depth: 5, ..AppSettings::default() }).unwrap();
+        // The first workspace in the backup also brings time stats, which live in the project folder.
+        let game = t.root.join("game");
+        fs::create_dir_all(&game).unwrap();
+        let project: Project = serde_json::from_value(serde_json::json!({
+            "id": "p", "name": "Game", "path": game.to_string_lossy(), "godot_version": "", "last_opened": null,
+        }))
+        .unwrap();
+        crate::projects::write_projects_to(&src, &vec![project]).unwrap();
+        let mut timed = backup_of("First", &src);
+        timed.time_stats = Some(
+            serde_json::from_value(serde_json::json!({ "projects": { "p": [{ "start_ms": 1_700_000_000_000u64, "seconds": 60 }] } }))
+                .unwrap(),
+        );
+        let mut bad = backup_of("Second", &src);
+        bad.project_todos = Some(Default::default());
+        let before = names(&t.app);
+        let backup = AppBackup {
+            exported_at: String::new(),
+            workspaces: vec![timed, backup_of("Brand new", &src), bad],
+        };
+        assert!(apply_app_backup(&t.app, backup, true).is_err());
+        assert_eq!(crate::settings::read_settings_from(&first_dir).scan_depth, 2);
+        assert_eq!(names(&t.app), before);
+        assert!(crate::time_stats::read_stats_from(&first_dir).projects.is_empty(), "time stats were written");
+        assert_eq!(fs::read_dir(&game).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn replaced_templates_can_be_recovered() {
+        let t = TestApp::new();
+        let (dir, src) = (t.root.join("ws"), t.root.join("src"));
+        fs::create_dir_all(dir.join("templates/old")).unwrap();
+        fs::write(dir.join("templates/old/keep.gd"), "x").unwrap();
+        fs::create_dir_all(&src).unwrap();
+        apply_workspace_backup_in(&dir, backup_of("W", &src), true).unwrap();
+        assert!(!dir.join("templates/old").exists());
+        #[cfg(windows)]
+        assert!(t.binned().iter().any(|i| i.name == "keep.gd" || i.name.starts_with("templates.replaced")), "old templates are in the Recycle Bin");
+    }
+
+    #[test]
+    fn restored_templates_drop_a_source_folder_this_machine_does_not_have() {
+        let t = TestApp::new();
+        let (dir, src, scan) = (t.root.join("ws"), t.root.join("src"), t.root.join("scan"));
+        fs::create_dir_all(&dir).unwrap();
+        fs::create_dir_all(scan.join("Other")).unwrap();
+        fs::create_dir_all(scan.join("Here")).unwrap();
+        for (id, folder) in [("gone", "Gone"), ("here", "Here")] {
+            let d = src.join("templates").join(id);
+            fs::create_dir_all(&d).unwrap();
+            crate::templates::write_template_json(&d, &template(id, Some(&scan.join(folder)))).unwrap();
+        }
+        crate::settings::write_settings_to(
+            &src,
+            &AppSettings { template_scan_dir: Some(scan.to_string_lossy().into()), ..AppSettings::default() },
+        )
+        .unwrap();
+        apply_workspace_backup_in(&dir, backup_of("W", &src), true).unwrap();
+        let read = |id: &str| crate::templates::read_template_json(&dir.join("templates").join(id)).unwrap();
+        assert_eq!(read("gone").source_path, None);
+        assert!(read("here").source_path.is_some());
+    }
+
+    #[test]
+    fn a_sync_after_a_restore_does_not_overwrite_the_restored_template() {
+        let t = TestApp::new();
+        let (src, scan) = (t.root.join("src"), t.root.join("scan"));
+        let dir = crate::workspace::active_workspace_dir(&t.app);
+        fs::create_dir_all(scan.join("Foo")).unwrap();
+        fs::write(scan.join("Foo/main.gd"), "older local").unwrap();
+        // The form a sync stores source paths in.
+        let scan = fs::canonicalize(&scan).unwrap();
+        let tpl = src.join("templates/foo");
+        fs::create_dir_all(&tpl).unwrap();
+        fs::write(tpl.join("main.gd"), "from the backup").unwrap();
+        fs::write(tpl.join("new.gd"), "new").unwrap();
+        crate::templates::write_template_json(&tpl, &template("foo", Some(&scan.join("Foo")))).unwrap();
+        crate::settings::write_settings_to(
+            &src,
+            &AppSettings { template_scan_dir: Some(scan.to_string_lossy().into()), ..AppSettings::default() },
+        )
+        .unwrap();
+        apply_workspace_backup_in(&dir, backup_of("W", &src), true).unwrap();
+        crate::templates::sync_templates_with_scan_dir_blocking(&t.app).unwrap();
+        let restored = dir.join("templates/foo");
+        assert_eq!(fs::read_to_string(restored.join("main.gd")).unwrap(), "from the backup");
+        assert!(restored.join("new.gd").is_file());
+        assert_eq!(fs::read_to_string(scan.join("Foo/main.gd")).unwrap(), "older local");
+    }
+
+    #[test]
+    fn an_untrusted_restore_does_not_bring_folders_that_get_probed() {
+        let t = TestApp::new();
+        let (dir, src) = (t.root.join("ws"), t.root.join("src"));
+        let tpl = src.join("templates/a");
+        fs::create_dir_all(&tpl).unwrap();
+        fs::create_dir_all(&dir).unwrap();
+        crate::templates::write_template_json(&tpl, &template("a", Some(&t.root))).unwrap();
+        crate::settings::write_settings_to(&dir, &AppSettings { version_scan_dirs: vec!["mine".into()], ..AppSettings::default() }).unwrap();
+        crate::settings::write_settings_to(
+            &src,
+            &AppSettings {
+                version_scan_dirs: vec!["theirs".into()],
+                template_scan_dir: Some("theirs-templates".into()),
+                ..AppSettings::default()
+            },
+        )
+        .unwrap();
+        let applied = apply_workspace_backup_in(&dir, backup_of("W", &src), false).unwrap();
+        assert_eq!(applied.version_scan_dirs, vec!["mine".to_string()]);
+        assert_eq!(applied.template_scan_dir, None);
+        assert_eq!(crate::templates::read_template_json(&dir.join("templates/a")).unwrap().source_path, None);
+    }
 
     #[test]
     fn accepts_plain_relative_names() {

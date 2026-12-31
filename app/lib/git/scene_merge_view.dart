@@ -60,6 +60,36 @@ String _title(NodeConflict c) {
   return c.path;
 }
 
+// In a rebase git swaps the sides: the merge's "ours" is the branch being rebased onto and "theirs" is the commit being
+// replayed (your own work). As in the merge banner, the view keeps the user's meaning, "ours" is always your side: the
+// preview is swapped on the way in and the choices on the way out.
+
+SceneMerge _swapSides(SceneMerge m) => SceneMerge(
+  autoResolved: m.autoResolved,
+  autoResources: m.autoResources,
+  autoConnections: m.autoConnections,
+  conflicts: [
+    for (final c in m.conflicts)
+      NodeConflict(
+        path: c.path,
+        key: c.key,
+        kind: c.kind,
+        ours: c.theirs,
+        theirs: c.ours,
+        base: c.base,
+        oursRaw: c.theirsRaw,
+        theirsRaw: c.oursRaw,
+      ),
+  ],
+  fallbackReason: m.fallbackReason?.replaceFirstMapped(RegExp('^(ours|theirs): '), (s) => s[1] == 'ours' ? 'theirs: ' : 'ours: '),
+);
+
+MergeChoice _swapChoice(MergeChoice choice) => switch (choice) {
+  MergeChoice.ours => MergeChoice.theirs,
+  MergeChoice.theirs => MergeChoice.ours,
+  MergeChoice.custom => MergeChoice.custom,
+};
+
 class _Pick {
   _Pick(this.choice, [String seed = '']) : text = TextEditingController(text: seed);
 
@@ -86,14 +116,16 @@ class _SceneMergeModalState extends State<SceneMergeModal> {
   String? _applyError;
   bool _applying = false;
   final Map<String, _Pick> _picks = {};
+  late final bool _rebasing;
 
   @override
   void initState() {
     super.initState();
+    _rebasing = widget.controller.operation == OperationState.rebasing;
     GitApi.sceneMergePreview(widget.controller.path, widget.file).then(
       (merge) {
         if (!mounted) return;
-        setState(() => _merge = merge);
+        setState(() => _merge = _rebasing ? _swapSides(merge) : merge);
       },
       onError: (Object e) {
         if (!mounted) return;
@@ -135,7 +167,7 @@ class _SceneMergeModalState extends State<SceneMergeModal> {
         Resolution(
           path: c.path,
           key: c.key,
-          choice: _picks[_id(c)]!.choice,
+          choice: _rebasing ? _swapChoice(_picks[_id(c)]!.choice) : _picks[_id(c)]!.choice,
           custom: _picks[_id(c)]!.choice == MergeChoice.custom ? _picks[_id(c)]!.text.text.trim() : null,
         ),
     ];

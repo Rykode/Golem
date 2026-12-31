@@ -2800,6 +2800,7 @@ class InstallAssetResult {
   final String targetName;
   final String path;
   final List<String> addonFolders;
+  final List<String> keptFiles;
 
   const InstallAssetResult({
     required this.assetId,
@@ -2808,6 +2809,7 @@ class InstallAssetResult {
     required this.targetName,
     required this.path,
     required this.addonFolders,
+    required this.keptFiles,
   });
 
   @override
@@ -2817,7 +2819,8 @@ class InstallAssetResult {
       targetType.hashCode ^
       targetName.hashCode ^
       path.hashCode ^
-      addonFolders.hashCode;
+      addonFolders.hashCode ^
+      keptFiles.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2829,7 +2832,8 @@ class InstallAssetResult {
           targetType == other.targetType &&
           targetName == other.targetName &&
           path == other.path &&
-          addonFolders == other.addonFolders;
+          addonFolders == other.addonFolders &&
+          keptFiles == other.keptFiles;
 }
 
 class InstalledGodotVersion {

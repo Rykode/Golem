@@ -121,9 +121,7 @@ class _IntegrationsSettingsState extends ConsumerState<IntegrationsSettings> {
     }
   }
 
-  void _openRestore() {
-    showGhModal<void>(context, (modal) => RestoreProgressModal(onClose: () => Navigator.of(modal).pop())).ignore();
-  }
+  Future<void> _openRestore() => showGhModal<void>(context, (modal) => RestoreProgressModal(onClose: () => Navigator.of(modal).pop()));
 
   Future<void> _manualPull() async {
     final url = _manualGistUrl.text.trim();
@@ -134,11 +132,10 @@ class _IntegrationsSettingsState extends ConsumerState<IntegrationsSettings> {
       _syncFailed = false;
     });
     try {
+      // The core holds the pasted link and saves it only when the restore is confirmed.
       await SettingsApi.gistSyncSaveGistUrl(url);
-      final info = await SettingsApi.gistSyncGetInfo();
-      if (!mounted) return;
-      if (info != null) setState(() => _syncUrl = info.gistUrl);
-      _openRestore();
+      final closed = mounted ? _openRestore() : Future<void>.value();
+      closed.whenComplete(() => SettingsApi.gistSyncSaveGistUrl('')).ignore();
     } catch (e) {
       if (mounted) {
         setState(() {

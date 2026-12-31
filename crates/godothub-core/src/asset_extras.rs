@@ -296,7 +296,7 @@ fn archive_cache_dir(app: &AppHandle) -> Option<PathBuf> {
         .map(|d| d.join("asset-archives"))
 }
 
-fn archive_cache_file(app: &AppHandle, url: &str) -> Option<PathBuf> {
+pub(crate) fn archive_cache_file(app: &AppHandle, url: &str) -> Option<PathBuf> {
     let mut hasher = DefaultHasher::new();
     url.hash(&mut hasher);
     archive_cache_dir(app).map(|d| d.join(format!("{:016x}.zip", hasher.finish())))

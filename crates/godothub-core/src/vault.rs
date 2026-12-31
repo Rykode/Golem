@@ -1,5 +1,5 @@
 use crate::models::*;
-use crate::template_files::{copy_dir, remove_dir_force};
+use crate::template_files::{copy_dir, delete_dir_best_effort};
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 use crate::AppHandle;
@@ -103,13 +103,6 @@ fn resolve_item_dir(app: &AppHandle, id: &str) -> Option<PathBuf> {
     } else {
         None
     }
-}
-
-fn delete_dir_best_effort(dir: &Path) -> bool {
-    trash::delete_all(dir)
-        .map_err(|e| e.to_string())
-        .or_else(|_| remove_dir_force(dir))
-        .is_ok()
 }
 
 pub async fn list_vault_items(app: AppHandle) -> Result<Vec<VaultItem>, String> {

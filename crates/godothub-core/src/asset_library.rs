@@ -8,6 +8,7 @@ use std::io::{Read, Seek, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
+use crate::template_files::Merge;
 use crate::AppHandle;
 
 pub(crate) const ASSET_LIB_API: &str = "https://godotengine.org/asset-library/api";
@@ -129,6 +130,8 @@ pub struct InstallAssetResult {
     pub target_name: String,
     pub path: String,
     pub addon_folders: Vec<String>,
+    /// Files the target already had, left as they were although the download differs.
+    pub kept_files: Vec<String>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -788,23 +791,60 @@ pub async fn install_asset(
         }
     };
 
-    emit_asset_queued(&app, &detail);
+    install_fetched(&app, &http, &detail, &asset_id, &download_url, &target, None).await
+}
 
-    let result = download_and_merge(&app, &http, &detail, &asset_id, &download_url, &target).await;
+/// Installs the release an addon update already looked up into its project.
+pub(crate) async fn install_update(
+    app: &AppHandle,
+    asset_id: &str,
+    detail: Option<AssetDetail>,
+    name: &str,
+    dir: &Path,
+    folder: &str,
+) -> Result<InstallAssetResult, String> {
+    let Some(detail) = detail else {
+        let message = format!("Could not fetch asset {asset_id} from the Asset Library");
+        emit_asset_error(app, asset_id, "", &message);
+        return Err(message);
+    };
+    let Some(download_url) = detail.download_url.clone() else {
+        let message = "This asset has no download URL".to_string();
+        emit_asset_error(app, asset_id, &detail.title, &message);
+        return Err(message);
+    };
+    let target = InstallTarget::Project { name: name.to_string(), dir: dir.to_path_buf() };
+    install_fetched(app, &client()?, &detail, asset_id, &download_url, &target, Some(folder)).await
+}
 
-    match &result {
-        Ok(installed) => {
-            if let InstallTarget::Project { dir, .. } = &target {
-                crate::addons::record_install(&app, dir, &asset_id, &detail, &installed.addon_folders);
+/// Downloads an asset whose details are known, merges it into the target and records it.
+/// Nothing is changed when the download lacks the `required` addon folder.
+async fn install_fetched(
+    app: &AppHandle,
+    http: &reqwest::Client,
+    detail: &AssetDetail,
+    asset_id: &str,
+    download_url: &str,
+    target: &InstallTarget,
+    required: Option<&str>,
+) -> Result<InstallAssetResult, String> {
+    emit_asset_queued(app, detail);
+
+    let result = download_and_merge(app, http, detail, asset_id, download_url, target, required).await;
+
+    match result {
+        Ok((installed, claimed)) => {
+            if let InstallTarget::Project { dir, .. } = target {
+                crate::addons::record_install(app, dir, asset_id, detail, &claimed);
             }
-            emit_asset_complete(&app, &detail)
+            emit_asset_complete(app, detail);
+            Ok(installed)
         }
         Err(message) => {
-            emit_asset_error(&app, &asset_id, &detail.title, message);
+            emit_asset_error(app, asset_id, &detail.title, &message);
+            Err(message)
         }
     }
-
-    result
 }
 
 async fn download_and_merge(
@@ -814,7 +854,8 @@ async fn download_and_merge(
     asset_id: &str,
     download_url: &str,
     target: &InstallTarget,
-) -> Result<InstallAssetResult, String> {
+    required: Option<&str>,
+) -> Result<(InstallAssetResult, Vec<String>), String> {
     let temp_key = format!("{}-{}", asset_id.replace([':', '/', '\\'], "_"), uuid::Uuid::new_v4().simple());
     let temp_dir = std::env::temp_dir().join(format!("godothub-asset-{temp_key}"));
     let zip_path = std::env::temp_dir().join(format!("godothub-asset-{temp_key}.zip"));
@@ -835,15 +876,39 @@ async fn download_and_merge(
         Ok(_) => {
             let (zip, temp, dest) = (zip_path.clone(), temp_dir.clone(), target.dir().to_path_buf());
             let into_template = matches!(target, InstallTarget::Template { .. });
+            let required = required.map(str::to_string);
+            let owned = match target {
+                InstallTarget::Project { dir, .. } => crate::addons::recorded_folders(app, dir, asset_id),
+                InstallTarget::Template { .. } => Vec::new(),
+            };
             tokio::task::spawn_blocking(move || {
                 extract_zip(&zip, &temp)?;
                 let root = find_content_root(&temp);
-                let folders = addon_folders(&root);
-                merge_asset_into(&root, &dest)?;
-                if into_template {
-                    crate::templates::merge_asset_into_scan_copy(&dest, &root)?;
+                if let Some(folder) = required.filter(|folder| !root.join("addons").join(folder).is_dir()) {
+                    return Err(format!("The new download does not contain addons/{folder}"));
                 }
-                Ok::<_, String>(folders)
+                let folders = addon_folders(&root);
+                // An addon folder the project had before this asset stays the project's own.
+                let claimed: Vec<String> = folders
+                    .iter()
+                    .filter(|folder| owned.contains(folder) || !dest.join("addons").join(folder).exists())
+                    .cloned()
+                    .collect();
+                let mut merge = Merge::default();
+                let merged = merge.add(&root, &dest, &owned).and_then(|()| {
+                    if into_template {
+                        crate::templates::merge_asset_into_scan_copy(&dest, &root, &mut merge)
+                    } else {
+                        Ok(())
+                    }
+                });
+                if let Err(error) = merged {
+                    return Err(match merge.undo() {
+                        Ok(()) => error,
+                        Err(stuck) => format!("{error}. {stuck}"),
+                    });
+                }
+                Ok((folders, claimed, std::mem::take(&mut merge.kept)))
             })
             .await
             .map_err(|e| e.to_string())
@@ -851,13 +916,17 @@ async fn download_and_merge(
         }
     };
     let merge_result = merged
-    .map(|addon_folders| InstallAssetResult {
-        asset_id: asset_id.to_string(),
-        title: detail.title.clone(),
-        target_type: target.type_str().to_string(),
-        target_name: target.name().to_string(),
-        path: target.dir().to_string_lossy().to_string(),
-        addon_folders,
+    .map(|(addon_folders, claimed, kept_files)| {
+        let result = InstallAssetResult {
+            asset_id: asset_id.to_string(),
+            title: detail.title.clone(),
+            target_type: target.type_str().to_string(),
+            target_name: target.name().to_string(),
+            path: target.dir().to_string_lossy().to_string(),
+            addon_folders,
+            kept_files,
+        };
+        (result, claimed)
     });
 
     let _ = fs::remove_file(&zip_path);
@@ -980,18 +1049,17 @@ pub async fn install_store_asset(
         ..Default::default()
     };
 
-    emit_asset_queued(&app, &detail);
+    install_store_resolved(&app, &http, &detail, &download_url, &target).await
+}
 
-    let result = download_and_merge(&app, &http, &detail, &asset_id, &download_url, &target).await;
-
-    match &result {
-        Ok(_) => emit_asset_complete(&app, &detail),
-        Err(message) => {
-            emit_asset_error(&app, &asset_id, &detail.title, message);
-        }
-    }
-
-    result
+async fn install_store_resolved(
+    app: &AppHandle,
+    http: &reqwest::Client,
+    detail: &AssetDetail,
+    download_url: &str,
+    target: &InstallTarget,
+) -> Result<InstallAssetResult, String> {
+    install_fetched(app, http, detail, &detail.asset_id, download_url, target, None).await
 }
 
 pub async fn download_store_asset(
@@ -1303,10 +1371,6 @@ fn find_content_root(dir: &Path) -> PathBuf {
     dir.to_path_buf()
 }
 
-fn merge_asset_into(src: &Path, dst: &Path) -> Result<(), String> {
-    crate::template_files::merge_asset_into(src, dst)
-}
-
 #[cfg(test)]
 mod extract_tests {
     use super::*;
@@ -1427,5 +1491,136 @@ mod extract_tests {
         let got = fs::read_to_string(dest.join("addons/plugin/plugin.gd")).unwrap();
         assert_eq!(got, "extends Node");
         let _ = fs::remove_dir_all(&dest);
+    }
+}
+
+#[cfg(test)]
+mod install_tests {
+    use super::*;
+    use crate::test_support::TestApp;
+
+    fn read(path: PathBuf) -> String {
+        fs::read_to_string(path).unwrap_or_else(|_| "<missing>".into())
+    }
+
+    fn release(t: &TestApp, asset_id: &str, url: &str, files: &[(&str, &str)]) -> AssetDetail {
+        t.archive(url, files);
+        AssetDetail {
+            asset_id: asset_id.into(),
+            title: "Tool".into(),
+            download_url: Some(url.into()),
+            ..Default::default()
+        }
+    }
+
+    fn into_project(dir: &Path) -> InstallTarget {
+        InstallTarget::Project { name: "Game".into(), dir: dir.to_path_buf() }
+    }
+
+    async fn install(t: &TestApp, detail: &AssetDetail, target: &InstallTarget) -> Result<InstallAssetResult, String> {
+        let url = detail.download_url.clone().unwrap();
+        install_fetched(&t.app, &client().unwrap(), detail, &detail.asset_id, &url, target, None).await
+    }
+
+    fn recorded(t: &TestApp) -> Vec<String> {
+        crate::addons::list_asset_installations(&t.app).into_iter().map(|i| i.folder).collect()
+    }
+
+    #[tokio::test]
+    async fn installing_keeps_the_files_the_project_already_has() {
+        let t = TestApp::new();
+        let dir = t.project("game", &[("src/player.gd", "mine"), ("main.tscn", "mine"), ("README.md", "mine"), ("same.gd", "same")]);
+        let detail = release(&t, "7", "https://assets.test/keep.zip", &[
+            ("addons/tool/plugin.cfg", "asset"),
+            ("src/player.gd", "asset"),
+            ("src/new.gd", "asset"),
+            ("main.tscn", "asset"),
+            ("README.md", "asset"),
+            ("same.gd", "same"),
+        ]);
+        let installed = install(&t, &detail, &into_project(&dir)).await.unwrap();
+        assert_eq!(installed.kept_files, ["main.tscn", "src/player.gd"]);
+        assert_eq!(read(dir.join("README.md")), "mine");
+        assert_eq!(read(dir.join("src/player.gd")), "mine");
+        assert_eq!(read(dir.join("main.tscn")), "mine");
+        assert_eq!(read(dir.join("src/new.gd")), "asset");
+    }
+
+    #[tokio::test]
+    async fn installing_an_asset_again_replaces_the_files_in_its_own_addon_folder() {
+        let t = TestApp::new();
+        let dir = t.project("game", &[]);
+        let first = release(&t, "7", "https://assets.test/own-1.zip", &[("addons/tool/tool.gd", "one")]);
+        install(&t, &first, &into_project(&dir)).await.unwrap();
+        let second = release(&t, "7", "https://assets.test/own-2.zip", &[("addons/tool/tool.gd", "two")]);
+        install(&t, &second, &into_project(&dir)).await.unwrap();
+        assert_eq!(read(dir.join("addons/tool/tool.gd")), "two");
+    }
+
+    #[tokio::test]
+    async fn an_addon_folder_the_project_already_had_is_not_recorded_as_the_assets() {
+        let t = TestApp::new();
+        let dir = t.project("game", &[("addons/theirs/a.gd", "mine")]);
+        let detail = release(&t, "7", "https://assets.test/theirs.zip", &[
+            ("addons/theirs/a.gd", "asset"),
+            ("addons/tool/tool.gd", "asset"),
+        ]);
+        install(&t, &detail, &into_project(&dir)).await.unwrap();
+        install(&t, &detail, &into_project(&dir)).await.unwrap();
+        assert_eq!(read(dir.join("addons/theirs/a.gd")), "mine");
+        assert_eq!(recorded(&t), ["tool"]);
+    }
+
+    #[tokio::test]
+    async fn an_install_that_fails_part_way_leaves_the_project_as_it_was() {
+        let t = TestApp::new();
+        let dir = t.project("game", &[("zz", "a file where the download has a folder")]);
+        let detail = release(&t, "7", "https://assets.test/part.zip", &[
+            ("aa.txt", "asset"),
+            ("addons/tool/tool.gd", "asset"),
+            ("zz/inner.txt", "asset"),
+        ]);
+        assert!(install(&t, &detail, &into_project(&dir)).await.is_err());
+        assert!(!dir.join("aa.txt").exists(), "a file written before the failure is still there");
+        assert!(!dir.join("addons").exists(), "a folder made before the failure is still there");
+        assert_eq!(read(dir.join("zz")), "a file where the download has a folder");
+    }
+
+    #[tokio::test]
+    async fn an_install_that_fails_part_way_puts_back_what_it_had_overwritten() {
+        let t = TestApp::new();
+        let dir = t.project("game", &[("zz", "mine")]);
+        let first = release(&t, "7", "https://assets.test/back-1.zip", &[("addons/tool/tool.gd", "one")]);
+        install(&t, &first, &into_project(&dir)).await.unwrap();
+        let second = release(&t, "7", "https://assets.test/back-2.zip", &[("addons/tool/tool.gd", "two"), ("zz/inner.txt", "two")]);
+        let error = install(&t, &second, &into_project(&dir)).await.unwrap_err();
+        assert!(error.starts_with("Could not install zz"), "{error}");
+        assert_eq!(read(dir.join("addons/tool/tool.gd")), "one");
+    }
+
+    #[tokio::test]
+    async fn a_store_install_is_recorded() {
+        let t = TestApp::new();
+        let dir = t.project("game", &[]);
+        let detail = release(&t, "store:pub/tool", "https://assets.test/store.zip", &[("addons/tool/tool.gd", "asset")]);
+        let url = detail.download_url.clone().unwrap();
+        install_store_resolved(&t.app, &client().unwrap(), &detail, &url, &into_project(&dir)).await.unwrap();
+        let installs = crate::addons::list_asset_installations(&t.app);
+        assert_eq!(installs.iter().map(|i| (i.asset_id.as_str(), i.folder.as_str())).collect::<Vec<_>>(), [("store:pub/tool", "tool")]);
+    }
+
+    #[tokio::test]
+    async fn installing_into_a_template_keeps_the_files_in_its_scan_folder() {
+        let t = TestApp::new();
+        let (template, scan) = (t.root.join("template"), t.root.join("scan"));
+        for dir in [&template, &scan] {
+            fs::create_dir_all(dir).unwrap();
+        }
+        fs::write(scan.join("player.gd"), "mine").unwrap();
+        fs::write(template.join("template.json"), serde_json::json!({"id": "t", "name": "T", "path": template, "source_path": scan}).to_string()).unwrap();
+        let detail = release(&t, "7", "https://assets.test/template.zip", &[("player.gd", "asset")]);
+        let target = InstallTarget::Template { name: "T".into(), dir: template.clone() };
+        install(&t, &detail, &target).await.unwrap();
+        assert_eq!(read(scan.join("player.gd")), "mine");
     }
 }

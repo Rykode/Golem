@@ -54,7 +54,7 @@ ProjectTemplate template(String id, String name) =>
     ProjectTemplate(id: id, name: name, description: '$name desc', godotVersion: '4.3', createdAt: '', path: 'C:/t/$id', keepName: false);
 
 InstallAssetResult result(String targetType) =>
-    InstallAssetResult(assetId: 'a', title: 't', targetType: targetType, targetName: 'x', path: 'C:/x', addonFolders: const []);
+    InstallAssetResult(assetId: 'a', title: 't', targetType: targetType, targetName: 'x', path: 'C:/x', addonFolders: const [], keptFiles: const []);
 
 class AssetBackend {
   final calls = <String>[];
@@ -466,6 +466,16 @@ void main() {
       await base.settle(tester, 3);
       expect(run.outcomes.single.targetName, 'Demo');
       expect(run.closed[0], 1);
+    });
+
+    testWidgets('says which files the install left alone', (tester) async {
+      final run = await startInstall(tester);
+      run.pending.complete(
+        const InstallAssetResult(assetId: '7', title: 't', targetType: 'project', targetName: 'Demo', path: 'C:/x', addonFolders: [], keptFiles: ['a.gd']),
+      );
+      await base.settle(tester, 3);
+      expect(find.text('Kept your existing files in Demo: a.gd'), findsOneWidget);
+      await base.drainToasts(tester);
     });
 
     testWidgets('a failed background install shows a toast', (tester) async {

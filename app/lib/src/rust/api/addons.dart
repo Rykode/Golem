@@ -19,7 +19,7 @@ Future<List<AddonUpdate>> checkAddonUpdates({required String id}) =>
 Future<List<ProjectAddonCheck>> checkAllAddonUpdates() =>
     RustLib.instance.api.crateApiAddonsCheckAllAddonUpdates();
 
-Future<void> updateProjectAddon({
+Future<List<String>> updateProjectAddon({
   required String id,
   required String folder,
   required String assetId,

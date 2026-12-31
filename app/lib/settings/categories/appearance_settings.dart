@@ -50,7 +50,8 @@ AppSettings withThemeColorsReset(AppSettings settings) {
 }
 
 AppSettings withAppearanceReset(AppSettings settings) {
-  final defaults = customThemeDefaults(resolvedMode(settings));
+  // The reset goes to the default (dark) mode, so the colours are the dark ones whatever is showing now.
+  final defaults = customThemeDefaults(GhThemeMode.dark);
   return copySettings(
     settings,
     accentColor: defaults.accentColor,
@@ -279,11 +280,8 @@ class _AppearanceSettingsState extends ConsumerState<AppearanceSettings> {
                   onSelected: () => _update(copySettings(settings, bodyFont: id)),
                 ),
             ],
-            trigger: (context, open, toggle) => SettingsDropdownTrigger(
-              label: settings.bodyFont == GhBodyFont.allo ? 'Allo' : 'Inter',
-              open: open,
-              onPressed: toggle,
-            ),
+            trigger: (context, open, toggle) =>
+                SettingsDropdownTrigger(label: settings.bodyFont == GhBodyFont.allo ? 'Allo' : 'Inter', open: open, onPressed: toggle),
           ),
         ),
         SettingsSubsection(

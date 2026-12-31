@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../api/asset_library.dart';
+import '../assets/asset_common.dart';
 import '../design/design.dart';
 import '../src/rust/api/types.dart';
 import '../ui/core/button.dart';
@@ -79,7 +80,7 @@ class _ProjectAddonsModalState extends State<ProjectAddonsModal> {
       _error = '';
     });
     try {
-      await AssetLibraryApi.updateAddon(widget.project.id, target.folder, target.assetId);
+      toastKeptFiles(widget.project.name, await AssetLibraryApi.updateAddon(widget.project.id, target.folder, target.assetId));
       ghToasts.pushToast(GhToastType.success, _t('updated', args: {'name': target.title}));
       await _load();
       await _check();

@@ -5,8 +5,19 @@ import 'package:material_ui/material_ui.dart';
 import '../design/design.dart';
 import '../ui/core/i18n.dart';
 import '../ui/core/interaction.dart';
+import '../ui/feedback/toast.dart';
 
 const assetPageSize = 12;
+
+const _keptFilesShown = 5;
+
+/// Says which files an install left alone because they were already there.
+void toastKeptFiles(String target, List<String> files) {
+  if (files.isEmpty) return;
+  final more = files.length - _keptFilesShown;
+  final args = {'target': target, 'files': files.take(_keptFilesShown).join(', '), if (more > 0) 'count': more};
+  ghToasts.pushToast(GhToastType.info, ghTr(more > 0 ? 'asset_kept_files_more' : 'asset_kept_files', args: args), ttlMs: GhToastStore.errorTtlMs);
+}
 
 /// A page size that fills whole rows at [columns] per row and stays close to
 /// [assetPageSize]: 12 at 1 to 4 and 6 columns, 15 at 5. Partly empty last

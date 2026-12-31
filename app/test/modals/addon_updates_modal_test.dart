@@ -50,6 +50,7 @@ void main() {
       ..on('crateApiAddonsUpdateProjectAddon', ({required String id, required String folder, required String assetId}) async {
         updated.add('$id/$folder');
         if (folder == 'locked') throw 'Close this project in Godot before changing its files.';
+        return <String>[];
       });
   });
 

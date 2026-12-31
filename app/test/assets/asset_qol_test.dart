@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:godothub/ui/core/i18n.dart';
 import 'package:godothub/api/opener.dart';
 import 'package:godothub/assets/asset_common.dart' show assetPageSizeFor;
 import 'package:godothub/assets/asset_detail_modal.dart';
@@ -43,6 +44,7 @@ class QolBackend extends assets.AssetBackend {
   List<AssetInstallation> installs = const [];
   List<TemplateUpdate> templateUpdates = const [];
   final favorites = <String, bool>{};
+  List<String> keptFiles = const [];
   final hiddenCalls = <String>[];
   int fileLoads = 0;
 
@@ -81,6 +83,7 @@ class QolBackend extends assets.AssetBackend {
       })
       ..on('crateApiAddonsUpdateProjectAddon', ({required String id, required String folder, required String assetId}) async {
         calls.add('update-addon:$id:$folder:$assetId');
+        return keptFiles;
       })
       ..on('crateApiAssetLibraryListAssetFiles', ({required String assetId}) async {
         fileLoads++;
@@ -307,6 +310,31 @@ void main() {
       await base.settle(tester);
       expect(backend.calls, contains('update-addon:p1:cam:7'));
       await tester.pump(const Duration(seconds: 7));
+    });
+
+    testWidgets('an update says which files it left alone', (tester) async {
+      final backend = QolBackend()
+        ..installs = [installation('7', 'p1', '1.0')]
+        ..keptFiles = ['a.gd', 'b.gd', 'c.gd', 'd.gd', 'e.gd', 'f.gd', 'g.gd'];
+      backend.install(rust);
+      await open(tester);
+      await tester.ensureVisible(find.text('Update to 2.0'));
+      await tester.tap(find.text('Update to 2.0'));
+      await base.settle(tester);
+      expect(find.text('Kept your existing files in Demo: a.gd, b.gd, c.gd, d.gd, e.gd and 2 more'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 7));
+    });
+
+    testWidgets('a store install does not claim to be up to date', (tester) async {
+      final backend = QolBackend()..installs = [installation('store:pub/one', 'p1', '')];
+      backend.install(rust);
+      final stored = assets.asset('store:pub/one', source: 'store');
+      await base.openModal(
+        tester,
+        (close) => AssetDetailModal(asset: stored, primaryLabel: 'Install', onPrimary: () {}, onClose: close, loadInfo: (_) async => info(stored)),
+      );
+      expect(find.byKey(const ValueKey('asset-install-p1-cam')), findsOneWidget);
+      expect(find.text(ghTr('asset_up_to_date')), findsNothing);
     });
 
     testWidgets('not interested hides the asset', (tester) async {

@@ -12550,6 +12550,7 @@ const _: fn() = || {
         let _: String = InstallAssetResult.target_name;
         let _: String = InstallAssetResult.path;
         let _: Vec<String> = InstallAssetResult.addon_folders;
+        let _: Vec<String> = InstallAssetResult.kept_files;
     }
     {
         let InstalledGodotVersion = None::<crate::api::types::InstalledGodotVersion>.unwrap();
@@ -15140,6 +15141,7 @@ impl SseDecode for crate::api::types::InstallAssetResult {
         let mut var_targetName = <String>::sse_decode(deserializer);
         let mut var_path = <String>::sse_decode(deserializer);
         let mut var_addonFolders = <Vec<String>>::sse_decode(deserializer);
+        let mut var_keptFiles = <Vec<String>>::sse_decode(deserializer);
         return crate::api::types::InstallAssetResult {
             asset_id: var_assetId,
             title: var_title,
@@ -15147,6 +15149,7 @@ impl SseDecode for crate::api::types::InstallAssetResult {
             target_name: var_targetName,
             path: var_path,
             addon_folders: var_addonFolders,
+            kept_files: var_keptFiles,
         };
     }
 }
@@ -21899,6 +21902,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::types::InstallAsse
             self.0.target_name.into_into_dart().into_dart(),
             self.0.path.into_into_dart().into_dart(),
             self.0.addon_folders.into_into_dart().into_dart(),
+            self.0.kept_files.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -25606,6 +25610,7 @@ impl SseEncode for crate::api::types::InstallAssetResult {
         <String>::sse_encode(self.target_name, serializer);
         <String>::sse_encode(self.path, serializer);
         <Vec<String>>::sse_encode(self.addon_folders, serializer);
+        <Vec<String>>::sse_encode(self.kept_files, serializer);
     }
 }
 

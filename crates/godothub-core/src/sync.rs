@@ -2,17 +2,98 @@ use crate::persist;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use crate::AppHandle;
 
 const GIST_DESCRIPTION: &str = "GodotHub workspace backup";
 const BACKUP_FILE_NAME: &str = "godothub-workspace-backup.json";
 
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 struct SyncState {
     gist_id: String,
     gist_url: String,
     pushed_at: String,
+    /// Whether this computer pushed this backup or found it in the signed-in account. Missing in
+    /// files written before it was recorded.
+    #[serde(default)]
+    trusted: Option<bool>,
+    /// GitHub's `updated_at` of the content this computer last pushed or pulled; empty when it has
+    /// done neither. Missing in files written before it was recorded.
+    #[serde(default)]
+    synced_at: Option<String>,
+}
+
+/// A link the user pasted is only held here until the restore is confirmed, so cancelling leaves the
+/// saved one, which is what a push writes to, as it was.
+static PENDING_LINK: Mutex<Option<SyncState>> = Mutex::new(None);
+
+/// How far behind GitHub's clock a time taken from this computer's clock may be.
+const CLOCK_SLACK_MINUTES: i64 = 5;
+
+fn pending_link() -> Option<SyncState> {
+    PENDING_LINK.lock().unwrap_or_else(|e| e.into_inner()).clone()
+}
+
+/// An empty input forgets the pasted link.
+fn save_link(file: &Path, pending: &mut Option<SyncState>, input: &str) -> Result<(), String> {
+    if input.trim().is_empty() {
+        *pending = None;
+        return Ok(());
+    }
+    let gist_id = gist_id_from_input(input)?;
+    let saved: Option<SyncState> = persist::read_json_opt(file);
+    *pending = Some(saved.filter(|s| s.gist_id == gist_id).unwrap_or_else(|| SyncState {
+        gist_url: match input.trim() {
+            url if url.contains("://") => url.to_string(),
+            _ => format!("https://gist.github.com/{gist_id}"),
+        },
+        gist_id,
+        pushed_at: String::new(),
+        trusted: Some(false),
+        synced_at: Some(String::new()),
+    }));
+    Ok(())
+}
+
+fn restore_target(file: &Path, pending: &Option<SyncState>) -> Option<SyncState> {
+    pending.clone().or_else(|| persist::read_json_opt(file))
+}
+
+/// A backup is applied as trusted when it is this computer's own, or owned by the signed-in account.
+fn is_trusted(state: &SyncState, owner: Option<&str>, me: Option<&str>) -> bool {
+    // Before this was recorded, only a pasted link was saved without a time.
+    state.trusted.unwrap_or(!state.pushed_at.is_empty())
+        || owner.zip(me).is_some_and(|(owner, me)| owner.eq_ignore_ascii_case(me))
+}
+
+/// Refuses a push over content this computer has not seen.
+fn check_push(state: &SyncState, remote_updated_at: Option<&str>) -> Result<(), String> {
+    let parse = |t: &str| chrono::DateTime::parse_from_rfc3339(t).ok();
+    let baseline = match &state.synced_at {
+        Some(synced) => parse(synced),
+        // A GitHub time (ending in Z) was saved for a backup that had only been found, not pulled.
+        None if state.pushed_at.ends_with('Z') => None,
+        None => parse(&state.pushed_at).map(|t| t + chrono::Duration::minutes(CLOCK_SLACK_MINUTES)),
+    };
+    if baseline.zip(remote_updated_at.and_then(parse)).is_some_and(|(seen, remote)| remote <= seen) {
+        return Ok(());
+    }
+    let when = remote_updated_at.unwrap_or("at an unknown time");
+    Err(format!(
+        "The cloud backup was last updated {when}, and this computer has not pulled that version. \
+         Pull it first so it is not overwritten, then push again."
+    ))
+}
+
+/// Saves the link a restore came from, with what this computer has now seen of it.
+fn record_pull(file: &Path, state: SyncState, remote_updated_at: Option<&str>, trusted: bool) {
+    let pushed_at = match state.pushed_at.as_str() {
+        "" => remote_updated_at.unwrap_or_default().to_string(),
+        kept => kept.to_string(),
+    };
+    let synced_at = Some(remote_updated_at.unwrap_or_default().to_string());
+    let _ = persist::write_json(file, &SyncState { pushed_at, synced_at, trusted: Some(trusted), ..state });
 }
 
 fn persistent_gist_dir(app: &AppHandle) -> Result<PathBuf, String> {
@@ -51,7 +132,7 @@ pub async fn gist_sync_get_info(app: AppHandle) -> Option<GistSyncResult> {
     let state = SyncState {
         gist_id: found.id,
         gist_url: found.html_url,
-        pushed_at: found.updated_at.unwrap_or_default(),
+        pushed_at: found.updated_at.unwrap_or_default(), trusted: Some(true), synced_at: Some(String::new()),
     };
     write_sync_state(&app, &state);
     Some(state.into())
@@ -118,6 +199,13 @@ impl From<SyncState> for GistSyncResult {
 struct GistResponse {
     id: String,
     html_url: String,
+    #[serde(default)]
+    updated_at: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct GistOwner {
+    login: String,
 }
 
 #[derive(Deserialize)]
@@ -125,6 +213,8 @@ struct GistDetail {
     files: HashMap<String, GistFile>,
     #[serde(default)]
     updated_at: Option<String>,
+    #[serde(default)]
+    owner: Option<GistOwner>,
 }
 
 #[derive(Deserialize)]
@@ -261,7 +351,7 @@ async fn resolve_sync_state(
             let state = SyncState {
                 gist_id: found.id,
                 gist_url: found.html_url,
-                pushed_at: found.updated_at.unwrap_or_default(),
+                pushed_at: found.updated_at.unwrap_or_default(), trusted: Some(true), synced_at: Some(String::new()),
             };
             write_sync_state(app, &state);
             Ok(state)
@@ -274,7 +364,7 @@ async fn create_gist(
     client: &reqwest::Client,
     token: &str,
     content: &str,
-) -> Result<(String, String), String> {
+) -> Result<GistResponse, String> {
     let body = serde_json::json!({
         "description": GIST_DESCRIPTION,
         "public": false,
@@ -291,8 +381,7 @@ async fn create_gist(
     if !status.is_success() {
         return Err(gist_error_message(status, "Failed to create gist"));
     }
-    let g: GistResponse = resp.json().await.map_err(|e| e.to_string())?;
-    Ok((g.id, g.html_url))
+    resp.json().await.map_err(|e| e.to_string())
 }
 
 async fn update_gist(
@@ -300,7 +389,7 @@ async fn update_gist(
     token: &str,
     id: &str,
     content: &str,
-) -> Result<String, String> {
+) -> Result<GistResponse, String> {
     let body = serde_json::json!({
         "description": GIST_DESCRIPTION,
         "files": { BACKUP_FILE_NAME: { "content": content } }
@@ -316,8 +405,31 @@ async fn update_gist(
     if !status.is_success() {
         return Err(gist_error_message(status, "Failed to update gist"));
     }
-    let g: GistResponse = resp.json().await.map_err(|e| e.to_string())?;
-    Ok(g.html_url)
+    resp.json().await.map_err(|e| e.to_string())
+}
+
+async fn get_gist(client: &reqwest::Client, token: &str, id: &str, context: &str) -> Result<GistDetail, String> {
+    let resp = client
+        .get(format!("https://api.github.com/gists/{id}"))
+        .bearer_auth(token)
+        .send()
+        .await
+        .map_err(|e| e.to_string())?;
+    let status = resp.status();
+    if !status.is_success() {
+        return Err(gist_error_message(status, context));
+    }
+    resp.json().await.map_err(|e| e.to_string())
+}
+
+/// The signed-in account's name, or None when it cannot be asked (the backup is then not trusted
+/// on that account alone).
+async fn signed_in_login(client: &reqwest::Client, token: &str) -> Option<String> {
+    let resp = client.get("https://api.github.com/user").bearer_auth(token).send().await.ok()?;
+    if !resp.status().is_success() {
+        return None;
+    }
+    resp.json::<GistOwner>().await.ok().map(|user| user.login)
 }
 
 pub async fn gist_sync_push(app: AppHandle) -> Result<GistSyncResult, String> {
@@ -328,17 +440,26 @@ pub async fn gist_sync_push(app: AppHandle) -> Result<GistSyncResult, String> {
     let content = serde_json::to_string_pretty(&backup).map_err(|e| e.to_string())?;
     let client = client()?;
 
-    let (id, url) = match read_sync_state(&app) {
-        Some(state) => match update_gist(&client, &token, &state.gist_id, &content).await {
-            Ok(url) => (state.gist_id.clone(), url),
-            // A new gist only when the old one is gone (HTTP 404). A rate limit, a server error or a
-            // timeout must not orphan the existing backup and start a second one.
-            Err(update_err) if update_err.contains("HTTP 404") => {
-                eprintln!("Gist update failed ({update_err}), creating a new one...");
-                create_gist(&client, &token, &content).await?
+    let gist = match read_sync_state(&app) {
+        Some(state) => {
+            let updated = match get_gist(&client, &token, &state.gist_id, "Failed to check the cloud backup").await {
+                Ok(remote) => {
+                    check_push(&state, remote.updated_at.as_deref())?;
+                    update_gist(&client, &token, &state.gist_id, &content).await
+                }
+                Err(e) => Err(e),
+            };
+            match updated {
+                Ok(gist) => gist,
+                // A new gist only when the old one is gone (HTTP 404). A rate limit, a server error or a
+                // timeout must not orphan the existing backup and start a second one.
+                Err(update_err) if update_err.contains("HTTP 404") => {
+                    eprintln!("Gist update failed ({update_err}), creating a new one...");
+                    create_gist(&client, &token, &content).await?
+                }
+                Err(update_err) => return Err(update_err),
             }
-            Err(update_err) => return Err(update_err),
-        },
+        }
         None => match find_backup_gist(&client, &token).await {
             // This machine has never synced, so it may not hold what the backup holds. Pulling first
             // records the link; pushing blind would replace another PC's data.
@@ -354,6 +475,7 @@ pub async fn gist_sync_push(app: AppHandle) -> Result<GistSyncResult, String> {
             Err(err) => return Err(err),
         },
     };
+    let (id, url) = (gist.id, gist.html_url);
     let pushed_at = chrono::Utc::now().to_rfc3339();
     write_sync_state(
         &app,
@@ -361,6 +483,8 @@ pub async fn gist_sync_push(app: AppHandle) -> Result<GistSyncResult, String> {
             gist_id: id.clone(),
             gist_url: url.clone(),
             pushed_at: pushed_at.clone(),
+            trusted: Some(true),
+            synced_at: Some(gist.updated_at.unwrap_or_else(|| pushed_at.clone())),
         },
     );
     Ok(GistSyncResult {
@@ -371,16 +495,16 @@ pub async fn gist_sync_push(app: AppHandle) -> Result<GistSyncResult, String> {
 }
 
 pub fn gist_sync_save_gist_url(app: AppHandle, gist_url: String) -> Result<(), String> {
-    let gist_id = gist_id_from_input(&gist_url)?;
-    write_sync_state(
-        &app,
-        &SyncState {
-            gist_id,
-            gist_url: gist_url.trim().to_string(),
-            pushed_at: String::new(),
-        },
-    );
-    Ok(())
+    let file = sync_state_file(&app)?;
+    save_link(&file, &mut PENDING_LINK.lock().unwrap_or_else(|e| e.into_inner()), &gist_url)
+}
+
+/// What a restore reads: the pasted link if one is waiting, else the saved or discovered backup.
+async fn restore_state(app: &AppHandle, client: &reqwest::Client, token: &str) -> Result<SyncState, String> {
+    match restore_target(&sync_state_file(app)?, &pending_link()) {
+        Some(state) => Ok(state),
+        None => resolve_sync_state(app, client, token).await,
+    }
 }
 
 #[derive(Serialize)]
@@ -401,18 +525,8 @@ pub async fn gist_sync_fetch_backup(app: AppHandle) -> Result<RestorePreview, St
         "No GitHub token found. Add one in Settings → Git or sign in with Git auth.",
     )?;
     let client = client()?;
-    let state = resolve_sync_state(&app, &client, &token).await?;
-    let resp = client
-        .get(format!("https://api.github.com/gists/{}", state.gist_id))
-        .bearer_auth(&token)
-        .send()
-        .await
-        .map_err(|e| e.to_string())?;
-    let status = resp.status();
-    if !status.is_success() {
-        return Err(gist_error_message(status, "Failed to fetch gist"));
-    }
-    let detail: GistDetail = resp.json().await.map_err(|e| e.to_string())?;
+    let state = restore_state(&app, &client, &token).await?;
+    let detail = get_gist(&client, &token, &state.gist_id, "Failed to fetch gist").await?;
     let file = detail
         .files
         .get(BACKUP_FILE_NAME)
@@ -457,31 +571,41 @@ pub async fn gist_sync_fetch_backup(app: AppHandle) -> Result<RestorePreview, St
     })
 }
 
+/// Fetches the backup behind `state`, applies it and remembers the link.
+async fn restore_from(
+    app: &AppHandle,
+    client: &reqwest::Client,
+    token: &str,
+    state: SyncState,
+) -> Result<(crate::models::AppSettings, bool), String> {
+    let detail = get_gist(client, token, &state.gist_id, "Failed to pull gist").await?;
+    let file = detail
+        .files
+        .get(BACKUP_FILE_NAME)
+        .ok_or("Backup file not found in the synced gist")?;
+    let content = full_gist_content(client, token, file).await?;
+    let backup: crate::backup::AppBackup =
+        serde_json::from_str(&content).map_err(|e| e.to_string())?;
+    let owner = detail.owner.as_ref().map(|o| o.login.as_str());
+    let me = if is_trusted(&state, None, None) { None } else { signed_in_login(client, token).await };
+    let trusted = is_trusted(&state, owner, me.as_deref());
+    let settings = crate::backup::apply_app_backup(app, backup, trusted)?;
+    record_pull(&sync_state_file(app)?, state, detail.updated_at.as_deref(), trusted);
+    let _ = save_link(&sync_state_file(app)?, &mut PENDING_LINK.lock().unwrap_or_else(|e| e.into_inner()), "");
+    Ok((settings, trusted))
+}
+
 pub async fn gist_sync_pull(app: AppHandle) -> Result<crate::models::AppSettings, String> {
     let token = github_token(&app).ok_or(
         "No GitHub token found. Add one in Settings → Git or sign in with Git auth.",
     )?;
     let client = client()?;
-    let state = resolve_sync_state(&app, &client, &token).await?;
-    let resp = client
-        .get(format!("https://api.github.com/gists/{}", state.gist_id))
-        .bearer_auth(&token)
-        .send()
-        .await
-        .map_err(|e| e.to_string())?;
-    let status = resp.status();
-    if !status.is_success() {
-        return Err(gist_error_message(status, "Failed to pull gist"));
+    let state = restore_state(&app, &client, &token).await?;
+    let (settings, trusted) = restore_from(&app, &client, &token, state).await?;
+    // No automatic scans for someone else's backup: the paths in it are not the user's.
+    if !trusted {
+        return Ok(settings);
     }
-    let detail: GistDetail = resp.json().await.map_err(|e| e.to_string())?;
-    let file = detail
-        .files
-        .get(BACKUP_FILE_NAME)
-        .ok_or("Backup file not found in the synced gist")?;
-    let content = full_gist_content(&client, &token, file).await?;
-    let backup: crate::backup::AppBackup =
-        serde_json::from_str(&content).map_err(|e| e.to_string())?;
-    let settings = crate::backup::apply_app_backup(&app, backup, true)?;
 
     let scan_depth = settings.scan_depth;
     let project_dirs = settings.project_scan_dirs.clone();
@@ -555,40 +679,16 @@ pub async fn gist_sync_pull_by_url(
     )?;
     let gist_id = gist_id_from_input(&gist_url)?;
     let client = client()?;
-    let resp = client
-        .get(format!("https://api.github.com/gists/{gist_id}"))
-        .bearer_auth(&token)
-        .send()
-        .await
-        .map_err(|e| e.to_string())?;
-    let status = resp.status();
-    if !status.is_success() {
-        return Err(gist_error_message(status, "Failed to pull gist"));
-    }
-    let detail: GistDetail = resp.json().await.map_err(|e| e.to_string())?;
-    let file = detail
-        .files
-        .get(BACKUP_FILE_NAME)
-        .ok_or("Backup file not found in this gist")?;
-    let content = full_gist_content(&client, &token, file).await?;
-    let backup: crate::backup::AppBackup =
-        serde_json::from_str(&content).map_err(|e| e.to_string())?;
-    let settings = crate::backup::apply_app_backup(&app, backup, false)?;
-    write_sync_state(
-        &app,
-        &SyncState {
-            gist_id: gist_id.clone(),
-            gist_url: format!("https://gist.github.com/{gist_id}"),
-            pushed_at: detail
-                .updated_at
-                .clone()
-                .unwrap_or_else(|| chrono::Utc::now().to_rfc3339()),
-        },
-    );
+    let file = sync_state_file(&app)?;
+    let mut pasted = None;
+    save_link(&file, &mut pasted, &gist_id)?;
+    let state = pasted.ok_or("Gist URL or ID cannot be empty")?;
+    let (settings, _) = restore_from(&app, &client, &token, state).await?;
 
-    // No automatic scans here: the paths came from a gist the user pasted, not from their own backup.
+    // No automatic scans here: the paths came from a gist the user pasted.
     Ok(settings)
 }
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -598,6 +698,75 @@ mod tests {
             .iter()
             .map(|name| (name.to_string(), serde_json::Value::Null))
             .collect()
+    }
+
+    fn scratch() -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("godothub-sync-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        dir.join("gist-sync.json")
+    }
+
+    fn state(json: &str) -> SyncState {
+        serde_json::from_str(json).unwrap()
+    }
+
+    const PUSHED: &str = r#"{"gist_id":"mine11","gist_url":"u","pushed_at":"2026-03-01T10:00:00+00:00"}"#;
+    const PASTED: &str = r#"{"gist_id":"their1","gist_url":"u","pushed_at":""}"#;
+
+    #[test]
+    fn a_pasted_link_is_not_saved_until_it_is_restored() {
+        let file = scratch();
+        std::fs::write(&file, PUSHED).unwrap();
+        let mut pending = None;
+        save_link(&file, &mut pending, "https://gist.github.com/their1").unwrap();
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), PUSHED, "Cancel then Push must not reach the pasted gist");
+        assert_eq!(restore_target(&file, &pending).unwrap().gist_id, "their1");
+        save_link(&file, &mut pending, "").unwrap();
+        assert_eq!(restore_target(&file, &pending).unwrap().gist_id, "mine11");
+    }
+
+    #[test]
+    fn only_your_own_backup_is_trusted() {
+        let file = scratch();
+        let mut pending = None;
+        save_link(&file, &mut pending, "their1").unwrap();
+        let pasted = restore_target(&file, &pending).unwrap();
+        assert!(!is_trusted(&pasted, Some("them"), Some("me")));
+        assert!(!is_trusted(&pasted, None, None));
+        assert!(is_trusted(&pasted, Some("Me"), Some("me")), "your own gist pasted on a new computer");
+        assert!(is_trusted(&state(PUSHED), None, None), "a backup pushed before this was recorded");
+        assert!(!is_trusted(&state(PASTED), None, None), "a link pasted before this was recorded");
+        // Pasting the link of the backup already in use keeps it trusted.
+        std::fs::write(&file, PUSHED).unwrap();
+        save_link(&file, &mut pending, "mine11").unwrap();
+        assert!(is_trusted(&restore_target(&file, &pending).unwrap(), None, None));
+    }
+
+    #[test]
+    fn a_push_does_not_overwrite_a_newer_cloud_backup() {
+        let synced = state(r#"{"gist_id":"a","gist_url":"u","pushed_at":"","synced_at":"2026-03-01T10:00:00Z"}"#);
+        assert!(check_push(&synced, Some("2026-03-01T10:00:00Z")).is_ok());
+        assert!(check_push(&synced, Some("2026-03-01T10:00:01Z")).is_err());
+        assert!(check_push(&synced, None).is_err());
+        let found = state(r#"{"gist_id":"a","gist_url":"u","pushed_at":"2026-03-01T10:00:00Z","synced_at":""}"#);
+        assert!(check_push(&found, Some("2026-03-01T10:00:00Z")).is_err(), "seen but never pulled");
+        // Older files only have the local clock, which may run a little behind GitHub's.
+        assert!(check_push(&state(PUSHED), Some("2026-03-01T10:02:00Z")).is_ok());
+        assert!(check_push(&state(PUSHED), Some("2026-03-02T10:00:00Z")).is_err());
+        // An older version also saved a backup it had only found, with GitHub's own time.
+        let seen = state(r#"{"gist_id":"a","gist_url":"u","pushed_at":"2026-03-01T10:00:00Z"}"#);
+        assert!(check_push(&seen, Some("2026-03-01T10:00:00Z")).is_err());
+        assert!(check_push(&state(PASTED), Some("2026-03-01T10:00:00Z")).is_err());
+    }
+
+    #[test]
+    fn pulling_allows_the_next_push() {
+        let file = scratch();
+        std::fs::write(&file, PUSHED).unwrap();
+        record_pull(&file, state(PUSHED), Some("2026-03-02T10:00:00Z"), true);
+        let after: SyncState = persist::read_json_opt(&file).unwrap();
+        assert!(check_push(&after, Some("2026-03-02T10:00:00Z")).is_ok());
+        assert_eq!(after.synced_at.as_deref(), Some("2026-03-02T10:00:00Z"));
     }
 
     #[test]

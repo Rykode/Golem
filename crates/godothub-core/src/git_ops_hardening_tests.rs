@@ -163,3 +163,168 @@ fn a_snapshot_includes_conflicted_files_and_leaves_out_the_godot_cache() {
     assert!(files.contains(&"game/a.txt".to_string()), "{files:?}");
     assert_eq!(left_out, vec!["game/.godot/cache.bin".to_string()]);
 }
+
+/// A file link, or `false` where this machine may not create links (the test then has nothing to show).
+fn link_file(target: &Path, link: &Path) -> bool {
+    #[cfg(unix)]
+    return std::os::unix::fs::symlink(target, link).is_ok();
+    #[cfg(windows)]
+    return std::os::windows::fs::symlink_file(target, link).is_ok();
+}
+
+/// A folder link: a junction on Windows, which needs no privilege.
+fn link_dir(target: &Path, link: &Path) {
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(target, link).unwrap();
+    #[cfg(windows)]
+    assert!(std::process::Command::new("cmd")
+        .args(["/C", "mklink", "/J"])
+        .arg(link)
+        .arg(target)
+        .output()
+        .unwrap()
+        .status
+        .success());
+}
+
+#[test]
+fn restoring_a_link_never_writes_through_the_link_that_is_there() {
+    let dir = repo("linkover");
+    let outside = repo("linkover-outside");
+    fs::write(outside.join("victim.txt"), "keep me").unwrap();
+    if link_file(&outside.join("victim.txt"), &dir.join("l")) {
+        write_restored_file(p(&dir), "l", "120000", b"other.txt").unwrap();
+        let victim = fs::read_to_string(outside.join("victim.txt")).unwrap();
+        assert_eq!(victim, "keep me");
+    }
+    let _ = fs::remove_dir_all(&dir);
+    let _ = fs::remove_dir_all(&outside);
+}
+
+#[test]
+fn a_discarded_link_is_restored_as_a_link() {
+    let dir = repo("linkback");
+    sh(&dir, &["config", "core.symlinks", "true"]);
+    sh(&dir, &["config", "core.autocrlf", "false"]);
+    fs::create_dir_all(dir.join("sub")).unwrap();
+    fs::write(dir.join("sub/one.txt"), "one").unwrap();
+    fs::write(dir.join("sub/two.txt"), "two").unwrap();
+    let native = |s: &str| PathBuf::from_iter(s.split('/'));
+    if link_file(&native("sub/one.txt"), &dir.join("l")) {
+        sh(&dir, &["add", "."]);
+        sh(&dir, &["commit", "-q", "-m", "link"]);
+        fs::remove_file(dir.join("l")).unwrap();
+        assert!(link_file(&native("sub/two.txt"), &dir.join("l")));
+        let result = discard_safe(p(&dir), &["l".to_string()], &[]).unwrap();
+        restore_snapshot(p(&dir), &result.snapshot_id, &[]).unwrap();
+        let is_link = fs::symlink_metadata(dir.join("l")).unwrap().is_symlink();
+        let through = fs::read_to_string(dir.join("l")).unwrap();
+        let one = fs::read_to_string(dir.join("sub/one.txt")).unwrap();
+        let status = git_helpers::git_cmd(p(&dir), ["status", "--short"]).unwrap();
+        assert!(is_link, "restored as a plain file: {status}");
+        assert_eq!(through, "two");
+        assert_eq!(one, "one", "the old link's target is not written");
+        assert_eq!(status.trim(), "M l", "a changed link, not a type change");
+    }
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn removing_never_deletes_through_a_linked_folder() {
+    let dir = repo("rmlink");
+    let outside = repo("rmlink-outside");
+    fs::write(outside.join("x.png"), "outside").unwrap();
+    link_dir(&outside, &dir.join("docs"));
+    let done = remove_below(p(&dir), p(&dir), "docs/x.png");
+    let survived = outside.join("x.png").exists();
+    let link_stays = fs::symlink_metadata(dir.join("docs")).is_ok();
+    let _ = fs::remove_dir(dir.join("docs"));
+    let _ = fs::remove_dir_all(&dir);
+    let _ = fs::remove_dir_all(&outside);
+    assert!(survived, "the file outside the repository is not deleted");
+    assert!(link_stays);
+    assert_eq!(done, Ok(false), "reported as left alone");
+}
+
+#[test]
+fn restoring_over_a_conflicted_file_saves_it_first() {
+    let dir = conflicted_nested("restoreconflict");
+    fs::remove_file(dir.join(".git/MERGE_HEAD")).unwrap();
+    sh(&dir, &["config", "core.autocrlf", "false"]);
+    let older = snapshot_before_noted(p(&dir), "older", &[]).unwrap().0.unwrap();
+    fs::write(dir.join("game/a.txt"), "hand edit\n").unwrap();
+    restore_snapshot(p(&dir), &older, &[]).unwrap();
+    let saved: Vec<String> = list_snapshots(p(&dir), &[])
+        .unwrap()
+        .into_iter()
+        .filter(|s| s.label == "Before restoring a snapshot")
+        .map(|s| s.id)
+        .collect();
+    assert_eq!(saved.len(), 1, "the conflicted file is saved before it is overwritten");
+    restore_snapshot(p(&dir), &saved[0], &[]).unwrap();
+    let back = fs::read_to_string(dir.join("game/a.txt")).unwrap();
+    let _ = fs::remove_dir_all(&dir);
+    assert_eq!(back, "hand edit\n");
+}
+
+/// `game/` is the project folder; only `top.txt`, outside it, differs between `main` (checked out) and `side`.
+fn root_conflict(name: &str) -> PathBuf {
+    let dir = repo(name);
+    sh(&dir, &["config", "core.autocrlf", "false"]);
+    sh(&dir, &["config", "user.name", "t"]);
+    sh(&dir, &["config", "user.email", "t@t"]);
+    sh(&dir, &["config", "commit.gpgsign", "false"]);
+    sh(&dir, &["checkout", "-q", "-b", "main"]);
+    commit(&dir, "game/a.txt", "a\n");
+    commit(&dir, "top.txt", "base\n");
+    sh(&dir, &["checkout", "-q", "-b", "side"]);
+    commit(&dir, "top.txt", "side\n");
+    sh(&dir, &["checkout", "-q", "main"]);
+    commit(&dir, "top.txt", "main\n");
+    dir
+}
+
+#[test]
+fn a_squash_that_conflicts_outside_the_project_folder_is_rolled_back() {
+    let dir = root_conflict("rootsquash");
+    let result = merge_branch(p(&dir.join("game")), "side", MergeStrategy::Squash, &[]);
+    let status = git_helpers::git_cmd(p(&dir), ["status", "--porcelain"]).unwrap();
+    let _ = fs::remove_dir_all(&dir);
+    let result = result.unwrap();
+    assert_eq!(result.state, MergeState::Conflicts);
+    assert_eq!(result.conflicts, vec!["../top.txt".to_string()]);
+    assert_eq!(status, "");
+}
+
+#[test]
+fn a_cherry_pick_that_conflicts_outside_the_project_folder_reports_it() {
+    let dir = root_conflict("rootpick");
+    let project = dir.join("game");
+    let side = git_helpers::git_cmd(p(&dir), ["rev-parse", "side"]).unwrap();
+    let result = start_sequence(p(&project), Sequence::CherryPick, &[side], &[]);
+    let listed = unmerged_files(p(&project), &[]).unwrap();
+    // The listed path is what the resolve buttons hand back to git from the project folder.
+    let resolved = git_helpers::git_cmd(p(&project), ["checkout", "--theirs", "--", "../top.txt"])
+        .and_then(|_| git_helpers::git_cmd(p(&project), ["add", "--", "../top.txt"]));
+    let left = unmerged_files(p(&project), &[]).unwrap();
+    let _ = fs::remove_dir_all(&dir);
+    let result = result.unwrap();
+    assert_eq!(result.state, MergeState::Conflicts);
+    assert_eq!(result.conflicts, vec!["../top.txt".to_string()]);
+    assert_eq!(listed, vec!["../top.txt".to_string()]);
+    assert!(resolved.is_ok());
+    assert!(left.is_empty());
+}
+
+#[test]
+fn restoring_a_conflicted_file_does_not_stage_its_deletion() {
+    let dir = conflicted_nested("conflictindex");
+    fs::remove_file(dir.join(".git/MERGE_HEAD")).unwrap();
+    sh(&dir, &["config", "core.autocrlf", "false"]);
+    let id = snapshot_before_noted(p(&dir), "x", &[]).unwrap().0.unwrap();
+    sh(&dir, &["reset", "-q", "--hard"]);
+    restore_snapshot(p(&dir), &id, &[]).unwrap();
+    let status = git_helpers::git_cmd(p(&dir), ["status", "--porcelain"]).unwrap();
+    let _ = fs::remove_dir_all(&dir);
+    assert_eq!(status, " M game/a.txt");
+}
