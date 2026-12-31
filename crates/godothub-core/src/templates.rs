@@ -459,6 +459,53 @@ pub async fn delete_template(app: AppHandle, template_id: String) -> Result<(), 
     }
 }
 
+/// Removes the template and also sends the folder it came from to the system trash. Only a folder
+/// directly inside the current template folder is touched, and it is never deleted permanently.
+pub async fn delete_template_and_folder(app: AppHandle, template_id: String) -> Result<(), String> {
+    let dir = resolve_template_dir(&app, &template_id).ok_or("Template not found")?;
+
+    if let Some(source) = read_template_json(&dir).and_then(|t| t.source_path) {
+        let source = PathBuf::from(source);
+        // symlink_metadata, so a link whose target is gone still counts as there.
+        if let Ok(meta) = fs::symlink_metadata(&source) {
+            let inside = configured_scan_dir(&app).is_some_and(|scan| {
+                source.file_name().is_some()
+                    && source.parent().and_then(|p| p.canonicalize().ok()).is_some_and(|parent| {
+                        same_path(&parent.to_string_lossy(), &scan.to_string_lossy())
+                    })
+            });
+            if !inside {
+                return Err(format!(
+                    "{} is not in your template folder, so nothing was deleted",
+                    source.display()
+                ));
+            }
+            if meta.file_type().is_symlink() {
+                // Only the link: what it points to lives somewhere else.
+                remove_link(&source).map_err(|e| format!("Could not remove the link: {e}"))?;
+            } else {
+                trash::delete_all([&source])
+                    .map_err(|e| format!("Could not move {} to the system trash: {e}", source.display()))?;
+            }
+        }
+    }
+
+    if delete_dir_best_effort(&dir) {
+        Ok(())
+    } else {
+        Err(format!("Could not delete template folder: {}", dir.display()))
+    }
+}
+
+fn remove_link(path: &Path) -> std::io::Result<()> {
+    // A folder link is removed as a folder on Windows and as a file elsewhere.
+    if cfg!(windows) {
+        fs::remove_dir(path).or_else(|_| fs::remove_file(path))
+    } else {
+        fs::remove_file(path)
+    }
+}
+
 pub async fn get_template_preview(
     app: AppHandle,
     template_id: String,
@@ -880,6 +927,56 @@ mod safety_tests {
 
     fn delete(t: &TestApp, id: &str) {
         tokio::runtime::Runtime::new().unwrap().block_on(delete_template(t.app.clone(), id.to_string())).unwrap();
+    }
+
+    fn delete_with_folder(t: &TestApp, id: &str) -> Result<(), String> {
+        tokio::runtime::Runtime::new().unwrap().block_on(delete_template_and_folder(t.app.clone(), id.to_string()))
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn deleting_with_the_folder_recycles_both_and_a_new_one_imports() {
+        let (t, scan) = setup();
+        let tag = format!("gh-del-{}", Uuid::new_v4().simple());
+        let mine = folder(&scan, &tag);
+        let imported = sync_templates_with_scan_dir_blocking(&t.app).unwrap().imported;
+        delete_with_folder(&t, &imported[0].id).unwrap();
+        let binned = crate::test_support::binned_under(&tag).len();
+        crate::test_support::purge_binned(&tag);
+        assert!(!mine.exists(), "the folder is still there");
+        assert!(read_templates(&t.app).is_empty());
+        assert!(binned > 0, "the folder was not sent to the Recycle Bin");
+        folder(&scan, &tag);
+        assert_eq!(sync_templates_with_scan_dir_blocking(&t.app).unwrap().imported.len(), 1);
+    }
+
+    #[test]
+    fn deleting_with_the_folder_refuses_a_folder_outside_the_template_folder() {
+        let (t, scan) = setup();
+        folder(&scan, "Mine");
+        let imported = sync_templates_with_scan_dir_blocking(&t.app).unwrap().imported;
+        let elsewhere = folder(&t.root, "elsewhere");
+        let dir = resolve_template_dir(&t.app, &imported[0].id).unwrap();
+        let mut record = read_template_json(&dir).unwrap();
+        record.source_path = Some(elsewhere.to_string_lossy().to_string());
+        write_template_json(&dir, &record).unwrap();
+        assert!(delete_with_folder(&t, &imported[0].id).is_err());
+        assert!(elsewhere.join("main.gd").is_file(), "an outside folder was deleted");
+        assert_eq!(read_templates(&t.app).len(), 1);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn deleting_with_a_linked_folder_removes_the_link_only() {
+        let (t, scan) = setup();
+        let real = folder(&t.root, "real");
+        let link = scan.join("Linked");
+        let made = std::process::Command::new("cmd").args(["/C", "mklink", "/J"]).arg(&link).arg(&real).output().unwrap();
+        assert!(made.status.success());
+        let imported = sync_templates_with_scan_dir_blocking(&t.app).unwrap().imported;
+        delete_with_folder(&t, &imported[0].id).unwrap();
+        assert!(fs::symlink_metadata(&link).is_err(), "the link is still there");
+        assert!(real.join("main.gd").is_file(), "the link's target was deleted");
     }
 
     #[test]

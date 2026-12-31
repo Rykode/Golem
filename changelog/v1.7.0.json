@@ -1,7 +1,7 @@
 {
   "id": "889906a5-8d29-40ef-80db-7a194e283cb0",
   "version": "v1.7.0",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "notes": [
     {
       "category": "add",
@@ -14,8 +14,56 @@
     {
       "category": "improve",
       "text": "Custom builds found by a scan now show the custom build tag and no longer accidentally offer official godot build updates"
+    },
+    {
+      "category": "add",
+      "text": "Templates now have both Remove, which keeps the folder in your template folder, and Delete, which sends it to the system trash too"
+    },
+    {
+      "category": "add",
+      "text": "Quitting while a download or export is running asks first"
+    },
+    {
+      "category": "fix",
+      "text": "Restoring a backup or syncing from a gist no longer deletes workspaces that are not in it, and a failed restore leaves everything as it was"
+    },
+    {
+      "category": "fix",
+      "text": "Removing a template no longer deletes your own source folder, and template and vault deletes go to the system trash"
+    },
+    {
+      "category": "fix",
+      "text": "Installing an asset no longer overwrites files your project already has"
+    },
+    {
+      "category": "fix",
+      "text": "Hard reset and snapshot restore now save conflicted files, and no longer reach through linked folders"
+    },
+    {
+      "category": "fix",
+      "text": "The scene merge view shows the right sides during a rebase"
+    },
+    {
+      "category": "fix",
+      "text": "Re-running a tool or an itch.io upload shows the new output"
+    },
+    {
+      "category": "fix",
+      "text": "The Godot version list no longer leaves out releases from 4.1 to 4.3"
+    },
+    {
+      "category": "fix",
+      "text": "To-do changes that failed to save are kept and retried, and failed settings saves are reported"
+    },
+    {
+      "category": "fix",
+      "text": "Settings search, hidden categories, Open Recent, path fields and number formats behave correctly"
+    },
+    {
+      "category": "improve",
+      "text": "A pasted gist is treated as untrusted, and pushing no longer overwrites a newer cloud backup"
     }
   ],
   "known_issues": [],
-  "created_at": 1798675200
+  "created_at": 1798761600
 }

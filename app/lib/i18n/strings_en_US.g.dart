@@ -123,6 +123,9 @@ class Translations$common$en_US {
 	/// en-US: 'Delete'
 	String get delete => 'Delete';
 
+	/// en-US: 'Remove'
+	String get remove => 'Remove';
+
 	/// en-US: 'Close'
 	String get close => 'Close';
 
@@ -933,6 +936,9 @@ class Translations$common$en_US {
 	/// en-US: 'Delete {{name}} template'
 	String get delete_template => 'Delete {{name}} template';
 
+	/// en-US: 'Remove {{name}} template'
+	String get remove_template => 'Remove {{name}} template';
+
 	/// en-US: 'Latest posts from the official Godot Engine blog.'
 	String get news_subtitle => 'Latest posts from the official Godot Engine blog.';
 
@@ -1154,6 +1160,12 @@ class Translations$common$en_US {
 
 	/// en-US: 'Delete Template?'
 	String get template_delete_title => 'Delete Template?';
+
+	/// en-US: 'Remove Template?'
+	String get template_remove_title => 'Remove Template?';
+
+	/// en-US: '"{{name}}" will be removed, and its folder in your template folder will be moved to the system trash.'
+	String get template_delete_folder_desc => '"{{name}}" will be removed, and its folder in your template folder will be moved to the system trash.';
 
 	/// en-US: '"{{name}}" will be removed from your templates. A folder it came from in your template folder is kept.'
 	String get template_delete_desc => '"{{name}}" will be removed from your templates. A folder it came from in your template folder is kept.';
@@ -8466,6 +8478,7 @@ extension on Translations {
 			'common.cancel' => 'Cancel',
 			'common.save' => 'Save',
 			'common.delete' => 'Delete',
+			'common.remove' => 'Remove',
 			'common.close' => 'Close',
 			'common.loading' => 'Loading…',
 			'common.retry' => 'Retry',
@@ -8733,6 +8746,7 @@ extension on Translations {
 			'common.no_templates_yet' => 'No templates yet. Right-click a project or open its "More" menu and select <1>Save as Template</1> to create one or download them from the Asset Library.',
 			'common.godot' => 'Godot',
 			'common.delete_template' => 'Delete {{name}} template',
+			'common.remove_template' => 'Remove {{name}} template',
 			'common.news_subtitle' => 'Latest posts from the official Godot Engine blog.',
 			'common.news_cached' => 'Couldn\'t reach godotengine.org, showing the articles saved from last time.',
 			'common.news_error' => 'Couldn\'t load Godot news.',
@@ -8806,6 +8820,8 @@ extension on Translations {
 			'common.changelog_draft_none' => 'No commits found in this range.',
 			'common.template_search_placeholder' => 'Search templates…',
 			'common.template_delete_title' => 'Delete Template?',
+			'common.template_remove_title' => 'Remove Template?',
+			'common.template_delete_folder_desc' => '"{{name}}" will be removed, and its folder in your template folder will be moved to the system trash.',
 			'common.template_delete_desc' => '"{{name}}" will be removed from your templates. A folder it came from in your template folder is kept.',
 			'common.templates_tab_local' => 'Local templates',
 			'common.templates_tab_asset' => 'Asset Library',
@@ -8956,12 +8972,12 @@ extension on Translations {
 			'common.tag_count_other' => '{{count}} tags',
 			'common.no_tags' => 'No tags yet',
 			'common.bug_report_describe_label' => 'What happened?',
+			_ => null,
+		} ?? switch (path) {
 			'common.bug_report_describe_placeholder' => 'What were you doing when the bug appeared? Add steps to reproduce and what you expected vs. what actually happened.',
 			'common.bug_report_diagnostics_label' => 'Diagnostic info',
 			'common.bug_report_diagnostics_hint' => 'Auto-collected · included in the report',
 			'common.bug_report_copied' => 'Copied',
-			_ => null,
-		} ?? switch (path) {
 			'common.bug_report_copy_log' => 'Copy report',
 			'common.bug_report_download_log' => 'Download report',
 			'common.bug_report_open_github' => 'Create GitHub issue',
@@ -9470,12 +9486,12 @@ extension on Translations {
 			'common.git_sign_in_github' => 'Sign in with GitHub',
 			'common.git_connected_as' => 'Connected as @{{username}}',
 			'common.optional' => '(optional)',
+			_ => null,
+		} ?? switch (path) {
 			'common.language_label' => 'Language',
 			'common.n_projects' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: '${count} project', other: '${count} projects', ), 
 			'common.n_projects_one' => '{{count}} project',
 			'common.n_projects_other' => '{{count}} projects',
-			_ => null,
-		} ?? switch (path) {
 			'common.vault_item_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: 'Item', other: 'Items', ), 
 			'common.vault_item_count_one' => 'Item',
 			'common.vault_item_count_other' => 'Items',
@@ -9984,12 +10000,12 @@ extension on Translations {
 			'git.i_resolved' => 'I resolved it',
 			'git.undo_last_commit' => 'Undo last commit',
 			'git.undo_pull' => 'Undo pull',
+			_ => null,
+		} ?? switch (path) {
 			'git.force_push_confirm_title' => 'Force push?',
 			'git.force_push_confirm_desc' => 'This rewrites remote history and can lose other people\'s commits. Continue?',
 			'git.undo_commit_done' => 'Last commit undone.',
 			'git.undo_pull_done' => 'Pull undone.',
-			_ => null,
-		} ?? switch (path) {
 			'git.force_pushed' => 'Force pushed.',
 			'git.synced_ok' => 'Synced.',
 			'git.fetched_ok' => 'Fetched.',
@@ -10498,12 +10514,12 @@ extension on Translations {
 			'settings.display' => 'Display',
 			'settings.appearance' => 'Appearance',
 			'settings.accessibility' => 'Accessibility',
+			_ => null,
+		} ?? switch (path) {
 			'settings.accessibility_desc' => 'Screen reader announcements and assistive technology options.',
 			'settings.app_version_label' => 'GOLEM v{{version}}',
 			'settings.landing_dashboard' => 'Dashboard',
 			'settings.landing_projects' => 'Projects',
-			_ => null,
-		} ?? switch (path) {
 			'settings.landing_versions' => 'Versions',
 			'settings.landing_news' => 'Godot News',
 			'settings.screen_reader_label' => 'Screen reader announcements',
@@ -11012,12 +11028,12 @@ extension on Translations {
 			'versions.pause_download' => 'Pause download',
 			'versions.cancel_download' => 'Cancel download',
 			'versions.installed_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: 'Installed', other: 'Installed', ), 
+			_ => null,
+		} ?? switch (path) {
 			'versions.installed_count_one' => 'Installed',
 			'versions.installed_count_other' => 'Installed',
 			'versions.installed_label' => 'Installed',
 			'versions.original_name' => 'Original',
-			_ => null,
-		} ?? switch (path) {
 			'versions.source' => 'Source',
 			'versions.source_github' => 'GitHub',
 			'versions.source_archive' => 'Godot archive',

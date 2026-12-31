@@ -235,17 +235,19 @@ class _TemplatesViewState extends ConsumerState<TemplatesView> {
     ),
   ).ignore();
 
-  Future<void> _confirmDelete(ProjectTemplate template) async {
+  /// Remove keeps the folder the template came from; with [withFolder] it goes to the system trash too.
+  Future<void> _confirmDelete(ProjectTemplate template, {required bool withFolder}) async {
+    final description = withFolder ? 'template_delete_folder_desc' : 'template_delete_desc';
     final ok = await showGhConfirmDialog(
       context,
-      title: ghTr('template_delete_title'),
-      description: template.name.isNotEmpty ? ghTr('template_delete_desc', args: {'name': template.name}) : ghTr('cannot_undo'),
-      confirmLabel: ghTr('delete'),
+      title: ghTr(withFolder ? 'template_delete_title' : 'template_remove_title'),
+      description: template.name.isNotEmpty ? ghTr(description, args: {'name': template.name}) : ghTr('cannot_undo'),
+      confirmLabel: ghTr(withFolder ? 'delete' : 'remove'),
       variant: GhConfirmVariant.danger,
     );
     if (!ok) return;
     try {
-      await TemplatesApi.delete(template.id);
+      await (withFolder ? TemplatesApi.deleteWithFolder : TemplatesApi.delete)(template.id);
       if (mounted) {
         setState(
           () => _templates = [
@@ -371,7 +373,8 @@ class _TemplatesViewState extends ConsumerState<TemplatesView> {
                 key: ValueKey(t.id),
                 template: t,
                 onPreview: () => _preview(t),
-                onDelete: () => _confirmDelete(t).ignore(),
+                onRemove: () => _confirmDelete(t, withFolder: false).ignore(),
+                onDelete: t.sourcePath == null ? null : () => _confirmDelete(t, withFolder: true).ignore(),
                 onCreate: () => _create(t),
                 update: updates[t.id],
                 updating: _updating.contains(t.id),
@@ -466,6 +469,7 @@ class TemplateCard extends ConsumerWidget {
     super.key,
     required this.template,
     required this.onPreview,
+    required this.onRemove,
     required this.onDelete,
     required this.onCreate,
     this.update,
@@ -479,7 +483,10 @@ class TemplateCard extends ConsumerWidget {
   final bool updating;
   final VoidCallback? onUpdate;
   final VoidCallback onPreview;
-  final VoidCallback onDelete;
+  final VoidCallback onRemove;
+
+  /// Null when the template has no folder of its own to delete.
+  final VoidCallback? onDelete;
   final VoidCallback onCreate;
 
   @override
@@ -489,6 +496,7 @@ class TemplateCard extends ConsumerWidget {
     final theme = GhTheme.of(context);
     final t = template;
     final created = DateTime.tryParse(t.createdAt);
+    final removeLabel = ghTr('remove_template', args: {'name': t.name});
     final deleteLabel = ghTr('delete_template', args: {'name': t.name});
     return GhReveal(
       id: 'template:${t.id}',
@@ -529,12 +537,25 @@ class TemplateCard extends ConsumerWidget {
                   opacity: highlighted ? 1 : 0,
                   duration: GhDurations.color,
                   alwaysIncludeSemantics: true,
-                  child: GhIconButton(
-                    icon: GhIcons.trash,
-                    onPressed: onDelete,
-                    tooltip: deleteLabel,
-                    semanticLabel: deleteLabel,
-                    iconSpace: 3.5,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      GhIconButton(
+                        icon: GhIcons.minus,
+                        onPressed: onRemove,
+                        tooltip: removeLabel,
+                        semanticLabel: removeLabel,
+                        iconSpace: 3.5,
+                      ),
+                      if (onDelete != null)
+                        GhIconButton(
+                          icon: GhIcons.trash,
+                          onPressed: onDelete,
+                          tooltip: deleteLabel,
+                          semanticLabel: deleteLabel,
+                          iconSpace: 3.5,
+                        ),
+                    ],
                   ),
                 ),
               ),
