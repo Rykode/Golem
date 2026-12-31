@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://ryko.is-a.dev/godothub">
+  <a href="https://ryko.fyi/golem">
     <img width="800" height="340" alt="Frame 3" src="https://github.com/user-attachments/assets/55e5db62-f726-426b-aa01-8e18c4ac2b24" />
   </a>
   <a href="https://patreon.com/TheRyko">
@@ -26,7 +26,7 @@
 
 <p align="center">
   <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
-  <a href="https://ryko.is-a.dev/godothub-docs"><b>Docs</b></a> &nbsp;·&nbsp;
+  <a href="https://ryko.fyi/golem-docs"><b>Docs</b></a> &nbsp;·&nbsp;
   <a href="https://discord.com/invite/nA7dus32Yv/"><b>Discord</b></a> &nbsp;·&nbsp;
   <a href="https://github.com/Rykode/Golem/releases"><b>Changelog</b></a> &nbsp;·&nbsp;
   <a href="CONTRIBUTING.md"><b>Contribute</b></a>
@@ -123,14 +123,14 @@ scoop bucket add extras; scoop install godothub
 
 **PowerShell**
 ```powershell
-irm https://ryko.is-a.dev/godothub/install.ps1 | iex
+irm https://ryko.fyi/golem/install.ps1 | iex
 ```
 
 ### Linux / MacOS
 
 **Shell**
 ```bash
-curl -fsSL https://ryko.is-a.dev/godothub/install.sh | sh
+curl -fsSL https://ryko.fyi/golem/install.sh | sh
 ```
 
 ### Linux Only
@@ -487,7 +487,7 @@ View times are until the new view first shows; both apps then play the same 0.7 
   <a href="https://x.com/theRyko11"><img src="/assets/twitter-banner.png" alt="Twitter" width="140"></a>
 </p>
 
-Docs live at **[ryko.is-a.dev/godothub-docs](https://ryko.is-a.dev/godothub-docs)**, and contributions are welcome: start with [CONTRIBUTING.md](CONTRIBUTING.md).
+Docs live at **[ryko.fyi/golem-docs](https://ryko.fyi/golem-docs)**, and contributions are welcome: start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 <br>
 
