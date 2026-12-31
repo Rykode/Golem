@@ -83,10 +83,14 @@ class _Translations$common$ja_JP extends Translations$common$en_US {
 	@override String get search => '検索';
 	@override String get cancel => 'キャンセル';
 	@override String get save => '保存';
+	@override String get remove => '取り除く';
 	@override String get delete => '削除';
 	@override String get close => '閉じる';
 	@override String get loading => '読み込み中…';
 	@override String get retry => '再試行';
+	@override String get stop_project_confirm => 'エディターを停止';
+	@override String get stop_project_desc => 'エディターを保存せずに直ちに終了します。未保存の変更は失われます。';
+	@override String get stop_project_title => '「{{name}}」を停止しますか？';
 	@override String get stop => '停止';
 	@override String get refresh => '更新';
 	@override String get scroll_to_top => '先頭へスクロール';
@@ -176,6 +180,7 @@ class _Translations$common$ja_JP extends Translations$common$en_US {
 	@override String get default_folder => '既定';
 	@override String get default_downloads_go_to => '既定のダウンロード先は「{{path}}」になります';
 	@override String get open_terminal => 'ターミナルを開く';
+	@override String get godot_download_unverified => '{{tag}} をダウンロードしましたが、チェックサムは未検証です（{{reason}}）。';
 	@override String get downloading_version => '{{version}} をダウンロード中';
 	@override String get downloading_asset => '{{title}} をダウンロード中';
 	@override String get asset_download_failed => 'テンプレートのダウンロードに失敗しました';
@@ -355,6 +360,7 @@ class _Translations$common$ja_JP extends Translations$common$en_US {
 	@override String get filter => 'フィルタ';
 	@override String get no_templates_yet => 'テンプレートはまだありません。プロジェクトを右クリックするか「その他」メニューを開き、<1>テンプレートとして保存</1> を選ぶと作成できます。アセットライブラリからダウンロードすることもできます。';
 	@override String get godot => 'Godot';
+	@override String get remove_template => 'テンプレート「{{name}}」を一覧から削除';
 	@override String get delete_template => 'テンプレート「{{name}}」を削除';
 	@override String get news_subtitle => 'Godot Engine 公式ブログの最新記事です。';
 	@override String get news_cached => 'godotengine.org に接続できませんでした。前回保存した記事を表示しています。';
@@ -431,8 +437,10 @@ class _Translations$common$ja_JP extends Translations$common$en_US {
 	@override String get changelog_draft_include => '下書きに含める';
 	@override String get changelog_draft_none => 'この範囲にコミットは見つかりませんでした。';
 	@override String get template_search_placeholder => 'テンプレートを検索…';
+	@override String get template_delete_folder_desc => '「{{name}}」を一覧から削除し、テンプレートフォルダ内の該当フォルダをシステムのゴミ箱に移動します。';
+	@override String get template_remove_title => 'テンプレートを一覧から削除しますか？';
 	@override String get template_delete_title => 'テンプレートを削除しますか？';
-	@override String get template_delete_desc => '「{{name}}」を完全に削除します。';
+	@override String get template_delete_desc => '「{{name}}」をテンプレート一覧から削除します。テンプレートフォルダから取り込んだ場合、元のフォルダはそのまま残ります。';
 	@override String get templates_tab_local => 'ローカルのテンプレート';
 	@override String get templates_tab_asset => 'アセットライブラリ';
 	@override String get asset_search_placeholder => 'アセットを検索…';
@@ -651,6 +659,33 @@ class _Translations$common$ja_JP extends Translations$common$en_US {
 	@override String get task_tray_aria => 'タスクトレイ';
 	@override String get task_tray_auto_dismiss => '完了したものを自動的に消す';
 	@override String get task_tray_dismiss => '{{count}} 件を消す';
+	@override String get item_duplicate_registration => '「{{name}}」の重複登録';
+	@override String get item_project_cache => '「{{name}}」のキャッシュ';
+	@override String get item_some_cleanup => '未使用のファイル全 {{total}} 件のうち {{failed}} 件';
+	@override String get item_cleanup => '未使用のファイル';
+	@override String get item_changelog => '{{version}} の変更履歴の項目';
+	@override String get item_some_projects => '全 {{total}} 件のプロジェクトのうち {{failed}} 件';
+	@override String get item_token => '{{name}} のトークン';
+	@override String get item_account => '{{name}} との接続';
+	@override String get item_worktree => 'ワークツリー「{{name}}」';
+	@override String get item_git_remote => 'リモート「{{name}}」';
+	@override String get item_stash => 'スタッシュ「{{name}}」';
+	@override String get item_remote_tag => '{{remote}} のタグ「{{name}}」';
+	@override String get item_tag => 'タグ「{{name}}」';
+	@override String get item_branch => 'ブランチ「{{name}}」';
+	@override String get item_workspace => 'ワークスペース「{{name}}」';
+	@override String get item_category => 'カテゴリ「{{name}}」';
+	@override String get item_cli_tool => 'コマンドラインツール';
+	@override String get item_app_data => 'アプリデータ';
+	@override String get item_export_templates => '{{tag}} のエクスポートテンプレート';
+	@override String get item_alias => 'エイリアス「{{name}}」';
+	@override String get item_godot_version => 'Godot {{tag}}';
+	@override String get remove_item_failed => '{{name}} を取り除けませんでした';
+	@override String get removed_item => '{{name}} を取り除きました';
+	@override String get removing_item => '{{name}} を取り除いています';
+	@override String get delete_item_failed => '{{name}} を削除できませんでした';
+	@override String get deleted_item => '{{name}} を削除しました';
+	@override String get deleting_item => '{{name}} を削除中';
 	@override String get task_error_status => 'エラー';
 	@override String get command_palette_title => 'コマンドパレット';
 	@override String get command_palette_placeholder => 'コマンド、プロジェクト、エンジン、設定を検索…';
@@ -711,7 +746,7 @@ class _Translations$common$ja_JP extends Translations$common$en_US {
 	@override String get git_remove_remote => 'リモートを削除';
 	@override String get git_commit_placeholder => 'コミットメッセージ…';
 	@override String get restart_required_title => '再起動が必要です';
-	@override String get restart_required_desc => 'この変更を完全に反映するには、GOLEM の再起動が必要です。設定は保存済みで、アプリを起動し直したときに適用されます。';
+	@override String get restart_required_desc => 'この変更を完全に反映するには、GOLEM の再起動が必要です。今すぐ再起動すると変更が適用されます。キャンセルすると現在の設定が維持されます。';
 	@override String found_dismissed_title({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count,
 		other: '以前に削除したプロジェクトが ${count} 件見つかりました',
 	);
@@ -945,6 +980,9 @@ class _Translations$common$ja_JP extends Translations$common$en_US {
 	@override String get workspace_switched_to => 'ワークスペースを切り替えました';
 	@override late final _Translations$common$addon_updates$ja_JP addon_updates = _Translations$common$addon_updates$ja_JP._(_root);
 	@override late final _Translations$common$project_addons$ja_JP project_addons = _Translations$common$project_addons$ja_JP._(_root);
+	@override String get quit_confirm_title => '処理の途中で終了しますか？';
+	@override String get quit_confirm_desc => 'ダウンロード、インポート、またはエクスポートが進行中です。今終了すると、処理が完了しない可能性があります。';
+	@override String get quit_anyway => 'そのまま終了';
 	@override String get reload_confirm_title => 'GOLEM を再読み込みしますか？';
 	@override String get reload_confirm_desc => '入力中の未保存の変更は失われます。';
 	@override String get color_presets => 'プリセット';
@@ -994,8 +1032,8 @@ class _Translations$common$ja_JP extends Translations$common$en_US {
 	@override String get create_project_name_required => 'プロジェクト名を入力してください。';
 	@override String get create_project_location_required => '作成先のフォルダを選んでください。';
 	@override String get create_project_version_control => 'バージョン管理';
-	@override String get create_project_renderer => 'Renderer';
-	@override String get create_project_renderer_template => 'Set by the template';
+	@override String get create_project_renderer => 'レンダラー';
+	@override String get create_project_renderer_template => 'テンプレートの設定を使用';
 	@override String get tag_manager_intro => '{{name}} のタグです。タグをクリックすると名前を変更できます。';
 	@override String get tag_new_label => '新しいタグ';
 	@override String get asset_install_intro_project => '{{title}} をインストールするプロジェクトを選んでください。';
@@ -1103,6 +1141,8 @@ class _Translations$common$ja_JP extends Translations$common$en_US {
 	@override String get asset_install_target_done => 'インストール済み';
 	@override String get asset_install_select_all => 'すべて選択';
 	@override String get asset_install_select_none => '選択を解除';
+	@override String get asset_kept_files => '「{{target}}」の既存ファイルを上書きせずに残しました（{{files}}）。';
+	@override String get asset_kept_files_more => '「{{target}}」の既存ファイルを上書きせずに残しました（{{files}}、ほか {{count}} 件）。';
 	@override String get templates_hide_installed => 'インストール済みを非表示';
 	@override String get template_update_available => '更新: {{version}}';
 	@override String get template_update_tip => 'インストール済み: {{installed}}、アセットライブラリ: {{latest}}。';
@@ -1983,7 +2023,7 @@ class _Translations$settings$ja_JP extends Translations$settings$en_US {
 	@override String get mm_dd_yyyy => '月-日-年';
 	@override String get yyyy_mm_dd => '年-月-日';
 	@override String get reset_all_title => 'すべての設定をリセットしますか？';
-	@override String get reset_all_desc => 'このページのすべての設定（ダウンロードフォルダ、スキャンフォルダ、外観、動作）を既定値に戻します。この操作は取り消せません。';
+	@override String get reset_all_desc => '外観や動作などの設定を既定値に戻します。ダウンロードフォルダ、プロジェクトの既定の保存先、スキャンフォルダは維持されます。エディターのパス、コミット前に実行するコマンド、GitHub トークンは消去されます。この操作は取り消せません。';
 	@override String get delete_all_title => 'すべてのアプリデータを削除しますか？';
 	@override String get delete_all_desc => 'GOLEM が保存しているすべてのワークスペース、プロジェクト、カテゴリ、インストール済みバージョンの記録、設定を完全に削除し、初回セットアップからやり直しになります。ディスク上の実際のプロジェクトフォルダや Godot のインストールには影響しませんが、既定のダウンロードフォルダ内にある場合はそれらも削除されます。この操作は取り消せません。';
 	@override String get empty_hint_projects => 'フォルダが追加されていないため、起動時に何もスキャンされず、新規プロジェクトの作成時には毎回保存先を尋ねられます。';
@@ -2152,7 +2192,7 @@ class _Translations$settings$ja_JP extends Translations$settings$en_US {
 	@override String get restore_modal_project_scan_dirs => '{{count}} 件のプロジェクトスキャンフォルダが復元されます';
 	@override String get restore_modal_version_scan_dirs => '{{count}} 件の Godot バージョンフォルダが復元されます';
 	@override String get restore_modal_workspace_list => 'ワークスペース';
-	@override String get restore_modal_warning => '現在の設定とワークスペースのデータが上書きされます。変更を反映するにはアプリの再起動が必要です。';
+	@override String get restore_modal_warning => 'バックアップに含まれるワークスペースの設定とデータが上書きされます。ほかのワークスペースはそのまま残ります。変更を反映するにはアプリの再起動が必要です。';
 	@override String get restore_modal_apply_btn => '適用して再起動';
 	@override String get restore_modal_done_title => 'バックアップを復元しました';
 	@override String get restore_modal_done_hint => '下のボタンをクリックして再起動し、すべての変更を適用してください。';
@@ -2223,6 +2263,7 @@ class _Translations$settings$ja_JP extends Translations$settings$en_US {
 	@override String get onyx_download => 'Onyx をダウンロード';
 	@override String get onyx_update => 'Onyx を更新';
 	@override String get onyx_checking => 'Onyx を検索中…';
+	@override String get onyx_check_failed => 'Onyx のインストール状況を確認できませんでした。';
 	@override String get onyx_check_again => '再確認';
 	@override String get cli_tool_title => 'コマンドラインツール';
 	@override String get cli_tool_install => 'インストール';
@@ -2306,8 +2347,8 @@ class _Translations$settings$ja_JP extends Translations$settings$en_US {
 	@override String get tag_no_comma => 'タグにカンマは使用できません。';
 	@override String get data_import_confirm_title => '現在のデータを置き換えますか？';
 	@override String get data_import_settings_confirm => 'インポートすると、現在の設定がこのファイルの設定に置き換わります。';
-	@override String get data_import_workspace_confirm => '復元すると、このワークスペースの設定、プロジェクト、カテゴリーがバックアップの内容に置き換わります。';
-	@override String get data_import_app_confirm => '復元すると、すべての設定、ワークスペース、プロジェクト、カテゴリーがバックアップの内容に置き換わります。バックアップに含まれていないワークスペースは削除されます。';
+	@override String get data_import_workspace_confirm => '復元すると、このワークスペースの設定、プロジェクト、カテゴリ、テンプレートがバックアップの内容に置き換わります。置き換え前のテンプレートはゴミ箱に移動します。';
+	@override String get data_import_app_confirm => '復元すると、バックアップに含まれる各ワークスペースの設定、プロジェクト、カテゴリ、テンプレートがバックアップの内容に置き換わります。バックアップに含まれないワークスペースはそのまま残ります。置き換え前のテンプレートはゴミ箱に移動します。';
 	@override String get importing => 'インポート中…';
 	@override String get git_disconnect_confirm_title => 'このアカウントの接続を解除しますか？';
 	@override String get git_disconnect_confirm_desc => 'このアカウントで再びプッシュやプルを行うには、もう一度サインインしてください。';
@@ -3014,10 +3055,14 @@ extension on TranslationsJaJp {
 			'common.search' => '検索',
 			'common.cancel' => 'キャンセル',
 			'common.save' => '保存',
+			'common.remove' => '取り除く',
 			'common.delete' => '削除',
 			'common.close' => '閉じる',
 			'common.loading' => '読み込み中…',
 			'common.retry' => '再試行',
+			'common.stop_project_confirm' => 'エディターを停止',
+			'common.stop_project_desc' => 'エディターを保存せずに直ちに終了します。未保存の変更は失われます。',
+			'common.stop_project_title' => '「{{name}}」を停止しますか？',
 			'common.stop' => '停止',
 			'common.refresh' => '更新',
 			'common.scroll_to_top' => '先頭へスクロール',
@@ -3105,6 +3150,7 @@ extension on TranslationsJaJp {
 			'common.default_folder' => '既定',
 			'common.default_downloads_go_to' => '既定のダウンロード先は「{{path}}」になります',
 			'common.open_terminal' => 'ターミナルを開く',
+			'common.godot_download_unverified' => '{{tag}} をダウンロードしましたが、チェックサムは未検証です（{{reason}}）。',
 			'common.downloading_version' => '{{version}} をダウンロード中',
 			'common.downloading_asset' => '{{title}} をダウンロード中',
 			'common.asset_download_failed' => 'テンプレートのダウンロードに失敗しました',
@@ -3280,6 +3326,7 @@ extension on TranslationsJaJp {
 			'common.filter' => 'フィルタ',
 			'common.no_templates_yet' => 'テンプレートはまだありません。プロジェクトを右クリックするか「その他」メニューを開き、<1>テンプレートとして保存</1> を選ぶと作成できます。アセットライブラリからダウンロードすることもできます。',
 			'common.godot' => 'Godot',
+			'common.remove_template' => 'テンプレート「{{name}}」を一覧から削除',
 			'common.delete_template' => 'テンプレート「{{name}}」を削除',
 			'common.news_subtitle' => 'Godot Engine 公式ブログの最新記事です。',
 			'common.news_cached' => 'godotengine.org に接続できませんでした。前回保存した記事を表示しています。',
@@ -3353,8 +3400,10 @@ extension on TranslationsJaJp {
 			'common.changelog_draft_include' => '下書きに含める',
 			'common.changelog_draft_none' => 'この範囲にコミットは見つかりませんでした。',
 			'common.template_search_placeholder' => 'テンプレートを検索…',
+			'common.template_delete_folder_desc' => '「{{name}}」を一覧から削除し、テンプレートフォルダ内の該当フォルダをシステムのゴミ箱に移動します。',
+			'common.template_remove_title' => 'テンプレートを一覧から削除しますか？',
 			'common.template_delete_title' => 'テンプレートを削除しますか？',
-			'common.template_delete_desc' => '「{{name}}」を完全に削除します。',
+			'common.template_delete_desc' => '「{{name}}」をテンプレート一覧から削除します。テンプレートフォルダから取り込んだ場合、元のフォルダはそのまま残ります。',
 			'common.templates_tab_local' => 'ローカルのテンプレート',
 			'common.templates_tab_asset' => 'アセットライブラリ',
 			'common.asset_search_placeholder' => 'アセットを検索…',
@@ -3501,6 +3550,8 @@ extension on TranslationsJaJp {
 			'common.saving_tags' => 'タグを保存中…',
 			'common.tag_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, other: '${count} 個のタグ', ), 
 			'common.tag_count_one' => '{{count}} 個のタグ',
+			_ => null,
+		} ?? switch (path) {
 			'common.tag_count_other' => '{{count}} 個のタグ',
 			'common.no_tags' => 'タグはまだありません',
 			'common.bug_report_describe_label' => '何が起きましたか？',
@@ -3509,8 +3560,6 @@ extension on TranslationsJaJp {
 			'common.bug_report_diagnostics_hint' => '自動収集され、レポートに含まれます',
 			'common.bug_report_copied' => 'コピーしました！',
 			'common.bug_report_copy_log' => 'レポートをコピー',
-			_ => null,
-		} ?? switch (path) {
 			'common.bug_report_download_log' => 'レポートをダウンロード',
 			'common.bug_report_open_github' => 'GitHub の Issue を作成',
 			'common.check_updates_title_modal' => '更新を確認',
@@ -3569,6 +3618,33 @@ extension on TranslationsJaJp {
 			'common.task_tray_aria' => 'タスクトレイ',
 			'common.task_tray_auto_dismiss' => '完了したものを自動的に消す',
 			'common.task_tray_dismiss' => '{{count}} 件を消す',
+			'common.item_duplicate_registration' => '「{{name}}」の重複登録',
+			'common.item_project_cache' => '「{{name}}」のキャッシュ',
+			'common.item_some_cleanup' => '未使用のファイル全 {{total}} 件のうち {{failed}} 件',
+			'common.item_cleanup' => '未使用のファイル',
+			'common.item_changelog' => '{{version}} の変更履歴の項目',
+			'common.item_some_projects' => '全 {{total}} 件のプロジェクトのうち {{failed}} 件',
+			'common.item_token' => '{{name}} のトークン',
+			'common.item_account' => '{{name}} との接続',
+			'common.item_worktree' => 'ワークツリー「{{name}}」',
+			'common.item_git_remote' => 'リモート「{{name}}」',
+			'common.item_stash' => 'スタッシュ「{{name}}」',
+			'common.item_remote_tag' => '{{remote}} のタグ「{{name}}」',
+			'common.item_tag' => 'タグ「{{name}}」',
+			'common.item_branch' => 'ブランチ「{{name}}」',
+			'common.item_workspace' => 'ワークスペース「{{name}}」',
+			'common.item_category' => 'カテゴリ「{{name}}」',
+			'common.item_cli_tool' => 'コマンドラインツール',
+			'common.item_app_data' => 'アプリデータ',
+			'common.item_export_templates' => '{{tag}} のエクスポートテンプレート',
+			'common.item_alias' => 'エイリアス「{{name}}」',
+			'common.item_godot_version' => 'Godot {{tag}}',
+			'common.remove_item_failed' => '{{name}} を取り除けませんでした',
+			'common.removed_item' => '{{name}} を取り除きました',
+			'common.removing_item' => '{{name}} を取り除いています',
+			'common.delete_item_failed' => '{{name}} を削除できませんでした',
+			'common.deleted_item' => '{{name}} を削除しました',
+			'common.deleting_item' => '{{name}} を削除中',
 			'common.task_error_status' => 'エラー',
 			'common.command_palette_title' => 'コマンドパレット',
 			'common.command_palette_placeholder' => 'コマンド、プロジェクト、エンジン、設定を検索…',
@@ -3629,7 +3705,7 @@ extension on TranslationsJaJp {
 			'common.git_remove_remote' => 'リモートを削除',
 			'common.git_commit_placeholder' => 'コミットメッセージ…',
 			'common.restart_required_title' => '再起動が必要です',
-			'common.restart_required_desc' => 'この変更を完全に反映するには、GOLEM の再起動が必要です。設定は保存済みで、アプリを起動し直したときに適用されます。',
+			'common.restart_required_desc' => 'この変更を完全に反映するには、GOLEM の再起動が必要です。今すぐ再起動すると変更が適用されます。キャンセルすると現在の設定が維持されます。',
 			'common.found_dismissed_title' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, other: '以前に削除したプロジェクトが ${count} 件見つかりました', ), 
 			'common.found_dismissed_title_one' => '以前に削除したプロジェクトが見つかりました',
 			'common.found_dismissed_title_other' => '以前に削除したプロジェクトが {{count}} 件見つかりました',
@@ -3988,6 +4064,8 @@ extension on TranslationsJaJp {
 			'common.cleanup_group_orphan_exports' => '使用されていないエクスポートテンプレート',
 			'common.cleanup_orphan_exports_hint' => 'インストール済みのバージョンでは使用されていませんが、GOLEM の外部でインストールした Godot が使用している可能性があるため、初期状態では選択されていません。',
 			'common.cleanup_external_hint' => 'GOLEM のダウンロードフォルダの外部にインストールされています',
+			_ => null,
+		} ?? switch (path) {
 			'common.cleanup_kind_version_download' => 'Godot バージョンのダウンロード',
 			'common.cleanup_kind_export_templates_download' => 'エクスポートテンプレートのダウンロード',
 			'common.cleanup_reclaim_btn' => '{{size}} を解放',
@@ -4023,8 +4101,6 @@ extension on TranslationsJaJp {
 			'common.n_projects_one' => '{{count}} 件のプロジェクト',
 			'common.n_projects_other' => '{{count}} 件のプロジェクト',
 			'common.vault_item_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, other: 'アイテム', ), 
-			_ => null,
-		} ?? switch (path) {
 			'common.vault_item_count_one' => 'アイテム',
 			'common.vault_item_count_other' => 'アイテム',
 			'common.vault_search_placeholder' => '保管庫を検索…',
@@ -4129,6 +4205,9 @@ extension on TranslationsJaJp {
 			'common.project_addons.confirm_title' => '{{name}} を更新しますか？',
 			'common.project_addons.confirm_description' => 'res://addons/{{folder}} を、アセットライブラリのバージョン {{version}} に置き換えます。元のフォルダはゴミ箱に移動するため、アドオンに加えた変更はそちらに残ります。先に Godot でプロジェクトを閉じてください。',
 			'common.project_addons.footer_hint' => 'GOLEM 経由でインストールしたアドオンは正確に照合されます。それ以外は名前で判定するため、更新前に結果を確認してください。',
+			'common.quit_confirm_title' => '処理の途中で終了しますか？',
+			'common.quit_confirm_desc' => 'ダウンロード、インポート、またはエクスポートが進行中です。今終了すると、処理が完了しない可能性があります。',
+			'common.quit_anyway' => 'そのまま終了',
 			'common.reload_confirm_title' => 'GOLEM を再読み込みしますか？',
 			'common.reload_confirm_desc' => '入力中の未保存の変更は失われます。',
 			'common.color_presets' => 'プリセット',
@@ -4170,8 +4249,8 @@ extension on TranslationsJaJp {
 			'common.create_project_name_required' => 'プロジェクト名を入力してください。',
 			'common.create_project_location_required' => '作成先のフォルダを選んでください。',
 			'common.create_project_version_control' => 'バージョン管理',
-			'common.create_project_renderer' => 'Renderer',
-			'common.create_project_renderer_template' => 'Set by the template',
+			'common.create_project_renderer' => 'レンダラー',
+			'common.create_project_renderer_template' => 'テンプレートの設定を使用',
 			'common.tag_manager_intro' => '{{name}} のタグです。タグをクリックすると名前を変更できます。',
 			'common.tag_new_label' => '新しいタグ',
 			'common.asset_install_intro_project' => '{{title}} をインストールするプロジェクトを選んでください。',
@@ -4277,6 +4356,8 @@ extension on TranslationsJaJp {
 			'common.asset_install_target_done' => 'インストール済み',
 			'common.asset_install_select_all' => 'すべて選択',
 			'common.asset_install_select_none' => '選択を解除',
+			'common.asset_kept_files' => '「{{target}}」の既存ファイルを上書きせずに残しました（{{files}}）。',
+			'common.asset_kept_files_more' => '「{{target}}」の既存ファイルを上書きせずに残しました（{{files}}、ほか {{count}} 件）。',
 			'common.templates_hide_installed' => 'インストール済みを非表示',
 			'common.template_update_available' => '更新: {{version}}',
 			'common.template_update_tip' => 'インストール済み: {{installed}}、アセットライブラリ: {{latest}}。',
@@ -4497,6 +4578,8 @@ extension on TranslationsJaJp {
 			'dashboard.dashboard_range_yearly' => '年',
 			'dashboard.dashboard_activity_tracked' => '記録',
 			'dashboard.dashboard_activity_peak' => 'ピーク',
+			_ => null,
+		} ?? switch (path) {
 			'dashboard.unit_kb' => 'KB',
 			'dashboard.unit_mb' => 'MB',
 			'dashboard.unit_gb' => 'GB',
@@ -4537,8 +4620,6 @@ extension on TranslationsJaJp {
 			'git.pulled_ok' => 'プルしました。',
 			'git.pushed_ok' => 'プッシュしました。',
 			'git.branch_created' => 'ブランチを作成しました。',
-			_ => null,
-		} ?? switch (path) {
 			'git.branch_deleted' => 'ブランチを削除しました。',
 			'git.changes_stashed_ok' => '変更をスタッシュしました。',
 			'git.stash_applied_ok' => 'スタッシュを適用しました。',
@@ -5011,6 +5092,8 @@ extension on TranslationsJaJp {
 			'onboarding.discovery_scanning_projects' => 'Godot のプロジェクトマネージャーの一覧を読み込み中…',
 			'onboarding.discovery_scanning_installs' => 'PATH と Steam から Godot を検索中…',
 			'onboarding.discovery_engine' => 'Godot {{version}}',
+			_ => null,
+		} ?? switch (path) {
 			'onboarding.discovery_favorite' => 'お気に入り',
 			'onboarding.discovery_add_selected' => '選択した項目を追加',
 			'onboarding.discovery_add_selected_count' => '選択した項目を追加（{{count}} 件）',
@@ -5051,8 +5134,6 @@ extension on TranslationsJaJp {
 			'settings.screen_reader_label' => 'スクリーンリーダーの読み上げ',
 			'settings.advanced' => '詳細設定',
 			'settings.integrations' => '連携',
-			_ => null,
-		} ?? switch (path) {
 			'settings.motion' => 'アニメーション',
 			'settings.data' => 'データとバックアップ',
 			'settings.git_auth_title' => '{{provider}} でサインイン',
@@ -5096,7 +5177,7 @@ extension on TranslationsJaJp {
 			'settings.mm_dd_yyyy' => '月-日-年',
 			'settings.yyyy_mm_dd' => '年-月-日',
 			'settings.reset_all_title' => 'すべての設定をリセットしますか？',
-			'settings.reset_all_desc' => 'このページのすべての設定（ダウンロードフォルダ、スキャンフォルダ、外観、動作）を既定値に戻します。この操作は取り消せません。',
+			'settings.reset_all_desc' => '外観や動作などの設定を既定値に戻します。ダウンロードフォルダ、プロジェクトの既定の保存先、スキャンフォルダは維持されます。エディターのパス、コミット前に実行するコマンド、GitHub トークンは消去されます。この操作は取り消せません。',
 			'settings.delete_all_title' => 'すべてのアプリデータを削除しますか？',
 			'settings.delete_all_desc' => 'GOLEM が保存しているすべてのワークスペース、プロジェクト、カテゴリ、インストール済みバージョンの記録、設定を完全に削除し、初回セットアップからやり直しになります。ディスク上の実際のプロジェクトフォルダや Godot のインストールには影響しませんが、既定のダウンロードフォルダ内にある場合はそれらも削除されます。この操作は取り消せません。',
 			'settings.empty_hint_projects' => 'フォルダが追加されていないため、起動時に何もスキャンされず、新規プロジェクトの作成時には毎回保存先を尋ねられます。',
@@ -5253,7 +5334,7 @@ extension on TranslationsJaJp {
 			'settings.restore_modal_project_scan_dirs' => '{{count}} 件のプロジェクトスキャンフォルダが復元されます',
 			'settings.restore_modal_version_scan_dirs' => '{{count}} 件の Godot バージョンフォルダが復元されます',
 			'settings.restore_modal_workspace_list' => 'ワークスペース',
-			'settings.restore_modal_warning' => '現在の設定とワークスペースのデータが上書きされます。変更を反映するにはアプリの再起動が必要です。',
+			'settings.restore_modal_warning' => 'バックアップに含まれるワークスペースの設定とデータが上書きされます。ほかのワークスペースはそのまま残ります。変更を反映するにはアプリの再起動が必要です。',
 			'settings.restore_modal_apply_btn' => '適用して再起動',
 			'settings.restore_modal_done_title' => 'バックアップを復元しました',
 			'settings.restore_modal_done_hint' => '下のボタンをクリックして再起動し、すべての変更を適用してください。',
@@ -5322,6 +5403,7 @@ extension on TranslationsJaJp {
 			'settings.onyx_download' => 'Onyx をダウンロード',
 			'settings.onyx_update' => 'Onyx を更新',
 			'settings.onyx_checking' => 'Onyx を検索中…',
+			'settings.onyx_check_failed' => 'Onyx のインストール状況を確認できませんでした。',
 			'settings.onyx_check_again' => '再確認',
 			'settings.cli_tool_title' => 'コマンドラインツール',
 			'settings.cli_tool_install' => 'インストール',
@@ -5403,8 +5485,8 @@ extension on TranslationsJaJp {
 			'settings.tag_no_comma' => 'タグにカンマは使用できません。',
 			'settings.data_import_confirm_title' => '現在のデータを置き換えますか？',
 			'settings.data_import_settings_confirm' => 'インポートすると、現在の設定がこのファイルの設定に置き換わります。',
-			'settings.data_import_workspace_confirm' => '復元すると、このワークスペースの設定、プロジェクト、カテゴリーがバックアップの内容に置き換わります。',
-			'settings.data_import_app_confirm' => '復元すると、すべての設定、ワークスペース、プロジェクト、カテゴリーがバックアップの内容に置き換わります。バックアップに含まれていないワークスペースは削除されます。',
+			'settings.data_import_workspace_confirm' => '復元すると、このワークスペースの設定、プロジェクト、カテゴリ、テンプレートがバックアップの内容に置き換わります。置き換え前のテンプレートはゴミ箱に移動します。',
+			'settings.data_import_app_confirm' => '復元すると、バックアップに含まれる各ワークスペースの設定、プロジェクト、カテゴリ、テンプレートがバックアップの内容に置き換わります。バックアップに含まれないワークスペースはそのまま残ります。置き換え前のテンプレートはゴミ箱に移動します。',
 			'settings.importing' => 'インポート中…',
 			'settings.git_disconnect_confirm_title' => 'このアカウントの接続を解除しますか？',
 			'settings.git_disconnect_confirm_desc' => 'このアカウントで再びプッシュやプルを行うには、もう一度サインインしてください。',
@@ -5524,6 +5606,8 @@ extension on TranslationsJaJp {
 			'todos.open_count_one' => '{{count}} 件のタスク',
 			'todos.open_count_other' => '{{count}} 件のタスク',
 			'todos.overdue_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, other: '${count} 件が期限切れ', ), 
+			_ => null,
+		} ?? switch (path) {
 			'todos.overdue_count_one' => '{{count}} 件が期限切れ',
 			'todos.overdue_count_other' => '{{count}} 件が期限切れ',
 			'todos.tile_summary' => '期限切れ {{overdue}} 件 · 今週が期限 {{soon}} 件',
@@ -5565,8 +5649,6 @@ extension on TranslationsJaJp {
 			'versions.source_archive' => 'Godot アーカイブ',
 			'versions.source_mise' => 'mise',
 			'versions.switch_to_archive' => 'Godot アーカイブに切り替える',
-			_ => null,
-		} ?? switch (path) {
 			'versions.sort_version_latest' => '新しい順',
 			'versions.sort_version_oldest' => '古い順',
 			'versions.sort_version_recently_installed' => 'インストールが新しい順',
