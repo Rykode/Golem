@@ -1038,6 +1038,8 @@ class _Translations$common$pt_BR extends Translations$common$en_US {
 	@override String get create_project_name_required => 'Give the project a name.';
 	@override String get create_project_location_required => 'Choose a folder to create it in.';
 	@override String get create_project_version_control => 'Version control';
+	@override String get create_project_renderer => 'Renderer';
+	@override String get create_project_renderer_template => 'Set by the template';
 	@override String get tag_manager_intro => 'Tags on {{name}}. Click a tag to rename it.';
 	@override String get tag_new_label => 'New tag';
 	@override String get asset_install_intro_project => 'Choose the project to install {{title}} into.';
@@ -4288,6 +4290,8 @@ extension on TranslationsPtBr {
 			'common.create_project_name_required' => 'Give the project a name.',
 			'common.create_project_location_required' => 'Choose a folder to create it in.',
 			'common.create_project_version_control' => 'Version control',
+			'common.create_project_renderer' => 'Renderer',
+			'common.create_project_renderer_template' => 'Set by the template',
 			'common.tag_manager_intro' => 'Tags on {{name}}. Click a tag to rename it.',
 			'common.tag_new_label' => 'New tag',
 			'common.asset_install_intro_project' => 'Choose the project to install {{title}} into.',
@@ -4653,10 +4657,10 @@ extension on TranslationsPtBr {
 			'git.pulled_ok' => 'Pull concluído.',
 			'git.pushed_ok' => 'Push concluído.',
 			'git.branch_created' => 'Branch criada.',
-			'git.branch_deleted' => 'Branch excluída.',
-			'git.changes_stashed_ok' => 'Alterações salvas no stash.',
 			_ => null,
 		} ?? switch (path) {
+			'git.branch_deleted' => 'Branch excluída.',
+			'git.changes_stashed_ok' => 'Alterações salvas no stash.',
 			'git.stash_applied_ok' => 'Stash aplicado.',
 			'git.stash_popped_ok' => 'Stash aplicado e removido.',
 			'git.stash_dropped_ok' => 'Stash descartado.',
@@ -5167,10 +5171,10 @@ extension on TranslationsPtBr {
 			'settings.advanced' => 'Avançado',
 			'settings.integrations' => 'Integrações',
 			'settings.motion' => 'Motion',
-			'settings.data' => 'Data & Backup',
-			'settings.git_auth_title' => 'Entrar com {{provider}}',
 			_ => null,
 		} ?? switch (path) {
+			'settings.data' => 'Data & Backup',
+			'settings.git_auth_title' => 'Entrar com {{provider}}',
 			'settings.git_auth_copy_code' => 'Copiar código',
 			'settings.git_auth_copy_link' => 'Copy link',
 			'settings.git_auth_waiting' => 'Aguardando sua autorização…',
@@ -5681,10 +5685,10 @@ extension on TranslationsPtBr {
 			'versions.source_mise' => 'mise',
 			'versions.switch_to_archive' => 'Mudar para Godot Archive',
 			'versions.sort_version_latest' => 'Mais recente',
-			'versions.sort_version_oldest' => 'Mais antiga',
-			'versions.sort_version_recently_installed' => 'Instalada recentemente',
 			_ => null,
 		} ?? switch (path) {
+			'versions.sort_version_oldest' => 'Mais antiga',
+			'versions.sort_version_recently_installed' => 'Instalada recentemente',
 			'versions.sort_version_oldest_installed' => 'Instalada há mais tempo',
 			'versions.set_as_current' => 'Set as Current',
 			'versions.unset_current' => 'Unset Current',

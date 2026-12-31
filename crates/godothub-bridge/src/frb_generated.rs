@@ -919,6 +919,7 @@ fn wire__crate__api__projects__create_project_impl(
             let api_icon_path = <Option<String>>::sse_decode(&mut deserializer);
             let api_template_id = <Option<String>>::sse_decode(&mut deserializer);
             let api_category = <Option<String>>::sse_decode(&mut deserializer);
+            let api_renderer = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
                 transform_result_sse::<_, crate::api::error::CoreError>(
@@ -930,6 +931,7 @@ fn wire__crate__api__projects__create_project_impl(
                             api_icon_path,
                             api_template_id,
                             api_category,
+                            api_renderer,
                         )
                         .await?;
                         std::result::Result::Ok(output_ok)

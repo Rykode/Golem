@@ -993,6 +993,8 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get create_project_name_required => '请为项目命名。';
 	@override String get create_project_location_required => '请选择用于创建项目的文件夹。';
 	@override String get create_project_version_control => '版本控制';
+	@override String get create_project_renderer => 'Renderer';
+	@override String get create_project_renderer_template => 'Set by the template';
 	@override String get tag_manager_intro => '{{name}} 上的标签。点击标签可重命名。';
 	@override String get tag_new_label => '新标签';
 	@override String get asset_install_intro_project => '选择要将 {{title}} 安装到的项目。';
@@ -4170,6 +4172,8 @@ extension on TranslationsZhCn {
 			'common.create_project_name_required' => '请为项目命名。',
 			'common.create_project_location_required' => '请选择用于创建项目的文件夹。',
 			'common.create_project_version_control' => '版本控制',
+			'common.create_project_renderer' => 'Renderer',
+			'common.create_project_renderer_template' => 'Set by the template',
 			'common.tag_manager_intro' => '{{name}} 上的标签。点击标签可重命名。',
 			'common.tag_new_label' => '新标签',
 			'common.asset_install_intro_project' => '选择要将 {{title}} 安装到的项目。',
@@ -4535,10 +4539,10 @@ extension on TranslationsZhCn {
 			'git.pulled_ok' => '已拉取。',
 			'git.pushed_ok' => '已推送。',
 			'git.branch_created' => '分支已创建。',
-			'git.branch_deleted' => '分支已删除。',
-			'git.changes_stashed_ok' => '更改已贮藏。',
 			_ => null,
 		} ?? switch (path) {
+			'git.branch_deleted' => '分支已删除。',
+			'git.changes_stashed_ok' => '更改已贮藏。',
 			'git.stash_applied_ok' => '贮藏已应用。',
 			'git.stash_popped_ok' => '贮藏已弹出。',
 			'git.stash_dropped_ok' => '贮藏已丢弃。',
@@ -5049,10 +5053,10 @@ extension on TranslationsZhCn {
 			'settings.advanced' => '高级',
 			'settings.integrations' => '集成',
 			'settings.motion' => '动效',
-			'settings.data' => '数据与备份',
-			'settings.git_auth_title' => '使用 {{provider}} 登录',
 			_ => null,
 		} ?? switch (path) {
+			'settings.data' => '数据与备份',
+			'settings.git_auth_title' => '使用 {{provider}} 登录',
 			'settings.git_auth_copy_code' => '复制代码',
 			'settings.git_auth_copy_link' => '复制链接',
 			'settings.git_auth_waiting' => '等待你授权…',
@@ -5563,10 +5567,10 @@ extension on TranslationsZhCn {
 			'versions.source_mise' => 'mise',
 			'versions.switch_to_archive' => '切换到 Godot 发布存档',
 			'versions.sort_version_latest' => '最新版本',
-			'versions.sort_version_oldest' => '最早版本',
-			'versions.sort_version_recently_installed' => '最近安装',
 			_ => null,
 		} ?? switch (path) {
+			'versions.sort_version_oldest' => '最早版本',
+			'versions.sort_version_recently_installed' => '最近安装',
 			'versions.sort_version_oldest_installed' => '最早安装',
 			'versions.set_as_current' => '设为默认',
 			'versions.unset_current' => '取消默认',

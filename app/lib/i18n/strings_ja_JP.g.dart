@@ -994,6 +994,8 @@ class _Translations$common$ja_JP extends Translations$common$en_US {
 	@override String get create_project_name_required => 'プロジェクト名を入力してください。';
 	@override String get create_project_location_required => '作成先のフォルダを選んでください。';
 	@override String get create_project_version_control => 'バージョン管理';
+	@override String get create_project_renderer => 'Renderer';
+	@override String get create_project_renderer_template => 'Set by the template';
 	@override String get tag_manager_intro => '{{name}} のタグです。タグをクリックすると名前を変更できます。';
 	@override String get tag_new_label => '新しいタグ';
 	@override String get asset_install_intro_project => '{{title}} をインストールするプロジェクトを選んでください。';
@@ -4167,6 +4169,8 @@ extension on TranslationsJaJp {
 			'common.create_project_name_required' => 'プロジェクト名を入力してください。',
 			'common.create_project_location_required' => '作成先のフォルダを選んでください。',
 			'common.create_project_version_control' => 'バージョン管理',
+			'common.create_project_renderer' => 'Renderer',
+			'common.create_project_renderer_template' => 'Set by the template',
 			'common.tag_manager_intro' => '{{name}} のタグです。タグをクリックすると名前を変更できます。',
 			'common.tag_new_label' => '新しいタグ',
 			'common.asset_install_intro_project' => '{{title}} をインストールするプロジェクトを選んでください。',
@@ -4532,10 +4536,10 @@ extension on TranslationsJaJp {
 			'git.pulled_ok' => 'プルしました。',
 			'git.pushed_ok' => 'プッシュしました。',
 			'git.branch_created' => 'ブランチを作成しました。',
-			'git.branch_deleted' => 'ブランチを削除しました。',
-			'git.changes_stashed_ok' => '変更をスタッシュしました。',
 			_ => null,
 		} ?? switch (path) {
+			'git.branch_deleted' => 'ブランチを削除しました。',
+			'git.changes_stashed_ok' => '変更をスタッシュしました。',
 			'git.stash_applied_ok' => 'スタッシュを適用しました。',
 			'git.stash_popped_ok' => 'スタッシュを取り出しました。',
 			'git.stash_dropped_ok' => 'スタッシュを破棄しました。',
@@ -5046,10 +5050,10 @@ extension on TranslationsJaJp {
 			'settings.advanced' => '詳細設定',
 			'settings.integrations' => '連携',
 			'settings.motion' => 'アニメーション',
-			'settings.data' => 'データとバックアップ',
-			'settings.git_auth_title' => '{{provider}} でサインイン',
 			_ => null,
 		} ?? switch (path) {
+			'settings.data' => 'データとバックアップ',
+			'settings.git_auth_title' => '{{provider}} でサインイン',
 			'settings.git_auth_copy_code' => 'コードをコピー',
 			'settings.git_auth_copy_link' => 'リンクをコピー',
 			'settings.git_auth_waiting' => '認可の完了を待機中…',
@@ -5560,10 +5564,10 @@ extension on TranslationsJaJp {
 			'versions.source_mise' => 'mise',
 			'versions.switch_to_archive' => 'Godot アーカイブに切り替える',
 			'versions.sort_version_latest' => '新しい順',
-			'versions.sort_version_oldest' => '古い順',
-			'versions.sort_version_recently_installed' => 'インストールが新しい順',
 			_ => null,
 		} ?? switch (path) {
+			'versions.sort_version_oldest' => '古い順',
+			'versions.sort_version_recently_installed' => 'インストールが新しい順',
 			'versions.sort_version_oldest_installed' => 'インストールが古い順',
 			'versions.set_as_current' => '既定に設定',
 			'versions.unset_current' => '既定を解除',

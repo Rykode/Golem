@@ -927,6 +927,33 @@ fn sanitize_folder_name(name: &str) -> String {
     cleaned.trim().trim_end_matches(['.', ' ']).to_string()
 }
 
+/// The project.godot of a blank project. Renderers only exist from Godot 4 on.
+fn blank_project_godot(name_value: &str, godot_version: &str, renderer: Option<&str>) -> Result<String, String> {
+    let feature_tag = version_feature_tag(godot_version);
+    let chosen = match renderer {
+        None => None,
+        Some("forward_plus") => Some(("Forward Plus", "forward_plus")),
+        Some("mobile") => Some(("Mobile", "mobile")),
+        Some("gl_compatibility") => Some(("GL Compatibility", "gl_compatibility")),
+        Some(_) => return Err("Unknown rendering method".into()),
+    }
+    .filter(|_| !feature_tag.starts_with("3."));
+    let mut features = format!("\"{feature_tag}\"");
+    if let Some((feature, _)) = chosen {
+        features.push_str(&format!(", \"{feature}\""));
+    }
+    let mut text = format!(
+        "; Engine configuration file.\n\n[application]\n\nconfig/name={name_value}\nconfig/icon=\"res://icon.svg\"\nconfig/features=PackedStringArray({features})\n"
+    );
+    if let Some((_, method)) = chosen {
+        text.push_str(&format!("\n[rendering]\n\nrenderer/rendering_method=\"{method}\"\n"));
+        if method == "gl_compatibility" {
+            text.push_str("renderer/rendering_method.mobile=\"gl_compatibility\"\n");
+        }
+    }
+    Ok(text)
+}
+
 pub async fn create_project(
     app: AppHandle,
     name: String,
@@ -935,6 +962,7 @@ pub async fn create_project(
     icon_path: Option<String>,
     template_id: Option<String>,
     category: Option<String>,
+    renderer: Option<String>,
 ) -> Result<Project, String> {
     let settings = settings::read_settings(&app);
     let folder_name = apply_naming_convention(&name, &settings.directory_naming_convention);
@@ -950,6 +978,9 @@ pub async fn create_project(
         ));
     }
 
+    // Built before anything touches the disk, so a bad renderer leaves no folder behind.
+    let mut project_godot = blank_project_godot(&name_value, &godot_version, renderer.as_deref())?;
+
     if let Some(ref tid) = template_id {
         let template_src = crate::templates::template_dir(&app, tid);
         if !template_src.exists() {
@@ -960,12 +991,6 @@ pub async fn create_project(
     } else {
         fs::create_dir_all(&project_dir).map_err(|e| e.to_string())?;
     }
-
-    let feature_tag = version_feature_tag(&godot_version);
-    let mut project_godot = format!(
-        "; Engine configuration file.\n\n[application]\n\nconfig/name={}\nconfig/icon=\"res://icon.svg\"\nconfig/features=PackedStringArray(\"{}\")\n",
-        name_value, feature_tag
-    );
 
     if let Some(icon) = &icon_path {
         let src = PathBuf::from(icon);
@@ -3325,5 +3350,48 @@ mod crash_exit_tests {
         let mut run = tracked(TrackedHandle::Child(exiting(3)), true);
         assert_eq!(run.take_crash(), Some(("Game".to_string(), 3, false)));
         assert_eq!(run.take_crash(), None);
+    }
+}
+
+#[cfg(test)]
+mod renderer_tests {
+    use super::blank_project_godot;
+
+    fn text(tag: &str, renderer: Option<&str>) -> String {
+        blank_project_godot("\"Game\"", tag, renderer).unwrap()
+    }
+
+    const PLAIN: &str = "; Engine configuration file.\n\n[application]\n\nconfig/name=\"Game\"\nconfig/icon=\"res://icon.svg\"\n";
+
+    #[test]
+    fn forward_plus_and_mobile_record_the_method_and_the_feature() {
+        assert_eq!(
+            text("4.4", Some("forward_plus")),
+            format!("{PLAIN}config/features=PackedStringArray(\"4.4\", \"Forward Plus\")\n\n[rendering]\n\nrenderer/rendering_method=\"forward_plus\"\n")
+        );
+        assert_eq!(
+            text("4.4", Some("mobile")),
+            format!("{PLAIN}config/features=PackedStringArray(\"4.4\", \"Mobile\")\n\n[rendering]\n\nrenderer/rendering_method=\"mobile\"\n")
+        );
+    }
+
+    #[test]
+    fn compatibility_also_sets_the_mobile_override() {
+        assert_eq!(
+            text("4.4", Some("gl_compatibility")),
+            format!("{PLAIN}config/features=PackedStringArray(\"4.4\", \"GL Compatibility\")\n\n[rendering]\n\nrenderer/rendering_method=\"gl_compatibility\"\nrenderer/rendering_method.mobile=\"gl_compatibility\"\n")
+        );
+    }
+
+    #[test]
+    fn no_renderer_and_godot_3_keep_the_plain_file() {
+        let plain = |tag: &str| format!("{PLAIN}config/features=PackedStringArray(\"{tag}\")\n");
+        assert_eq!(text("4.4", None), plain("4.4"));
+        assert_eq!(text("3.6", Some("mobile")), plain("3.6"));
+    }
+
+    #[test]
+    fn unknown_renderers_are_refused() {
+        assert!(blank_project_godot("\"Game\"", "4.4", Some("vulkan\"\n[x]")).is_err());
     }
 }

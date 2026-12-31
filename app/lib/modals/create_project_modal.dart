@@ -25,6 +25,8 @@ import '../ui/feedback/toast.dart';
 import '../ui/reusables/labelled_field.dart';
 import '../ui/reusables/modal_kit.dart';
 import '../ui/reusables/path_field.dart';
+import '../ui/shell/disclosure.dart';
+import '../versions/version_logic.dart';
 import 'template_preview_modal.dart';
 
 const createProjectPlaceholders = [
@@ -51,6 +53,9 @@ const createProjectPlaceholders = [
 ];
 
 const _licenses = ['MIT', 'Apache-2.0', 'GPL-3.0', 'Unlicense'];
+
+/// Godot's `rendering_method` values and the names shown for them.
+const _renderers = {'forward_plus': 'Forward+', 'mobile': 'Mobile', 'gl_compatibility': 'Compatibility (OpenGL)'};
 
 const _iconPresetPath =
     'm2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0 0 22.5 18.75V5.25A2.25 2.25 0 0 0 20.25 3H3.75A2.25 2.25 0 0 0 1.5 5.25v13.5A2.25 2.25 0 0 0 3.75 21Zm16.5-13.5h.008v.008h-.008V7.5Z';
@@ -94,6 +99,7 @@ class _CreateProjectModalState extends ConsumerState<CreateProjectModal> {
   late final String _placeholder = widget.placeholder ?? createProjectPlaceholders[math.Random().nextInt(createProjectPlaceholders.length)];
   late String _version = widget.installedVersions.firstOrNull?.tag ?? '';
   late String? _templateId = widget.initialTemplateId;
+  String _renderer = 'forward_plus';
   String? _iconPath;
   String? _iconPreview;
   String? _category;
@@ -209,7 +215,8 @@ class _CreateProjectModalState extends ConsumerState<CreateProjectModal> {
       _error = null;
     });
     try {
-      final project = await ProjectsApi.create(name, location, _version, _iconPath, _templateId, _category);
+      final renderer = _hasRenderers && _templateId == null ? _renderer : null;
+      final project = await ProjectsApi.create(name, location, _version, _iconPath, _templateId, _category, renderer);
       if (_initGit) {
         if (mounted) setState(() => _initializingGit = true);
         try {
@@ -259,6 +266,12 @@ class _CreateProjectModalState extends ConsumerState<CreateProjectModal> {
       applyNamingConvention(_name.text.trim(), NamingConvention.parse(ref.read(settingsProvider).value?.directoryNamingConvention ?? ''));
 
   String get _locationText => ghNormalizePath(_location.text);
+
+  /// The three rendering methods arrived with Godot 4. A custom build's tag is only its name, so the version counts too.
+  bool get _hasRenderers {
+    final engine = widget.installedVersions.where((v) => v.tag == _version).firstOrNull;
+    return ![_version, engine?.version ?? ''].any((v) => minorGroup(v).startsWith('3.'));
+  }
 
   String get _targetPath {
     final dir = _locationText;
@@ -547,39 +560,74 @@ class _CreateProjectModalState extends ConsumerState<CreateProjectModal> {
           ),
         ]),
         _panel(theme, [
-          _section(
-            theme,
-            tr.godot_version_label,
-            [
-              for (final v in versions)
-                GhChoiceChip(
-                  label: (v.customName?.isNotEmpty ?? false) ? v.customName! : v.tag,
-                  active: _version == v.tag,
-                  tone: GhChoiceTone.mint,
-                  dotColor: theme.mint,
-                  onPressed: () => setState(() => _version = v.tag),
-                  trailing: v.isMono
-                      ? Container(
-                          padding: EdgeInsets.symmetric(horizontal: theme.space(1.5), vertical: theme.space(0.5)),
-                          decoration: BoxDecoration(
-                            color: theme.mint.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(theme.radiusMd),
-                            border: Border.all(color: theme.mint.withValues(alpha: 0.25)),
+          // One child of the panel, so a folded renderer row leaves no gap behind.
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _section(
+                theme,
+                tr.godot_version_label,
+                [
+                  for (final v in versions)
+                    GhChoiceChip(
+                      label: (v.customName?.isNotEmpty ?? false) ? v.customName! : v.tag,
+                      active: _version == v.tag,
+                      tone: GhChoiceTone.mint,
+                      dotColor: theme.mint,
+                      onPressed: () => setState(() => _version = v.tag),
+                      trailing: v.isMono
+                          ? Container(
+                              padding: EdgeInsets.symmetric(horizontal: theme.space(1.5), vertical: theme.space(0.5)),
+                              decoration: BoxDecoration(
+                                color: theme.mint.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(theme.radiusMd),
+                                border: Border.all(color: theme.mint.withValues(alpha: 0.25)),
+                              ),
+                              child: Text(
+                                'MONO',
+                                style: theme.text(
+                                  size: GhTextSize.x4s,
+                                  weight: GhWeight.bold,
+                                  color: theme.mintText,
+                                  letterSpacingEm: 0.05,
+                                ),
+                              ),
+                            )
+                          : null,
+                    ),
+                ],
+                after: versions.isEmpty
+                    ? Text(
+                        tr.no_engine_warning,
+                        style: theme.text(size: GhTextSize.xs, color: theme.amberText),
+                      )
+                    : null,
+              ),
+              GhDisclosure(
+                open: _hasRenderers,
+                child: Padding(
+                  padding: EdgeInsets.only(top: theme.space(4)),
+                  child: _section(
+                    theme,
+                    ghTr('create_project_renderer'),
+                    [
+                      for (final renderer in _renderers.entries)
+                        GhChoiceChip(
+                          label: renderer.value,
+                          active: _templateId == null && _renderer == renderer.key,
+                          onPressed: _templateId == null ? () => setState(() => _renderer = renderer.key) : null,
+                        ),
+                    ],
+                    after: _templateId == null
+                        ? null
+                        : Text(
+                            ghTr('create_project_renderer_template'),
+                            style: theme.text(size: GhTextSize.x2s, color: theme.muted),
                           ),
-                          child: Text(
-                            'MONO',
-                            style: theme.text(size: GhTextSize.x4s, weight: GhWeight.bold, color: theme.mintText, letterSpacingEm: 0.05),
-                          ),
-                        )
-                      : null,
+                  ),
                 ),
+              ),
             ],
-            after: versions.isEmpty
-                ? Text(
-                    tr.no_engine_warning,
-                    style: theme.text(size: GhTextSize.xs, color: theme.amberText),
-                  )
-                : null,
           ),
           if (_templates.isNotEmpty) _rule(theme),
           if (_templates.isNotEmpty)
@@ -621,7 +669,12 @@ class _CreateProjectModalState extends ConsumerState<CreateProjectModal> {
       if (_gitWarning != null)
         GhAlertBox(tone: GhAlertTone.amber, icon: GhIcons.alertTriangle, title: tr.git_init_warning_title, text: _gitWarning),
       if (_remoteError != null)
-        GhAlertBox(tone: GhAlertTone.danger, icon: GhIcons.alertTriangle, title: ghTr('settings:create_remote_failed_title'), text: _remoteError),
+        GhAlertBox(
+          tone: GhAlertTone.danger,
+          icon: GhIcons.alertTriangle,
+          title: ghTr('settings:create_remote_failed_title'),
+          text: _remoteError,
+        ),
       if (_remoteSuccess != null)
         GhAlertBox(tone: GhAlertTone.mint, icon: GhIcons.circleCheck, title: tr.remote_repo_created_title, text: _remoteSuccess),
     ],

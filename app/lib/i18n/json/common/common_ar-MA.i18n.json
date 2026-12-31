@@ -1376,6 +1376,8 @@
   "create_project_name_required": "Give the project a name.",
   "create_project_location_required": "Choose a folder to create it in.",
   "create_project_version_control": "Version control",
+  "create_project_renderer": "Renderer",
+  "create_project_renderer_template": "Set by the template",
   "tag_manager_intro": "Tags on {{name}}. Click a tag to rename it.",
   "tag_new_label": "New tag",
   "asset_install_intro_project": "Choose the project to install {{title}} into.",

@@ -564,6 +564,7 @@ void main() {
           String? iconPath,
           String? templateId,
           String? category,
+          String? renderer,
         }) async {
           created = {'name': name, 'location': location, 'version': godotVersion, 'category': category};
           return demo;
@@ -615,6 +616,7 @@ void main() {
           String? iconPath,
           String? templateId,
           String? category,
+          String? renderer,
         }) async {
           calls++;
           return demo;
@@ -655,6 +657,90 @@ void main() {
       expect(find.byType(CreateProjectModal), findsOneWidget);
     });
 
+    testWidgets('create project sends the chosen renderer, and none for Godot 3 or a template', (tester) async {
+      final sent = <String?>[];
+      const godot3 = InstalledGodotVersion(
+        tag: '3.6',
+        version: '3.6',
+        executablePath: 'C:/godot/3.6.exe',
+        isMono: false,
+        installedAt: '',
+        supportsConsole: true,
+      );
+      // A custom build's tag says nothing about its engine; its version does.
+      const custom3 = InstalledGodotVersion(
+        tag: 'custom-old-fork',
+        version: '3.6.stable.custom_build',
+        executablePath: 'C:/godot/fork.exe',
+        isMono: false,
+        installedAt: '',
+        supportsConsole: true,
+      );
+      const template = ProjectTemplate(
+        id: 't1',
+        name: 'Platformer',
+        description: '',
+        godotVersion: '4.3',
+        createdAt: '',
+        path: 'C:/t/t1',
+        keepName: false,
+      );
+      rust
+        ..on('crateApiTemplatesListTemplates', () async => <ProjectTemplate>[template])
+        ..on('crateApiGitGitIsAvailable', () async => true)
+        ..on('crateApiGitAuthGetGitAuthState', () async => const GitAuthState(pats: []))
+        ..on('crateApiProjectsCreateProject', ({
+          required String name,
+          required String location,
+          required String godotVersion,
+          String? iconPath,
+          String? templateId,
+          String? category,
+          String? renderer,
+        }) async {
+          sent.add(renderer);
+          return demo;
+        });
+      await openModal(
+        tester,
+        (close) => CreateProjectModal(
+          installedVersions: const [engine, godot3, custom3],
+          defaultLocation: games.path,
+          onClose: close,
+          onCreated: () {},
+        ),
+      );
+      Future<void> tap(String label) async {
+        await tester.ensureVisible(find.text(label));
+        await tester.pump();
+        await tester.tap(find.text(label));
+        await settle(tester);
+      }
+
+      await tester.enterText(find.byType(TextField).first, 'Space Game');
+      await settle(tester, 2);
+      final create = ghTr('create_project_btn');
+      final note = ghTr('create_project_renderer_template');
+      expect(find.text(note), findsNothing);
+      await tap(create);
+      await tap('Compatibility (OpenGL)');
+      await tap(create);
+      await tap('Mobile');
+      await tap(create);
+      await tap('Platformer');
+      expect(find.text(note), findsOneWidget);
+      await tap('Forward+');
+      await tap(create);
+      await tap(ghTr('blank_template'));
+      await tap('3.6');
+      expect(find.text('Forward+').hitTestable(), findsNothing);
+      await tap(create);
+      await tap('custom-old-fork');
+      expect(find.text('Forward+').hitTestable(), findsNothing);
+      await tap(create);
+      expect(sent, ['forward_plus', 'gl_compatibility', 'mobile', null, null, null]);
+    });
+
     testWidgets('create project location accepts a typed path, flags a bad one and still browses', (tester) async {
       final created = <String>[];
       final other = Directory('${games.path}${Platform.pathSeparator}picked')..createSync();
@@ -670,6 +756,7 @@ void main() {
           String? iconPath,
           String? templateId,
           String? category,
+          String? renderer,
         }) async {
           created.add(location);
           return demo;
@@ -721,6 +808,7 @@ void main() {
             String? iconPath,
             String? templateId,
             String? category,
+            String? renderer,
           }) async => demo,
         )
         ..on(

@@ -26,6 +26,7 @@ Future<Project> createProject({
   String? iconPath,
   String? templateId,
   String? category,
+  String? renderer,
 }) => RustLib.instance.api.crateApiProjectsCreateProject(
   name: name,
   location: location,
@@ -33,6 +34,7 @@ Future<Project> createProject({
   iconPath: iconPath,
   templateId: templateId,
   category: category,
+  renderer: renderer,
 );
 
 Future<Project> duplicateProject({
