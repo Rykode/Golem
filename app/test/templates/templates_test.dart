@@ -24,7 +24,7 @@ import '../ui/i18n_setup.dart';
 
 late FakeRustApi rust;
 
-ProjectTemplate template(String id, String name, {String description = '', String createdAt = '2026-01-01T00:00:00Z'}) => ProjectTemplate(
+ProjectTemplate template(String id, String name, {String description = '', String createdAt = '2026-01-01T00:00:00Z', String? sourcePath}) => ProjectTemplate(
   id: id,
   name: name,
   description: description,
@@ -32,12 +32,13 @@ ProjectTemplate template(String id, String name, {String description = '', Strin
   createdAt: createdAt,
   path: 'C:/templates/$id',
   keepName: false,
+  sourcePath: sourcePath,
 );
 
 class TemplatesBackend {
   List<ProjectTemplate> list = [
     template('b', 'Platformer', description: 'Jump and run', createdAt: '2026-03-01T00:00:00Z'),
-    template('a', 'Arena', createdAt: '2026-02-01T00:00:00Z'),
+    template('a', 'Arena', createdAt: '2026-02-01T00:00:00Z', sourcePath: 'D:/Templates/Arena'),
   ];
   List<TemplateFileEntry> preview = [
     TemplateFileEntry(path: 'scenes/', isDir: true, size: BigInt.zero),
@@ -54,6 +55,7 @@ class TemplatesBackend {
         return list;
       })
       ..on('crateApiTemplatesDeleteTemplate', ({required String templateId}) async => calls.add('delete:$templateId'))
+      ..on('crateApiTemplatesDeleteTemplateAndFolder', ({required String templateId}) async => calls.add('delete-folder:$templateId'))
       ..on('crateApiTemplatesGetTemplatePreview', ({required String templateId}) async {
         calls.add('preview:$templateId');
         return preview;
@@ -245,20 +247,42 @@ void main() {
     expect(tester.widget<AnimatedOpacity>(opacity).opacity, 1);
   });
 
-  testWidgets('deletes a template after confirming', (tester) async {
+  testWidgets('removes a template after confirming and keeps its folder', (tester) async {
+    final backend = TemplatesBackend()..install(rust);
+    await base.pumpHost(tester, body: const TemplatesView());
+    await base.settle(tester);
+    await tester.tap(find.bySemanticsLabel(ghTr('remove_template', args: {'name': 'Arena'})));
+    await base.settle(tester, 4);
+    expect(find.byType(GhConfirmDialog), findsOneWidget);
+    expect(find.textContaining('template folder is kept', findRichText: true), findsOneWidget);
+    await tester.tap(find.text(ghTr('remove')).last);
+    await base.settle(tester, 4);
+    expect(backend.calls, contains('delete:a'));
+    expect(backend.calls, isNot(contains('delete-folder:a')));
+    expect(find.text('Arena'), findsNothing);
+    expect(find.text('Platformer'), findsOneWidget);
+  });
+
+  testWidgets('deletes a template and its folder after confirming', (tester) async {
     final backend = TemplatesBackend()..install(rust);
     await base.pumpHost(tester, body: const TemplatesView());
     await base.settle(tester);
     await tester.tap(find.bySemanticsLabel(ghTr('delete_template', args: {'name': 'Arena'})));
     await base.settle(tester, 4);
-    expect(find.byType(GhConfirmDialog), findsOneWidget);
-    expect(find.textContaining('Arena', findRichText: true), findsWidgets);
-    expect(find.textContaining('template folder is kept', findRichText: true), findsOneWidget);
+    expect(find.textContaining('system trash', findRichText: true), findsOneWidget);
     await tester.tap(find.text(ghTr('delete')).last);
     await base.settle(tester, 4);
-    expect(backend.calls, contains('delete:a'));
+    expect(backend.calls, contains('delete-folder:a'));
+    expect(backend.calls, isNot(contains('delete:a')));
     expect(find.text('Arena'), findsNothing);
-    expect(find.text('Platformer'), findsOneWidget);
+  });
+
+  testWidgets('a template without a folder of its own can only be removed', (tester) async {
+    TemplatesBackend().install(rust);
+    await base.pumpHost(tester, body: const TemplatesView());
+    await base.settle(tester);
+    expect(find.bySemanticsLabel(ghTr('remove_template', args: {'name': 'Platformer'})), findsOneWidget);
+    expect(find.bySemanticsLabel(ghTr('delete_template', args: {'name': 'Platformer'})), findsNothing);
   });
 
   testWidgets('sync signal registers a tray task and reloads, refresh signal reloads', (tester) async {

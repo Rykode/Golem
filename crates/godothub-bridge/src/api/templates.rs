@@ -20,6 +20,11 @@ pub async fn delete_template(template_id: String) -> Result<(), CoreError> {
     godothub_core::templates::delete_template(app, template_id).await.map_err(CoreError::from)
 }
 
+pub async fn delete_template_and_folder(template_id: String) -> Result<(), CoreError> {
+    let app = app()?;
+    godothub_core::templates::delete_template_and_folder(app, template_id).await.map_err(CoreError::from)
+}
+
 pub async fn sync_templates_with_scan_dir() -> Result<TemplateSyncResult, CoreError> {
     let app = app()?;
     godothub_core::templates::sync_templates_with_scan_dir(app).await.map_err(CoreError::from)

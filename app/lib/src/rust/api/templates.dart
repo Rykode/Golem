@@ -28,6 +28,11 @@ Future<void> deleteTemplate({required String templateId}) => RustLib
     .api
     .crateApiTemplatesDeleteTemplate(templateId: templateId);
 
+Future<void> deleteTemplateAndFolder({required String templateId}) => RustLib
+    .instance
+    .api
+    .crateApiTemplatesDeleteTemplateAndFolder(templateId: templateId);
+
 Future<TemplateSyncResult> syncTemplatesWithScanDir() =>
     RustLib.instance.api.crateApiTemplatesSyncTemplatesWithScanDir();
 
