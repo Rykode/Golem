@@ -294,6 +294,43 @@ fn closed_by_kind(todo: &ProjectTodo) -> Option<&str> {
     todo.closed_by.as_ref().map(|c| c.kind.as_str())
 }
 
+/// Points a to-do at its reworded comment, so what was added to it stays. Only when a file and tag
+/// have exactly one comment gone and exactly one new one.
+fn rebind_reworded(todos: &mut [ProjectTodo], found: &[Option<FoundComment>], counts: &mut CommentScanCounts) {
+    let place = |key: &str| key.split('\u{1f}').take(2).collect::<Vec<_>>().join("\u{1f}");
+    let present: std::collections::HashSet<&str> = found.iter().flatten().map(|c| c.key.as_str()).collect();
+    let linked: std::collections::HashSet<String> =
+        todos.iter().filter_map(|t| is_comment_todo(t).map(|s| s.key.clone())).collect();
+    let mut gone: HashMap<String, Vec<usize>> = HashMap::new();
+    for (index, todo) in todos.iter().enumerate() {
+        if let Some(source) = is_comment_todo(todo) {
+            if todo.status != TodoStatus::Done && !present.contains(source.key.as_str()) {
+                gone.entry(place(&source.key)).or_default().push(index);
+            }
+        }
+    }
+    let mut new: HashMap<String, Vec<&FoundComment>> = HashMap::new();
+    for comment in found.iter().flatten().filter(|c| !linked.contains(&c.key)) {
+        new.entry(place(&comment.key)).or_default().push(comment);
+    }
+    for (at, old) in gone {
+        let (&[index], Some([comment])) = (old.as_slice(), new.get(&at).map(Vec::as_slice)) else {
+            continue;
+        };
+        let todo = &mut todos[index];
+        let Some(source) = todo.source.as_mut() else {
+            continue;
+        };
+        // A title nobody edited follows the comment.
+        let old_text = source.key.split('\u{1f}').nth(2).unwrap_or_default();
+        if normalized(&todo.title) == old_text {
+            todo.title = comment_title(comment);
+        }
+        source.key = comment.key.clone();
+        counts.updated += 1;
+    }
+}
+
 pub(crate) fn apply_comment_scan(
     todos: &mut Vec<ProjectTodo>,
     found: Vec<FoundComment>,
@@ -316,6 +353,8 @@ pub(crate) fn apply_comment_scan_with(
             by_key.entry(comment.key.clone()).or_insert(index);
         }
     }
+
+    rebind_reworded(todos, &remaining, &mut counts);
 
     for todo in todos.iter_mut() {
         let Some(key) = is_comment_todo(todo).map(|s| s.key.clone()) else {
@@ -915,5 +954,25 @@ mod tests {
         assert_eq!(editor_args("rider64", file, Some(7)), vec![OsString::from("--line"), OsString::from("7"), OsString::from("player.gd")]);
         assert_eq!(editor_args("notepad", file, Some(7)), vec![OsString::from("player.gd")]);
         assert_eq!(editor_args("code", file, None), vec![OsString::from("player.gd")]);
+    }
+}
+
+#[cfg(test)]
+mod reword_tests {
+    use super::*;
+
+    #[test]
+    fn rewording_a_comment_keeps_the_todo() {
+        let mut todos = Vec::new();
+        apply_comment_scan(&mut todos, comments_in_text("res://a.gd", "# TODO fix jump\n"), "t1");
+        todos[0].due_date = Some("2027-01-01".into());
+        let id = todos[0].id.clone();
+        apply_comment_scan(&mut todos, comments_in_text("res://a.gd", "# TODO fix the jump height\n"), "t2");
+
+        assert_eq!(todos.len(), 1, "a second to-do was imported");
+        assert_eq!(todos[0].id, id);
+        assert_eq!(todos[0].title, "fix the jump height");
+        assert_eq!(todos[0].due_date.as_deref(), Some("2027-01-01"));
+        assert!(todos[0].status == TodoStatus::Todo);
     }
 }

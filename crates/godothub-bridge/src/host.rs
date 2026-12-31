@@ -62,15 +62,19 @@ pub fn start(paths: Paths, single_instance: bool) -> Result<(), CoreError> {
     }
     let host = Arc::new(FlutterHost);
     let app = APP.get_or_init(|| AppHandle::new(paths, host.clone(), host));
-    godothub_core::startup::initialize(app);
+    // Claimed before startup touches any data, so a second launch never does.
     if single_instance {
         let events = app.clone();
-        if let Err(error) = godothub_core::single_instance::listen_for_other_instances(move |args| {
+        let args: Vec<String> = std::env::args().collect();
+        match godothub_core::single_instance::claim_instance(&args, move |args| {
             let _ = events.emit("app:second-instance", args);
         }) {
-            eprintln!("single instance listener unavailable: {error}");
+            Ok(godothub_core::single_instance::Claim::Forwarded) => std::process::exit(0),
+            Ok(godothub_core::single_instance::Claim::Primary) => {}
+            Err(error) => eprintln!("single instance listener unavailable: {error}"),
         }
     }
+    godothub_core::startup::initialize(app);
     godothub_core::runtime::spawn(godothub_core::startup::background_tasks(app.clone()));
     Ok(())
 }

@@ -10,7 +10,6 @@ const LAB = process.env.GODOTHUB_BENCH_LAB || path.join(APP, 'build', 'bench_lab
 const PLATFORM = { win32: 'windows', linux: 'linux', darwin: 'macos' }[process.platform]
 const RESULTS = path.join(LAB, 'results', PLATFORM)
 const PROJECT_COUNT = 120
-const SECRETS = new Set(['git-credentials', 'git_auth.json'])
 const APP_NAMES = ['godothub', 'GodotHub']
 
 if (!PLATFORM) throw new Error(`unsupported platform ${process.platform}`)
@@ -118,7 +117,15 @@ function assertNotRunning() {
 
 function copyProfile(from, to) {
   fs.rmSync(to, { recursive: true, force: true })
-  fs.cpSync(from, to, { recursive: true, filter: (src) => !SECRETS.has(path.basename(src)) })
+  // A copy that fails part way, or cannot be scrubbed, is removed: it may hold credentials.
+  try {
+    fs.cpSync(from, to, { recursive: true })
+    const r = spawnSync(process.execPath, [path.join(HERE, 'scrub_secrets.mjs'), to], { stdio: 'inherit' })
+    if (r.status !== 0) throw new Error(`could not remove credentials from ${to}`)
+  } catch (e) {
+    fs.rmSync(to, { recursive: true, force: true })
+    throw e
+  }
 }
 
 function syntheticProfile(dir) {
@@ -209,14 +216,23 @@ function datasets(opts) {
 
 function freshData(label) {
   const dir = path.join(LAB, 'work', label)
-  fs.rmSync(dir, { recursive: true, force: true })
-  fs.cpSync(path.join(LAB, label), dir, { recursive: true })
+  copyProfile(path.join(LAB, label), dir)
   return dir
+}
+
+// A normal build has the same path but ignores GODOTHUB_BENCH_DATA and opens your real library.
+function assertBenchBuild(exe) {
+  if (!fs.existsSync(exe)) throw new Error(`benchmark build not found at ${exe}; run "build" first`)
+  const dir = path.dirname(exe)
+  const code = { windows: path.join(dir, 'data', 'app.so'), linux: path.join(dir, 'lib', 'libapp.so'), macos: path.join(dir, '..', 'Frameworks', 'App.framework', 'App') }[PLATFORM]
+  if (!fs.existsSync(code) || !fs.readFileSync(code).includes('GODOTHUB-TEST-SWITCH:GODOTHUB_BENCH')) {
+    throw new Error(`${exe} is not a benchmark build; run "build" first`)
+  }
 }
 
 function launchFlutter(label, task) {
   const exe = flutterExe()
-  if (!fs.existsSync(exe)) throw new Error(`benchmark build not found at ${exe}; run "build" first`)
+  assertBenchBuild(exe)
   const data = freshData(label)
   const out = path.join(LAB, 'work', `${label}-${task}.json`)
   fs.rmSync(out, { force: true })
@@ -431,7 +447,7 @@ async function timeToWindow(exe, args, env, timeoutMs = 60000) {
 async function flutterWindow(label, runs) {
   if (!hasWindowTool()) { log('xdotool or wmctrl not found, skipping the first window timing (X11 session needed)'); return }
   const exe = flutterExe()
-  if (!fs.existsSync(exe)) throw new Error(`benchmark build not found at ${exe}; run "build" first`)
+  assertBenchBuild(exe)
   const results = []
   for (let i = 0; i < runs; i++) {
     assertNotRunning()

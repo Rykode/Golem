@@ -66,6 +66,38 @@
     {
       "category": "improve",
       "text": "A pasted gist is treated as untrusted, and pushing no longer overwrites a newer cloud backup"
+    },
+    {
+      "category": "add",
+      "text": "Stopping a running editor asks first"
+    },
+    {
+      "category": "improve",
+      "text": "Launching the app a second time forwards to the one already open, and the app stays running while downloads or exports finish"
+    },
+    {
+      "category": "improve",
+      "text": "Resetting the app keeps your installed Godot versions, and deleting a workspace keeps a copy of its data"
+    },
+    {
+      "category": "fix",
+      "text": "A damaged project or category entry no longer loses the rest of your list"
+    },
+    {
+      "category": "fix",
+      "text": "A failed clone leaves no folder behind, and Git commands that stop responding now give up"
+    },
+    {
+      "category": "fix",
+      "text": "Git sign-in, merge commit details, worktree checks and dropping a stash behave correctly"
+    },
+    {
+      "category": "fix",
+      "text": "Scene merges keep resources in order and merge renamed roots and node settings"
+    },
+    {
+      "category": "fix",
+      "text": "A failed export restores the previous files"
     }
   ],
   "known_issues": [],

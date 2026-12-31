@@ -1815,6 +1815,7 @@ class _Translations$git$vi_VN extends Translations$git$en_US {
 	@override String get delete_branch_desc => 'The branch is removed from this repository. Commits that exist only on this branch can be lost.';
 	@override String get drop_stash_title => 'Drop {{stash}}?';
 	@override String get drop_stash_desc => 'The stashed changes are deleted and cannot be brought back.';
+	@override String get stash_list_changed => 'Danh sách stash đã thay đổi nên chưa xóa gì cả. Hãy kiểm tra danh sách và thử lại.';
 	@override String get discard_all_confirm_title => 'Discard all changes?';
 	@override String get discard_all_confirm_desc => 'Your uncommitted changes are put in a stash first, so you can bring them back from the Branches tab.';
 	@override String get sync_no_remote => 'Add a remote to sync this repository.';
@@ -4963,6 +4964,7 @@ extension on TranslationsViVn {
 			'git.delete_branch_desc' => 'The branch is removed from this repository. Commits that exist only on this branch can be lost.',
 			'git.drop_stash_title' => 'Drop {{stash}}?',
 			'git.drop_stash_desc' => 'The stashed changes are deleted and cannot be brought back.',
+			'git.stash_list_changed' => 'Danh sách stash đã thay đổi nên chưa xóa gì cả. Hãy kiểm tra danh sách và thử lại.',
 			'git.discard_all_confirm_title' => 'Discard all changes?',
 			'git.discard_all_confirm_desc' => 'Your uncommitted changes are put in a stash first, so you can bring them back from the Branches tab.',
 			'git.sync_no_remote' => 'Add a remote to sync this repository.',
@@ -5054,9 +5056,9 @@ extension on TranslationsViVn {
 			'settings.screen_reader_label' => 'Thông báo trình đọc màn hình',
 			'settings.advanced' => 'Nâng cao',
 			'settings.integrations' => 'Tích hợp',
-			'settings.motion' => 'Motion',
 			_ => null,
 		} ?? switch (path) {
+			'settings.motion' => 'Motion',
 			'settings.data' => 'Data & Backup',
 			'settings.git_auth_title' => 'Đăng nhập bằng {{provider}}',
 			'settings.git_auth_copy_code' => 'Sao chép mã',
@@ -5568,9 +5570,9 @@ extension on TranslationsViVn {
 			'versions.source_archive' => 'Godot Archive',
 			'versions.source_mise' => 'mise',
 			'versions.switch_to_archive' => 'Chuyển sang Godot Archive',
-			'versions.sort_version_latest' => 'Latest',
 			_ => null,
 		} ?? switch (path) {
+			'versions.sort_version_latest' => 'Latest',
 			'versions.sort_version_oldest' => 'Oldest',
 			'versions.sort_version_recently_installed' => 'Recently Installed',
 			'versions.sort_version_oldest_installed' => 'Oldest Installed',

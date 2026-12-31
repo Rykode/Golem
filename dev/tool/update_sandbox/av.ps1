@@ -1,5 +1,8 @@
 param([string]$Lab = 'C:\lab')
 
+# Installs, uninstalls and deletes the GodotHub data folder, so it must never run on a real computer.
+if ([Environment]::UserName -ne 'WDAGUtilityAccount') { throw 'Runs only inside Windows Sandbox. Start it with start.ps1.' }
+
 $ErrorActionPreference = 'Continue'
 $results = Join-Path $Lab 'results'
 New-Item -ItemType Directory -Force -Path $results | Out-Null

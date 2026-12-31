@@ -35,7 +35,7 @@ fn tmp_path(path: &Path) -> PathBuf {
         .file_name()
         .map(|n| n.to_string_lossy().to_string())
         .unwrap_or_default();
-    path.with_file_name(format!(".{name}.tmp"))
+    path.with_file_name(format!(".{name}.{}.tmp", std::process::id()))
 }
 
 pub fn read_json_with_backup<T: DeserializeOwned + Default>(path: &Path) -> T {
@@ -335,6 +335,22 @@ fn file_lock(path: &Path) -> Arc<Mutex<()>> {
         .clone()
 }
 
+/// Holds `<name>.lock` so another process (the command line beside the app) waits its turn.
+/// Project folders get no lock file: only the app writes there, and it would show up in Git.
+fn process_lock(path: &Path) -> AppResult<Option<File>> {
+    if path.parent().and_then(Path::file_name).is_some_and(|n| n == crate::project_metadata::METADATA_DIR) {
+        return Ok(None);
+    }
+    let file = fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(sibling(path, ".lock"))?;
+    // A file system without locking still saves, as before.
+    let _ = file.lock();
+    Ok(Some(file))
+}
+
 /// Serializes read-modify-write on a single store so concurrent writers (UI,
 /// watcher, session-settle thread) cannot lose each other's updates. The current
 /// value is read from disk under the lock, mutated, and written back atomically.
@@ -345,6 +361,7 @@ where
 {
     let lock = file_lock(path);
     let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
+    let _other_processes = process_lock(path)?;
     ensure_readable(path)?;
     let loaded = load_json::<T>(path);
     // Neither the file nor its backup fits the type, so nothing usable is lost: keep the bytes
@@ -523,5 +540,36 @@ mod tests {
         let loaded = load_json::<Counter>(&path);
         assert_eq!(loaded.status, LoadStatus::Ok);
         assert_eq!(loaded.value.n, 0);
+    }
+}
+
+#[cfg(test)]
+mod process_lock_tests {
+    use super::*;
+
+    #[derive(Serialize, serde::Deserialize, Default)]
+    struct Store {
+        #[serde(default)]
+        schema_version: u32,
+    }
+    impl Versioned for Store {
+        const VERSION: u32 = 1;
+    }
+
+    #[test]
+    fn an_update_waits_for_the_lock_another_process_holds() {
+        let dir = std::env::temp_dir().join(format!("godothub-lock-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("store.json");
+        let other = fs::OpenOptions::new().create(true).truncate(false).write(true).open(dir.join("store.json.lock")).unwrap();
+        other.lock().unwrap();
+        let target = path.clone();
+        let writer = std::thread::spawn(move || update_json::<Store, _>(&target, |_| {}).map(|_| ()));
+        std::thread::sleep(std::time::Duration::from_millis(400));
+        let finished_early = writer.is_finished();
+        other.unlock().unwrap();
+        writer.join().unwrap().unwrap();
+        assert!(!finished_early, "the update did not wait");
+        let _ = fs::remove_dir_all(dir);
     }
 }

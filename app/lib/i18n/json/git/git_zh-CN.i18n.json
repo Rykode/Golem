@@ -463,6 +463,7 @@
   "delete_branch_desc": "此分支将从当前仓库中移除。仅存在于此分支的提交可能会丢失。",
   "drop_stash_title": "丢弃 {{stash}}？",
   "drop_stash_desc": "贮藏中的更改将被删除，且无法恢复。",
+  "stash_list_changed": "贮藏列表已发生变化，因此未删除任何内容。请检查列表后重试。",
   "discard_all_confirm_title": "丢弃所有更改？",
   "discard_all_confirm_desc": "未提交的更改会先贮藏，你可以在「分支」选项卡中恢复它们。",
   "sync_no_remote": "请添加远程仓库以同步此仓库。",

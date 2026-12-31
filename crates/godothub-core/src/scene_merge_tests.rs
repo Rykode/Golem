@@ -411,3 +411,103 @@ fn ids_are_made_unique() {
     assert_eq!(fresh_id(&used, "2"), "3");
     assert_eq!(fresh_id(&used, "a"), "a_2");
 }
+
+/// Every `SubResource` a sub resource refers to must be defined above it: Godot's loader reads them in order.
+fn assert_defined_before_use(d: &GodotDoc) {
+    let mut defined = HashSet::new();
+    for s in &d.sub_resources {
+        for (_, v) in &s.props {
+            rewrite_refs(v, &mut |is_ext, id| {
+                assert!(is_ext || defined.contains(id), "{} uses {id} before it is defined", s.id);
+                None
+            });
+        }
+        defined.insert(s.id.clone());
+    }
+}
+
+#[test]
+fn a_new_sub_resource_chain_used_by_an_existing_one_is_written_before_it() {
+    let base = "[gd_resource type=\"AnimationLibrary\" load_steps=2 format=3]
+
+[sub_resource type=\"Animation\" id=\"Animation_lib\"]
+next = null
+
+[resource]
+_data = SubResource(\"Animation_lib\")
+";
+    let theirs = edit(base, "next = null", "next = SubResource(\"Animation_a\")");
+    let theirs = edit(
+        &theirs,
+        "[sub_resource type=\"Animation\" id=\"Animation_lib\"]",
+        "[sub_resource type=\"Curve\" id=\"Curve_b\"]\nwidth = 2\n\n[sub_resource type=\"Animation\" id=\"Animation_a\"]\ncurve = SubResource(\"Curve_b\")\n\n[sub_resource type=\"Animation\" id=\"Animation_lib\"]",
+    );
+    let d = apply(base, base, &theirs, &[]).unwrap();
+    assert_eq!(d.sub_resources.len(), 3);
+    assert_defined_before_use(&d);
+}
+
+#[test]
+fn a_header_attribute_added_by_theirs_is_merged() {
+    let theirs = edit(BASE, "[node name=\"Enemy\" type=\"Node2D\" parent=\".\"]", "[node name=\"Enemy\" type=\"Node2D\" parent=\".\" index=\"1\"]");
+    let ours = edit(BASE, "health = 3", "health = 5");
+    let text = apply_texts(Some(BASE), &ours, &theirs, &[]).unwrap();
+    assert!(text.contains("parent=\".\" index=\"1\"]"), "{text}");
+    assert!(text.contains("health = 5"), "{text}");
+}
+
+#[test]
+fn a_header_attribute_changed_differently_is_a_conflict_that_can_take_theirs() {
+    let at = |i: &str| edit(BASE, "[node name=\"Enemy\" type=\"Node2D\" parent=\".\"]", &format!("[node name=\"Enemy\" type=\"Node2D\" parent=\".\" index=\"{i}\"]"));
+    let (base, ours, theirs) = (at("1"), at("2"), at("3"));
+    let (m, _) = merged(&base, &ours, &theirs);
+    assert_eq!(m.conflicts.len(), 1, "{m:?}");
+    assert_eq!(m.conflicts[0].key.as_deref(), Some("@index"));
+    let text = apply_texts(Some(&base), &ours, &theirs, &[res("Enemy", Some("@index"), MergeChoice::Theirs, None)]).unwrap();
+    assert!(text.contains("index=\"3\"]"), "{text}");
+}
+
+#[test]
+fn a_node_added_inside_an_instanced_scene_does_not_block_the_merge() {
+    let inside = "[node name=\"Slime\" parent=\".\" instance=ExtResource(\"2_bbb\")]\n\n[node name=\"Hat\" type=\"Sprite2D\" parent=\"Slime/Body\"]\n\n[connection";
+    let base = edit(BASE, "[connection", inside);
+    let ours = edit(&base, "health = 3", "health = 5");
+    let theirs = edit(&base, "scale = Vector2(1, 1)", "scale = Vector2(2, 2)");
+    let d = apply(&base, &ours, &theirs, &[]).unwrap();
+    assert_eq!(prop(&d, "Enemy", "health"), Some("5"));
+    assert_eq!(prop(&d, "Player/Sprite", "scale"), Some("Vector2(2, 2)"));
+}
+
+#[test]
+fn a_root_renamed_by_theirs_is_renamed() {
+    let theirs = edit(BASE, "[node name=\"Level\"", "[node name=\"World\"");
+    let ours = edit(BASE, "health = 3", "health = 5");
+    let d = apply(BASE, &ours, &theirs, &[]).unwrap();
+    assert_eq!(d.nodes[0].name, "World");
+}
+
+#[test]
+fn materials_added_on_both_sides_with_different_shaders_stay_apart() {
+    let add = |n: &str, code: &str, after: &str| {
+        let t = edit(BASE, "[node name=\"Level\"", &format!("[sub_resource type=\"Shader\" id=\"Shader_{n}\"]\ncode = \"{code}\"\n\n[sub_resource type=\"ShaderMaterial\" id=\"Mat_{n}\"]\nshader = SubResource(\"Shader_{n}\")\n\n[node name=\"Level\""));
+        edit(&t, after, &format!("{after}\nmaterial = SubResource(\"Mat_{n}\")"))
+    };
+    let ours = add("o", "ours", "health = 3");
+    let theirs = add("t", "theirs", "scale = Vector2(1, 1)");
+    let d = apply(BASE, &ours, &theirs, &[]).unwrap();
+    let get = |id: &str, key: &str| {
+        let s = d.sub_resources.iter().find(|s| s.id == id).unwrap();
+        s.props.iter().find(|(k, _)| k == key).unwrap().1.clone()
+    };
+    let mat = prop(&d, "Player/Sprite", "material").unwrap().trim_start_matches("SubResource(\"").trim_end_matches("\")").to_string();
+    let shader = get(&mat, "shader").trim_start_matches("SubResource(\"").trim_end_matches("\")").to_string();
+    assert_eq!(get(&shader, "code"), "\"theirs\"");
+}
+
+#[test]
+fn a_node_under_a_parent_that_one_side_deleted_is_still_refused() {
+    let hat = "[node name=\"Hat\" type=\"Node2D\" parent=\"Enemy\"]\n\n[connection";
+    let ours = edit(BASE, ENEMY, "");
+    let theirs = edit(BASE, "[connection", hat);
+    assert!(apply_texts(Some(BASE), &ours, &theirs, &[]).is_err());
+}

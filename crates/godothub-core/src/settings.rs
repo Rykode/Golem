@@ -89,7 +89,45 @@ pub fn update_settings(app: AppHandle, mut settings: AppSettings) -> Result<AppS
 pub async fn reset_app_data(app: AppHandle) -> Result<(), String> {
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
     if dir.exists() {
-        std::fs::remove_dir_all(&dir).map_err(|e| e.to_string())?;
+        let keep = installed_godot_paths(&app, &dir);
+        remove_all_except(&dir, &keep).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+/// What a reset leaves alone in the data folder: the installed engines and the list of them.
+fn installed_godot_paths(app: &AppHandle, data: &Path) -> Vec<std::path::PathBuf> {
+    let mut keep: Vec<_> = ["godot-versions", "godot-versions.json", "godot-versions.json.bak"]
+        .iter()
+        .map(|name| data.join(name))
+        .collect();
+    // A download folder chosen inside the data folder is kept from its top level down.
+    for version in crate::godot_versions::read_registry(app) {
+        if let Ok(rest) = Path::new(&version.executable_path).strip_prefix(data) {
+            if let Some(first) = rest.components().next() {
+                keep.push(data.join(first));
+            }
+        }
+    }
+    keep
+}
+
+fn remove_all_except(dir: &Path, keep: &[std::path::PathBuf]) -> std::io::Result<()> {
+    for entry in std::fs::read_dir(dir)? {
+        let entry = entry?;
+        let path = entry.path();
+        if keep.contains(&path) {
+            continue;
+        }
+        let kind = entry.file_type()?;
+        if kind.is_dir() {
+            std::fs::remove_dir_all(&path)?;
+        } else if kind.is_symlink() {
+            // A link to a folder is removed with remove_dir on Windows.
+            std::fs::remove_file(&path).or_else(|_| std::fs::remove_dir(&path))?;
+        } else {
+            std::fs::remove_file(&path)?;
+        }
     }
     Ok(())
 }
@@ -170,22 +208,13 @@ pub async fn import_settings(app: AppHandle, path: String) -> Result<AppSettings
         crate::time_stats::write_stats(&app, &store);
     }
     if let Some(totals) = data.project_totals {
-        let mut projects = crate::projects::read_projects(&app);
-        let mut changed = false;
-        for t in &totals {
-            if let Some(p) = projects
-                .iter_mut()
-                .find(|p| crate::projects::same_path(&p.path, &t.path))
-            {
-                if p.total_time_seconds != t.total_time_seconds {
+        crate::projects::update_projects(&app, |projects| {
+            for t in &totals {
+                if let Some(p) = projects.iter_mut().find(|p| crate::projects::same_path(&p.path, &t.path)) {
                     p.total_time_seconds = t.total_time_seconds;
-                    changed = true;
                 }
             }
-        }
-        if changed {
-            crate::projects::write_projects(&app, &projects).map_err(|e| e.to_string())?;
-        }
+        })?;
     }
     Ok(merged)
 }
@@ -288,5 +317,29 @@ mod tests {
         assert_eq!(exported.git_precommit_command, "");
         assert!(exported.github_token.is_none());
         assert!(exported.external_editor_path.is_none());
+    }
+}
+
+#[cfg(test)]
+mod reset_tests {
+    use super::*;
+    use futures_util::FutureExt;
+
+    #[test]
+    fn a_reset_keeps_installed_godot_versions() {
+        let test = crate::test_support::TestApp::new();
+        let data = test.app.path().app_data_dir().unwrap();
+        let exe = data.join("godot-versions").join("4.3").join("Godot.exe");
+        std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+        std::fs::write(&exe, "engine").unwrap();
+        std::fs::write(data.join("godot-versions.json"), "[]").unwrap();
+        std::fs::create_dir_all(data.join("workspaces").join("w")).unwrap();
+        std::fs::write(data.join("workspaces").join("w").join("settings.json"), "{}").unwrap();
+
+        reset_app_data(test.app.clone()).now_or_never().unwrap().unwrap();
+
+        assert!(exe.is_file(), "the install was deleted");
+        assert!(data.join("godot-versions.json").is_file());
+        assert!(!data.join("workspaces").join("w").exists());
     }
 }

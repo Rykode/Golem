@@ -13,11 +13,11 @@ Windows only (the capture uses the Win32 window APIs). Needs Python 3.10+, `pip 
 | Step | What it does |
 |---|---|
 | `build` | `flutter build windows --release` with `UPDATER_LAB_DATA` pointing at `app/build/screenshots/data`, so the app runs on its own data and never touches your library. |
-| `seed` | Writes the sample library (into `C:\GodotDemo`, or the folder in `GODOTHUB_SCREENSHOT_DEMO`; delete it when you are done): 9 projects (icons, tags, time history, git repos with uncommitted changes), 5 fake Godot versions, 3 templates, 2 workspaces. All names are made up; nothing comes from your machine. |
+| `seed` | Writes the sample library (into `C:\GodotDemo`, or the folder in `GODOTHUB_SCREENSHOT_DEMO`; delete it when you are done; an existing folder is only replaced if it is empty or was made by this script): 9 projects (icons, tags, time history, git repos with uncommitted changes), 5 fake Godot versions, 3 templates, 2 workspaces. All names are made up; nothing comes from your machine. |
 | `capture` | Starts the built app, sizes the window, clicks through each view and saves raw captures to `app/build/screenshots/raw`. |
 | `compose` | Adds the background, rounded corners and shadow and writes the final PNGs into `assets/`. |
 
-Run steps on their own, for example `python dev/tool/screenshots/screenshots.py capture compose --only git-view` to redo one image without rebuilding. `build` takes several minutes; skip it when only the sample data or the capture steps changed.
+Run steps on their own, for example `python dev/tool/screenshots/screenshots.py capture compose --only git-view` to redo one image without rebuilding. `build` takes several minutes; skip it when only the sample data or the capture steps changed. `capture` refuses to run if the app has been rebuilt any other way since the last `build`.
 
 ## When the layout changes
 

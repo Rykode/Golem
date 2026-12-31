@@ -1815,6 +1815,7 @@ class _Translations$git$ja_JP extends Translations$git$en_US {
 	@override String get delete_branch_desc => 'このリポジトリからブランチを削除します。このブランチにしかないコミットは失われる可能性があります。';
 	@override String get drop_stash_title => 'スタッシュ {{stash}} を削除しますか？';
 	@override String get drop_stash_desc => 'スタッシュに保存した変更は削除され、復元できなくなります。';
+	@override String get stash_list_changed => 'スタッシュの一覧が変わったため、何も削除しませんでした。一覧を確認してもう一度お試しください。';
 	@override String get discard_all_confirm_title => 'すべての変更を破棄しますか？';
 	@override String get discard_all_confirm_desc => '未コミットの変更は先にスタッシュに保存されるため、「ブランチ」タブから復元できます。';
 	@override String get sync_no_remote => 'このリポジトリを同期するには、リモートを追加してください。';
@@ -4958,6 +4959,7 @@ extension on TranslationsJaJp {
 			'git.delete_branch_desc' => 'このリポジトリからブランチを削除します。このブランチにしかないコミットは失われる可能性があります。',
 			'git.drop_stash_title' => 'スタッシュ {{stash}} を削除しますか？',
 			'git.drop_stash_desc' => 'スタッシュに保存した変更は削除され、復元できなくなります。',
+			'git.stash_list_changed' => 'スタッシュの一覧が変わったため、何も削除しませんでした。一覧を確認してもう一度お試しください。',
 			'git.discard_all_confirm_title' => 'すべての変更を破棄しますか？',
 			'git.discard_all_confirm_desc' => '未コミットの変更は先にスタッシュに保存されるため、「ブランチ」タブから復元できます。',
 			'git.sync_no_remote' => 'このリポジトリを同期するには、リモートを追加してください。',
@@ -5049,9 +5051,9 @@ extension on TranslationsJaJp {
 			'settings.screen_reader_label' => 'スクリーンリーダーの読み上げ',
 			'settings.advanced' => '詳細設定',
 			'settings.integrations' => '連携',
-			'settings.motion' => 'アニメーション',
 			_ => null,
 		} ?? switch (path) {
+			'settings.motion' => 'アニメーション',
 			'settings.data' => 'データとバックアップ',
 			'settings.git_auth_title' => '{{provider}} でサインイン',
 			'settings.git_auth_copy_code' => 'コードをコピー',
@@ -5563,9 +5565,9 @@ extension on TranslationsJaJp {
 			'versions.source_archive' => 'Godot アーカイブ',
 			'versions.source_mise' => 'mise',
 			'versions.switch_to_archive' => 'Godot アーカイブに切り替える',
-			'versions.sort_version_latest' => '新しい順',
 			_ => null,
 		} ?? switch (path) {
+			'versions.sort_version_latest' => '新しい順',
 			'versions.sort_version_oldest' => '古い順',
 			'versions.sort_version_recently_installed' => 'インストールが新しい順',
 			'versions.sort_version_oldest_installed' => 'インストールが古い順',

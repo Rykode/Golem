@@ -138,6 +138,15 @@ class Translations$common$en_US {
 	/// en-US: 'Stop'
 	String get stop => 'Stop';
 
+	/// en-US: 'Stop {{name}}?'
+	String get stop_project_title => 'Stop {{name}}?';
+
+	/// en-US: 'The editor is closed immediately, without saving. Unsaved changes are lost.'
+	String get stop_project_desc => 'The editor is closed immediately, without saving. Unsaved changes are lost.';
+
+	/// en-US: 'Stop editor'
+	String get stop_project_confirm => 'Stop editor';
+
 	/// en-US: 'Refresh'
 	String get refresh => 'Refresh';
 
@@ -825,8 +834,8 @@ class Translations$common$en_US {
 	/// en-US: 'Delete workspace?'
 	String get delete_workspace_title => 'Delete workspace?';
 
-	/// en-US: '"{{name}}" and everything scoped to it (its settings, projects, and categories) will be removed. Project files on disk are never touched. Installed Godot versions are shared and stay untouched.'
-	String get delete_workspace_desc => '"{{name}}" and everything scoped to it (its settings, projects, and categories) will be removed. Project files on disk are never touched. Installed Godot versions are shared and stay untouched.';
+	/// en-US: '"{{name}}" and everything scoped to it (its settings, projects, and categories) will be removed from GOLEM, along with its to-dos, time records and templates. That data is moved to the deleted-workspaces folder in GOLEM's app data. Project files on disk are never touched. Installed Godot versions are shared and stay untouched.'
+	String get delete_workspace_desc => '"{{name}}" and everything scoped to it (its settings, projects, and categories) will be removed from GOLEM, along with its to-dos, time records and templates. That data is moved to the deleted-workspaces folder in GOLEM\'s app data. Project files on disk are never touched. Installed Godot versions are shared and stay untouched.';
 
 	/// en-US: 'Other'
 	String get other => 'Other';
@@ -5292,6 +5301,9 @@ class Translations$git$en_US {
 	/// en-US: 'The stashed changes are deleted and cannot be brought back.'
 	String get drop_stash_desc => 'The stashed changes are deleted and cannot be brought back.';
 
+	/// en-US: 'The stash list changed, so nothing was dropped. Check the list and try again.'
+	String get stash_list_changed => 'The stash list changed, so nothing was dropped. Check the list and try again.';
+
 	/// en-US: 'Discard all changes?'
 	String get discard_all_confirm_title => 'Discard all changes?';
 
@@ -5736,8 +5748,8 @@ class Translations$settings$en_US {
 	/// en-US: 'Delete all app data?'
 	String get delete_all_title => 'Delete all app data?';
 
-	/// en-US: 'This permanently deletes every workspace, project, category, installed-version record, and setting GOLEM has stored, and restarts you at first-time setup. Your actual project folders and Godot installs on disk are not touched, unless they live in the default download folder, in which case they're deleted too. This can't be undone.'
-	String get delete_all_desc => 'This permanently deletes every workspace, project, category, installed-version record, and setting GOLEM has stored, and restarts you at first-time setup. Your actual project folders and Godot installs on disk are not touched, unless they live in the default download folder, in which case they\'re deleted too. This can\'t be undone.';
+	/// en-US: 'This permanently deletes every workspace, project, category, template, and setting GOLEM has stored, and restarts you at first-time setup. Your project folders and installed Godot versions are not touched. This can't be undone.'
+	String get delete_all_desc => 'This permanently deletes every workspace, project, category, template, and setting GOLEM has stored, and restarts you at first-time setup. Your project folders and installed Godot versions are not touched. This can\'t be undone.';
 
 	/// en-US: 'No folders added, nothing will be scanned at startup, and new projects will ask where to save each time.'
 	String get empty_hint_projects => 'No folders added, nothing will be scanned at startup, and new projects will ask where to save each time.';
@@ -8564,6 +8576,9 @@ extension on Translations {
 			'common.loading' => 'Loading…',
 			'common.retry' => 'Retry',
 			'common.stop' => 'Stop',
+			'common.stop_project_title' => 'Stop {{name}}?',
+			'common.stop_project_desc' => 'The editor is closed immediately, without saving. Unsaved changes are lost.',
+			'common.stop_project_confirm' => 'Stop editor',
 			'common.refresh' => 'Refresh',
 			'common.scroll_to_top' => 'Scroll to top',
 			'common.quick_commands' => 'Quick commands',
@@ -8790,7 +8805,7 @@ extension on Translations {
 			'common.edit_workspace_title' => 'Edit workspace',
 			'common.cant_delete_only_workspace' => 'You can\'t delete your only workspace',
 			'common.delete_workspace_title' => 'Delete workspace?',
-			'common.delete_workspace_desc' => '"{{name}}" and everything scoped to it (its settings, projects, and categories) will be removed. Project files on disk are never touched. Installed Godot versions are shared and stay untouched.',
+			'common.delete_workspace_desc' => '"{{name}}" and everything scoped to it (its settings, projects, and categories) will be removed from GOLEM, along with its to-dos, time records and templates. That data is moved to the deleted-workspaces folder in GOLEM\'s app data. Project files on disk are never touched. Installed Godot versions are shared and stay untouched.',
 			'common.other' => 'Other',
 			'common.args_label' => 'Arguments',
 			'common.args_placeholder' => 'e.g. --debug --single-window',
@@ -9050,11 +9065,11 @@ extension on Translations {
 			'common.saving_tags' => 'Saving tags…',
 			'common.tag_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: '${count} tag', other: '${count} tags', ), 
 			'common.tag_count_one' => '{{count}} tag',
+			_ => null,
+		} ?? switch (path) {
 			'common.tag_count_other' => '{{count}} tags',
 			'common.no_tags' => 'No tags yet',
 			'common.bug_report_describe_label' => 'What happened?',
-			_ => null,
-		} ?? switch (path) {
 			'common.bug_report_describe_placeholder' => 'What were you doing when the bug appeared? Add steps to reproduce and what you expected vs. what actually happened.',
 			'common.bug_report_diagnostics_label' => 'Diagnostic info',
 			'common.bug_report_diagnostics_hint' => 'Auto-collected · included in the report',
@@ -9564,11 +9579,11 @@ extension on Translations {
 			'common.cleanup_group_orphan_exports' => 'Orphaned export templates',
 			'common.cleanup_orphan_exports_hint' => 'No installed version uses these, but a Godot install outside GOLEM might, so they aren\'t selected by default.',
 			'common.cleanup_external_hint' => 'Installed outside GOLEM\'s download folder',
+			_ => null,
+		} ?? switch (path) {
 			'common.cleanup_kind_version_download' => 'Godot version download',
 			'common.cleanup_kind_export_templates_download' => 'Export templates download',
 			'common.cleanup_reclaim_btn' => 'Reclaim {{size}}',
-			_ => null,
-		} ?? switch (path) {
 			'common.cleanup_confirm_title' => 'Reclaim {{size}}?',
 			'common.cleanup_confirm_desc' => 'These items will be removed:',
 			'common.cleanup_confirm_trash_note' => 'Versions and export templates are moved to the system trash, so the space is freed once you empty it. Unfinished downloads are deleted permanently.',
@@ -10078,11 +10093,11 @@ extension on Translations {
 			'dashboard.dashboard_range_yearly' => 'Year',
 			'dashboard.dashboard_activity_tracked' => 'Tracked',
 			'dashboard.dashboard_activity_peak' => 'Peak',
+			_ => null,
+		} ?? switch (path) {
 			'dashboard.unit_kb' => 'KB',
 			'dashboard.unit_mb' => 'MB',
 			'dashboard.unit_gb' => 'GB',
-			_ => null,
-		} ?? switch (path) {
 			'dashboard.unit_h' => 'h',
 			'dashboard.unit_m' => 'm',
 			'dashboard.unit_s' => 's',
@@ -10540,6 +10555,7 @@ extension on Translations {
 			'git.delete_branch_desc' => 'The branch is removed from this repository. Commits that exist only on this branch can be lost.',
 			'git.drop_stash_title' => 'Drop {{stash}}?',
 			'git.drop_stash_desc' => 'The stashed changes are deleted and cannot be brought back.',
+			'git.stash_list_changed' => 'The stash list changed, so nothing was dropped. Check the list and try again.',
 			'git.discard_all_confirm_title' => 'Discard all changes?',
 			'git.discard_all_confirm_desc' => 'Your uncommitted changes are put in a stash first, so you can bring them back from the Branches tab.',
 			'git.sync_no_remote' => 'Add a remote to sync this repository.',
@@ -10591,12 +10607,12 @@ extension on Translations {
 			'onboarding.discovery_scanning_projects' => 'Reading Godot\'s project manager list…',
 			'onboarding.discovery_scanning_installs' => 'Looking for Godot on your PATH and in Steam…',
 			'onboarding.discovery_engine' => 'Godot {{version}}',
+			_ => null,
+		} ?? switch (path) {
 			'onboarding.discovery_favorite' => 'Favorite',
 			'onboarding.discovery_add_selected' => 'Add selected',
 			'onboarding.discovery_add_selected_count' => 'Add selected ({{count}})',
 			'onboarding.discovery_added_projects' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: 'Added ${count} project.', other: 'Added ${count} projects.', ), 
-			_ => null,
-		} ?? switch (path) {
 			'onboarding.discovery_added_projects_one' => 'Added {{count}} project.',
 			'onboarding.discovery_added_projects_other' => 'Added {{count}} projects.',
 			'onboarding.discovery_added_versions' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: 'Added ${count} version.', other: 'Added ${count} versions.', ), 
@@ -10678,7 +10694,7 @@ extension on Translations {
 			'settings.reset_all_title' => 'Reset all settings?',
 			'settings.reset_all_desc' => 'This restores every setting on this page, download folder, scan folders, appearance, and behavior, back to their defaults. This can\'t be undone.',
 			'settings.delete_all_title' => 'Delete all app data?',
-			'settings.delete_all_desc' => 'This permanently deletes every workspace, project, category, installed-version record, and setting GOLEM has stored, and restarts you at first-time setup. Your actual project folders and Godot installs on disk are not touched, unless they live in the default download folder, in which case they\'re deleted too. This can\'t be undone.',
+			'settings.delete_all_desc' => 'This permanently deletes every workspace, project, category, template, and setting GOLEM has stored, and restarts you at first-time setup. Your project folders and installed Godot versions are not touched. This can\'t be undone.',
 			'settings.empty_hint_projects' => 'No folders added, nothing will be scanned at startup, and new projects will ask where to save each time.',
 			'settings.empty_hint_versions' => 'No folders added, nothing will be scanned at startup, and new downloads will use the app data folder.',
 			'settings.check_updates_startup_label' => 'Check for updates on startup',
@@ -11105,12 +11121,12 @@ extension on Translations {
 			'todos.open_count_other' => '{{count}} to-dos',
 			'todos.overdue_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: '${count} overdue', other: '${count} overdue', ), 
 			'todos.overdue_count_one' => '{{count}} overdue',
+			_ => null,
+		} ?? switch (path) {
 			'todos.overdue_count_other' => '{{count}} overdue',
 			'todos.tile_summary' => '{{overdue}} overdue · {{soon}} due this week',
 			'todos.tile_empty' => 'Nothing overdue or due this week.',
 			'todos.due_notification_title' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: 'To-do due: {{title}}', other: '${count} to-dos are due', ), 
-			_ => null,
-		} ?? switch (path) {
 			'todos.due_notification_title_one' => 'To-do due: {{title}}',
 			'todos.due_notification_title_other' => '{{count}} to-dos are due',
 			'todos.due_notification_more' => 'and {{count}} more',

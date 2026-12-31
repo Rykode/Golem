@@ -277,6 +277,7 @@ fn deliver(root: &Path, change: &Change) -> bool {
         return false;
     };
     ignore_in_git(&metadata);
+    keep_replaced_file(root, &change.project_id);
     forget_cached_project_file(root);
     let written = persist::update_json::<ProjectTimeFile, _>(&project_file_path(root), |file| {
         if file.project_id != change.project_id {
@@ -288,6 +289,30 @@ fn deliver(root: &Path, change: &Change) -> bool {
     // Again after the write: a read that landed in between could have cached the old content.
     forget_cached_project_file(root);
     written
+}
+
+/// Another project's history (a copied folder, a second registration) is about to be replaced:
+/// copy it aside first.
+fn keep_replaced_file(root: &Path, project_id: &str) {
+    let path = project_file_path(root);
+    let stored: ProjectTimeFile = persist::load_json(&path).value;
+    if stored.project_id == project_id || stored.is_empty() {
+        return;
+    }
+    let stamp = crate::projects::epoch_ms();
+    if std::fs::copy(&path, path.with_extension(format!("replaced-{stamp}.json"))).is_err() {
+        return;
+    }
+    let ignore = path.with_file_name(".gitignore");
+    let Ok(mut text) = std::fs::read_to_string(&ignore) else {
+        return;
+    };
+    let line = "*.replaced-*.json";
+    if text.starts_with("# GOLEM time tracking") && !text.lines().any(|l| l == line) {
+        text.push_str(line);
+        text.push('\n');
+        let _ = std::fs::write(&ignore, text);
+    }
 }
 
 /// Keeps the time files out of Git in repositories that don't ignore
@@ -1351,5 +1376,30 @@ mod storage_tests {
         let out = get_project_time_sessions(sb.app.clone(), game.to_string_lossy().to_string());
         assert_eq!(out.sessions.len(), 1);
         assert_eq!(out.sessions[0].end_ms - out.sessions[0].start_ms, 300_000);
+    }
+}
+
+#[cfg(test)]
+mod replaced_file_tests {
+    use super::*;
+
+    #[test]
+    fn another_projects_time_file_is_set_aside_before_being_replaced() {
+        let root = std::env::temp_dir().join(format!("godothub-time-aside-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&root).unwrap();
+        let mut first = Change::new("first-id");
+        // Recent times: sessions past the retention limit are dropped as they are written.
+        first.sessions.push(SessionRecord { start_ms: crate::projects::epoch_ms() - 600_000, seconds: 100 });
+        assert!(deliver(&root, &first));
+        let mut second = Change::new("second-id");
+        second.sessions.push(SessionRecord { start_ms: crate::projects::epoch_ms() - 60_000, seconds: 5 });
+        assert!(deliver(&root, &second));
+        let folder = project_file_path(&root).parent().unwrap().to_path_buf();
+        let kept = std::fs::read_dir(folder).unwrap().flatten().any(|e| {
+            let name = e.file_name().to_string_lossy().into_owned();
+            name.contains(".replaced-") && std::fs::read_to_string(e.path()).unwrap_or_default().contains("first-id")
+        });
+        assert!(kept, "the first project's history was destroyed");
+        let _ = std::fs::remove_dir_all(root);
     }
 }

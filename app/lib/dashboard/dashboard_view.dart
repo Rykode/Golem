@@ -15,6 +15,7 @@ import '../logic/last_opened.dart';
 import '../logic/settings_copy.dart';
 import '../motion/motion.dart';
 import '../motion/reveal.dart';
+import '../projects/stop_confirm.dart';
 import '../src/rust/api/types.dart';
 import '../src/ui_prefs.dart';
 import '../state/app_lifecycle.dart' show ghAppHidden;
@@ -209,8 +210,10 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     });
   }
 
-  void _stopProject(String id) {
-    ProjectsApi.stop(id).catchError((Object e) => ghToasts.pushToast(GhToastType.error, friendlyError(e)));
+  Future<void> _stopProject(String id) async {
+    final name = _running.where((p) => p.id == id).firstOrNull?.name ?? id;
+    if (!await confirmStopProject(context, name)) return;
+    await ProjectsApi.stop(id).catchError((Object e) => ghToasts.pushToast(GhToastType.error, friendlyError(e)));
   }
 
   void _openEngine(String tag) {

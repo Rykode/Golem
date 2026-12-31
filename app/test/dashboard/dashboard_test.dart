@@ -250,7 +250,10 @@ void main() {
       await tester.ensureVisible(pressable('${td('stop')} Alpha'));
       await base.settle(tester, 2);
       await tester.tap(pressable('${td('stop')} Alpha'));
-      await tester.pump();
+      await base.settle(tester, 4);
+      expect(backend.calls, isEmpty, reason: 'stopping asks first');
+      await tester.tap(find.text('Stop editor'));
+      await base.settle(tester, 4);
       expect(backend.calls, ['stop:a']);
 
       rust.emit(

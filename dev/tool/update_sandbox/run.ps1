@@ -1,5 +1,8 @@
 param([string]$Lab = 'C:\lab')
 
+# Installs, uninstalls and deletes the GodotHub data folder, so it must never run on a real computer.
+if ([Environment]::UserName -ne 'WDAGUtilityAccount') { throw 'Runs only inside Windows Sandbox. Start it with start.ps1.' }
+
 $ErrorActionPreference = 'Continue'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type -Path (Join-Path $Lab 'UiaCom.cs') -ReferencedAssemblies Accessibility
@@ -103,8 +106,10 @@ function UninstallAll {
 }
 
 function Seed {
+  $backup = Join-Path $Lab 'backup\Roaming\Ryko.GodotHub'
+  if (-not (Test-Path $backup)) { throw "missing $backup; run prepare.sh first" }
   Remove-Item $roaming, (Join-Path $env:LOCALAPPDATA 'Ryko.GodotHub') -Recurse -Force -ErrorAction SilentlyContinue
-  Copy-Item -Recurse (Join-Path $Lab 'backup\Roaming\Ryko.GodotHub') $roaming
+  Copy-Item -Recurse $backup $roaming
   foreach ($file in Get-ChildItem (Join-Path $roaming 'workspaces') -Recurse -Filter 'projects.json') {
     $data = Get-Content $file.FullName -Raw | ConvertFrom-Json
     $list = if ($data.projects) { $data.projects } else { $data }

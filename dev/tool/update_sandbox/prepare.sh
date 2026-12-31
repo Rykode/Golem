@@ -74,5 +74,6 @@ rm -rf "$wrong"
 
 cp "$here"/*.ps1 "$here"/UiaCom.cs "$lab/"
 cp -r "$app/build/data_lab/datasets/backup" "$lab/backup" 2>/dev/null || true
-find "$lab/backup" \( -name git-credentials -o -name git_auth.json \) -delete 2>/dev/null || true
+# The lab is mapped into the sandbox, so a failure to remove credentials stops the script.
+if [ -d "$lab/backup" ]; then node "$here/../bench/scrub_secrets.mjs" "$lab/backup"; fi
 echo "update lab ready in $lab"

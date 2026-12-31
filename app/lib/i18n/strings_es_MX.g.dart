@@ -1869,6 +1869,7 @@ class _Translations$git$es_MX extends Translations$git$en_US {
 	@override String get delete_branch_desc => 'The branch is removed from this repository. Commits that exist only on this branch can be lost.';
 	@override String get drop_stash_title => 'Drop {{stash}}?';
 	@override String get drop_stash_desc => 'The stashed changes are deleted and cannot be brought back.';
+	@override String get stash_list_changed => 'La lista de stashes cambió, así que no se eliminó nada. Revisa la lista e inténtalo de nuevo.';
 	@override String get discard_all_confirm_title => 'Discard all changes?';
 	@override String get discard_all_confirm_desc => 'Your uncommitted changes are put in a stash first, so you can bring them back from the Branches tab.';
 	@override String get sync_no_remote => 'Add a remote to sync this repository.';
@@ -5079,6 +5080,7 @@ extension on TranslationsEsMx {
 			'git.delete_branch_desc' => 'The branch is removed from this repository. Commits that exist only on this branch can be lost.',
 			'git.drop_stash_title' => 'Drop {{stash}}?',
 			'git.drop_stash_desc' => 'The stashed changes are deleted and cannot be brought back.',
+			'git.stash_list_changed' => 'La lista de stashes cambió, así que no se eliminó nada. Revisa la lista e inténtalo de nuevo.',
 			'git.discard_all_confirm_title' => 'Discard all changes?',
 			'git.discard_all_confirm_desc' => 'Your uncommitted changes are put in a stash first, so you can bring them back from the Branches tab.',
 			'git.sync_no_remote' => 'Add a remote to sync this repository.',
@@ -5170,9 +5172,9 @@ extension on TranslationsEsMx {
 			'settings.screen_reader_label' => 'Screen reader announcements',
 			'settings.advanced' => 'Avanzado',
 			'settings.integrations' => 'Integrations',
-			'settings.motion' => 'Motion',
 			_ => null,
 		} ?? switch (path) {
+			'settings.motion' => 'Motion',
 			'settings.data' => 'Data & Backup',
 			'settings.git_auth_title' => 'Sign in with {{provider}}',
 			'settings.git_auth_copy_code' => 'Copy code',
@@ -5684,9 +5686,9 @@ extension on TranslationsEsMx {
 			'versions.source_archive' => 'Godot Archive',
 			'versions.source_mise' => 'mise',
 			'versions.switch_to_archive' => 'Switch to Godot Archive',
-			'versions.sort_version_latest' => 'Latest',
 			_ => null,
 		} ?? switch (path) {
+			'versions.sort_version_latest' => 'Latest',
 			'versions.sort_version_oldest' => 'Oldest',
 			'versions.sort_version_recently_installed' => 'Recently Installed',
 			'versions.sort_version_oldest_installed' => 'Oldest Installed',

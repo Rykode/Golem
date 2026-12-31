@@ -394,8 +394,10 @@ pub fn create_named_alias(app: &AppHandle, name: &str, tag: &str) -> Result<Alia
 
 pub fn list_named_aliases(app: &AppHandle) -> VersionAliases {
     let dir = aliases_dir(app);
-    let list = crate::godot_versions::read_registry(app);
     let mut state = read_aliases(app);
+    let Some(list) = crate::godot_versions::read_registry_checked(app) else {
+        return VersionAliases { aliases: vec![], aliases_dir: dir.to_string_lossy().to_string() };
+    };
     let mut aliases = Vec::new();
     let mut dropped: Vec<String> = Vec::new();
 
@@ -487,7 +489,7 @@ pub fn get_current_version(app: AppHandle) -> Option<CurrentVersionInfo> {
     let state = read_state(&app)?;
     let tag = state.tag?;
 
-    let list = crate::godot_versions::read_registry(&app);
+    let list = crate::godot_versions::read_registry_checked(&app)?;
     let Some(version) = list.iter().find(|v| v.tag == tag) else {
         let _ = clear(&app);
         return None;
@@ -574,5 +576,28 @@ mod cli_name_tests {
             assert_eq!(validate_alias_name(name), Err("That name is reserved for the command line tool".to_string()), "{name}");
         }
         assert!(validate_alias_name("golem4").is_ok());
+    }
+}
+
+#[cfg(test)]
+mod unreadable_registry_tests {
+    use super::*;
+
+    #[test]
+    fn an_unreadable_registry_keeps_the_pin_and_the_aliases() {
+        let test = crate::test_support::TestApp::new();
+        let data = test.app.path().app_data_dir().unwrap();
+        fs::create_dir_all(&data).unwrap();
+        fs::write(data.join("godot-versions.json"), "{garbage").unwrap();
+        let state = CurrentVersionState { tag: Some("4.3-stable".into()), method: default_method() };
+        crate::persist::write_json(&state_file(&test.app), &state).unwrap();
+        let aliases = AliasesState { aliases: vec![VersionAlias { name: "lts".into(), tag: "4.3-stable".into() }] };
+        write_aliases(&test.app, &aliases).unwrap();
+
+        assert!(get_current_version(test.app.clone()).is_none());
+        let _ = list_named_aliases(&test.app);
+
+        assert!(state_file(&test.app).is_file(), "the pin state was deleted");
+        assert_eq!(read_aliases(&test.app).aliases.len(), 1, "the alias was dropped");
     }
 }

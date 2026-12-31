@@ -13,6 +13,13 @@ pub(crate) fn read_categories(app: &AppHandle) -> Vec<Category> {
     read_categories_from(&crate::workspace::active_workspace_dir(app))
 }
 
+/// For read-modify-write: a file that cannot be read is an error, never a reason to use the
+/// backup and write it over the live file.
+fn read_categories_strict(dir: &std::path::Path) -> Result<Vec<Category>, String> {
+    persist::ensure_readable(&dir.join("categories.json")).map_err(|e| e.to_string())?;
+    Ok(read_categories_from(dir))
+}
+
 pub(crate) fn write_categories_to(
     dir: &std::path::Path,
     categories: &Vec<Category>,
@@ -28,7 +35,7 @@ pub(crate) fn write_categories_to(
 fn update_categories<R>(app: &AppHandle, change: impl FnOnce(&mut Vec<Category>) -> Result<R, String>) -> Result<R, String> {
     static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let _guard = LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    let mut cats = read_categories(app);
+    let mut cats = read_categories_strict(&crate::workspace::active_workspace_dir(app))?;
     let out = change(&mut cats)?;
     write_categories(app, &cats).map_err(|e| e.to_string())?;
     Ok(out)
@@ -89,22 +96,20 @@ pub(crate) fn category_for_path(app: &AppHandle, project_path: &str) -> Option<S
 
 fn apply_folder_rules_within(app: &AppHandle, folder: &str) {
     let assignments = folder_assignments(&read_categories(app));
-    let mut projects = projects::read_projects(app);
     let mut changed: Vec<(String, String, Option<String>)> = Vec::new();
-    for p in projects.iter_mut() {
-        if !projects::path_is_within(&p.path, folder) {
-            continue;
+    let updated = projects::update_projects(app, |projects| {
+        for p in projects.iter_mut() {
+            if !projects::path_is_within(&p.path, folder) {
+                continue;
+            }
+            let next = best_folder_match(&assignments, &p.path);
+            if p.category != next {
+                p.category = next.clone();
+                changed.push((p.path.clone(), p.id.clone(), next));
+            }
         }
-        let next = best_folder_match(&assignments, &p.path);
-        if p.category != next {
-            p.category = next.clone();
-            changed.push((p.path.clone(), p.id.clone(), next));
-        }
-    }
-    if changed.is_empty() {
-        return;
-    }
-    if projects::write_projects(app, &projects).is_err() {
+    });
+    if updated.is_err() {
         return;
     }
     for (path, pid, category) in &changed {
@@ -172,59 +177,61 @@ pub fn update_category(
     color: Option<String>,
     hidden: Option<bool>,
 ) -> Result<Category, String> {
-    let mut cats = read_categories(&app);
-    let idx = cats
-        .iter()
-        .position(|c| c.id == id)
-        .ok_or("Category not found")?;
-
-    if let Some(ref new_name) = name {
-        let trimmed = new_name.trim().to_string();
-        if trimmed.is_empty() {
-            return Err("Category name can't be empty".into());
-        }
-        if cats
+    let (updated, renamed_from) = update_categories(&app, |cats| {
+        let idx = cats
             .iter()
-            .any(|c| c.id != id && c.name.eq_ignore_ascii_case(&trimmed))
-        {
-            return Err("A category with this name already exists".into());
-        }
-        let old_name = cats[idx].name.clone();
-        cats[idx].name = trimmed;
+            .position(|c| c.id == id)
+            .ok_or("Category not found")?;
+        let mut renamed_from = None;
 
-        if old_name != cats[idx].name {
-            let mut all_projects = projects::read_projects(&app);
-            let mut changed_paths: Vec<(String, String)> = Vec::new();
-            for p in all_projects.iter_mut() {
-                if p.category.as_deref() == Some(old_name.as_str()) {
-                    p.category = Some(cats[idx].name.clone());
-                    changed_paths.push((p.path.clone(), p.id.clone()));
-                }
+        if let Some(ref new_name) = name {
+            let trimmed = new_name.trim().to_string();
+            if trimmed.is_empty() {
+                return Err("Category name can't be empty".into());
             }
-            if !changed_paths.is_empty() {
-                projects::write_projects(&app, &all_projects).map_err(|e| e.to_string())?;
-                for (path, pid) in &changed_paths {
-                    crate::project_identity::ensure_project_identity(
-                        path,
-                        pid,
-                        Some(cats[idx].name.as_str()),
-                    );
-                }
+            if cats
+                .iter()
+                .any(|c| c.id != id && c.name.eq_ignore_ascii_case(&trimmed))
+            {
+                return Err("A category with this name already exists".into());
+            }
+            if cats[idx].name != trimmed {
+                renamed_from = Some(std::mem::replace(&mut cats[idx].name, trimmed));
             }
         }
-    }
 
-    if let Some(ref new_color) = color {
-        cats[idx].color = new_color.clone();
-    }
+        if let Some(ref new_color) = color {
+            cats[idx].color = new_color.clone();
+        }
 
-    if let Some(hidden) = hidden {
-        cats[idx].hidden = hidden;
-    }
+        if let Some(hidden) = hidden {
+            cats[idx].hidden = hidden;
+        }
 
-    let updated = cats[idx].clone();
-    write_categories(&app, &cats).map_err(|e| e.to_string())?;
+        Ok((cats[idx].clone(), renamed_from))
+    })?;
+
+    if let Some(old_name) = renamed_from {
+        retag_projects(&app, &old_name, Some(&updated.name))?;
+    }
     Ok(updated)
+}
+
+/// Moves every project in category `from` to `to`.
+fn retag_projects(app: &AppHandle, from: &str, to: Option<&str>) -> Result<(), String> {
+    let mut changed: Vec<(String, String)> = Vec::new();
+    projects::update_projects(app, |all| {
+        for p in all.iter_mut() {
+            if p.category.as_deref() == Some(from) {
+                p.category = to.map(str::to_string);
+                changed.push((p.path.clone(), p.id.clone()));
+            }
+        }
+    })?;
+    for (path, pid) in &changed {
+        crate::project_identity::ensure_project_identity(path, pid, to);
+    }
+    Ok(())
 }
 
 pub fn rename_category(app: AppHandle, id: String, name: String) -> Result<Category, String> {
@@ -240,21 +247,7 @@ pub fn delete_category(app: AppHandle, id: String) -> Result<(), String> {
         Ok(cats.remove(idx))
     })?;
 
-    let mut all_projects = projects::read_projects(&app);
-    let mut changed_paths: Vec<(String, String)> = Vec::new();
-    for p in all_projects.iter_mut() {
-        if p.category.as_deref() == Some(removed.name.as_str()) {
-            p.category = None;
-            changed_paths.push((p.path.clone(), p.id.clone()));
-        }
-    }
-    if !changed_paths.is_empty() {
-        projects::write_projects(&app, &all_projects).map_err(|e| e.to_string())?;
-        for (path, pid) in &changed_paths {
-            crate::project_identity::ensure_project_identity(path, pid, None);
-        }
-    }
-    Ok(())
+    retag_projects(&app, &removed.name, None)
 }
 
 pub fn reorder_categories(app: AppHandle, ordered_ids: Vec<String>) -> Result<(), String> {
@@ -324,4 +317,50 @@ pub fn remove_category_folder(
         }
         Ok(cats[idx].clone())
     })
+}
+
+#[cfg(test)]
+mod lock_tests {
+    use super::*;
+    use std::sync::mpsc;
+    use std::time::Duration;
+
+    #[test]
+    fn an_unreadable_category_list_is_an_error() {
+        let test = crate::test_support::TestApp::new();
+        let dir = test.root.join("ws");
+        std::fs::create_dir_all(dir.join("categories.json")).unwrap();
+        assert!(read_categories_strict(&dir).is_err());
+    }
+
+    #[test]
+    fn deleting_a_category_waits_for_another_project_update() {
+        let test = crate::test_support::TestApp::new();
+        test.project("p", &[]);
+        let category = create_category(test.app.clone(), "Cat".into(), None).unwrap();
+        projects::update_projects(&test.app, |list| list[0].category = Some("Cat".into())).unwrap();
+
+        let (entered_tx, entered_rx) = mpsc::channel();
+        let (go_tx, go_rx) = mpsc::channel::<()>();
+        let app = test.app.clone();
+        let holder = std::thread::spawn(move || {
+            projects::update_projects(&app, |list| {
+                entered_tx.send(()).unwrap();
+                let _ = go_rx.recv_timeout(Duration::from_secs(5));
+                list[0].name = "renamed".into();
+            })
+            .unwrap();
+        });
+        entered_rx.recv_timeout(Duration::from_secs(5)).unwrap();
+        let app = test.app.clone();
+        let deleter = std::thread::spawn(move || delete_category(app, category.id).unwrap());
+        std::thread::sleep(Duration::from_millis(400));
+        go_tx.send(()).unwrap();
+        holder.join().unwrap();
+        deleter.join().unwrap();
+
+        let list = projects::read_projects(&test.app);
+        assert_eq!(list[0].name, "renamed");
+        assert_eq!(list[0].category, None, "the category change was overwritten");
+    }
 }

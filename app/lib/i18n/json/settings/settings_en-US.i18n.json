@@ -58,7 +58,7 @@
   "reset_all_title": "Reset all settings?",
   "reset_all_desc": "This restores every setting on this page, download folder, scan folders, appearance, and behavior, back to their defaults. This can't be undone.",
   "delete_all_title": "Delete all app data?",
-  "delete_all_desc": "This permanently deletes every workspace, project, category, installed-version record, and setting GOLEM has stored, and restarts you at first-time setup. Your actual project folders and Godot installs on disk are not touched, unless they live in the default download folder, in which case they're deleted too. This can't be undone.",
+  "delete_all_desc": "This permanently deletes every workspace, project, category, template, and setting GOLEM has stored, and restarts you at first-time setup. Your project folders and installed Godot versions are not touched. This can't be undone.",
   "empty_hint_projects": "No folders added, nothing will be scanned at startup, and new projects will ask where to save each time.",
   "empty_hint_versions": "No folders added, nothing will be scanned at startup, and new downloads will use the app data folder.",
   "check_updates_startup_label": "Check for updates on startup",

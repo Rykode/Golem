@@ -566,8 +566,13 @@ void main() {
       expect(find.textContaining('Godot 4.3 · '), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('stop-a')));
-      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(fake.stopped, isEmpty, reason: 'stopping asks first');
+      await tester.tap(find.text('Stop editor'));
+      await tester.pumpAndSettle();
       expect(fake.stopped, ['a']);
+      await tester.tap(find.byKey(const ValueKey('running-projects-chip')));
+      await tester.pumpAndSettle();
 
       await tester.tap(find.text('Beta'));
       await tester.pumpAndSettle();

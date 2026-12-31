@@ -1108,7 +1108,17 @@ class GitRepoController extends ChangeNotifier {
 
   Future<void> stashPop(int index) => _stashOp('stash:pop:$index', (path) => GitApi.stashPop(path, index));
 
-  Future<void> stashDrop(int index) => _stashOp('stash:drop:$index', (path) => GitApi.stashDrop(path, index), refreshChanges: false);
+  /// Drops the stash at [index] of [seen], the list the user was looking at. Indexes move when a stash is made or dropped
+  /// elsewhere, so the list is read again first: false, with nothing dropped, when it no longer matches.
+  Future<bool> stashDrop(int index, List<GitStashEntry> seen) async {
+    var same = false;
+    await _stashOp('stash:drop:$index', (path) async {
+      final now = await GitApi.stashList(path);
+      same = now.length == seen.length && Iterable<int>.generate(index + 1).every((i) => now[i].message == seen[i].message);
+      if (same) await GitApi.stashDrop(path, index);
+    }, refreshChanges: false);
+    return same;
+  }
 
   /// Whether a commit needs no staging first: something is staged, or files are unmerged (staging those would mark them
   /// resolved). Read from git, because the cached list may be a moment old.

@@ -1,4 +1,5 @@
 use std::io::{BufRead, BufReader, Write};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use interprocess::local_socket::{prelude::*, GenericNamespaced, ListenerOptions, Stream};
 
@@ -99,6 +100,7 @@ pub fn forward_to_running_instance(args: &[String]) -> bool {
     let name = socket_name();
     if std::env::var_os(RELAUNCH_ENV).is_some() {
         std::env::remove_var(RELAUNCH_ENV);
+        RELAUNCHED.store(true, Ordering::SeqCst);
         wait_for_previous_instance(&name);
         return false;
     }
@@ -117,11 +119,64 @@ pub fn relaunch(args: &[String]) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
-pub fn listen_for_other_instances<F>(on_args: F) -> Result<(), String>
+#[derive(Debug, PartialEq, Eq)]
+pub enum Claim {
+    /// This process is the app and now listens for later launches.
+    Primary,
+    /// Another instance took the arguments; this process should end.
+    Forwarded,
+}
+
+/// Set by a relaunch, which must wait for the old instance rather than hand over to it.
+static RELAUNCHED: AtomicBool = AtomicBool::new(false);
+
+/// Decides atomically which of two quick launches is the app: a file lock held for the life of the
+/// process. The other one hands its arguments over once the first is listening.
+fn claim_on<F>(name: &str, lock: &std::path::Path, args: &[String], on_args: F) -> Result<Claim, String>
 where
     F: Fn(Vec<String>) + Send + Sync + 'static,
 {
-    listen_on(&socket_name(), on_args)
+    let file = std::fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(lock)
+        .map_err(|e| e.to_string())?;
+    let relaunched = RELAUNCHED.load(Ordering::SeqCst);
+    let mut waited = 0;
+    loop {
+        match file.try_lock() {
+            Err(std::fs::TryLockError::WouldBlock) => {
+                if !relaunched && forward_to(name, args) {
+                    return Ok(Claim::Forwarded);
+                }
+            }
+            // Locked by us, or a file system without locks.
+            _ => {
+                if !relaunched && forward_to(name, args) {
+                    return Ok(Claim::Forwarded);
+                }
+                listen_on(name, on_args)?;
+                // Kept open, and so locked, until the process ends.
+                std::mem::forget(file);
+                return Ok(Claim::Primary);
+            }
+        }
+        if waited >= 60 {
+            return Err("Another instance is already listening".into());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(250));
+        waited += 1;
+    }
+}
+
+pub fn claim_instance<F>(args: &[String], on_args: F) -> Result<Claim, String>
+where
+    F: Fn(Vec<String>) + Send + Sync + 'static,
+{
+    let name = socket_name();
+    let lock = std::env::temp_dir().join(format!("{name}.lock"));
+    claim_on(&name, &lock, args, on_args)
 }
 
 #[cfg(windows)]
@@ -179,6 +234,35 @@ mod tests {
         wait_for_previous_instance(&other);
         assert!(started.elapsed() < Duration::from_secs(1));
         assert!(rx.recv_timeout(Duration::from_millis(200)).is_err());
+    }
+
+    #[test]
+    fn a_launch_racing_the_first_one_forwards_instead_of_listening() {
+        let id = uuid::Uuid::new_v4().simple().to_string();
+        let name = format!("godothub-claim-test-{id}.sock");
+        let lock_path = std::env::temp_dir().join(format!("{name}.lock"));
+        // The first launch holds the claim but is not listening yet.
+        let first = std::fs::OpenOptions::new().create(true).truncate(false).write(true).open(&lock_path).unwrap();
+        first.lock().unwrap();
+
+        let (claim_name, claim_lock) = (name.clone(), lock_path.clone());
+        let second = std::thread::spawn(move || claim_on(&claim_name, &claim_lock, &["--open-project=x".into()], |_| {}));
+        std::thread::sleep(Duration::from_millis(500));
+        let finished_early = second.is_finished();
+
+        let (tx, rx) = mpsc::channel();
+        if !finished_early {
+            listen_on(&name, move |args| {
+                let _ = tx.send(args);
+            })
+            .unwrap();
+        }
+        let outcome = second.join().unwrap();
+        assert!(!finished_early, "the second launch did not wait for the first");
+        assert_eq!(outcome, Ok(Claim::Forwarded));
+        assert_eq!(rx.recv_timeout(Duration::from_secs(5)).unwrap(), vec!["--open-project=x".to_string()]);
+        drop(first);
+        let _ = std::fs::remove_file(lock_path);
     }
 
     #[test]

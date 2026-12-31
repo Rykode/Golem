@@ -199,7 +199,7 @@ fn rules() -> &'static Rules {
         tokens: Regex::new(r"\b(?:gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{16,}|glpat-[A-Za-z0-9_-]{16,}|xox[abprs]-[A-Za-z0-9-]{10,})").unwrap(),
         auth_header: Regex::new(r"(?i)\b(bearer|basic|token)\s+[A-Za-z0-9._~+/=-]{8,}").unwrap(),
         key_values: Regex::new(
-            r#"(?i)\b(access_token|refresh_token|token|password|passwd|pwd|secret|client_secret|api[_-]?key|authorization|credential)("?\s*[:=]\s*"?)[^\s"'&,;}]+"#,
+            r#"(?i)\b((?:[A-Za-z0-9]+[_-])*(?:access_token|refresh_token|token|password|passwd|pwd|secret|client_secret|api[_-]?key|authorization|credential))("?\s*[:=]\s*"?)[^\s"'&,;}]+"#,
         )
         .unwrap(),
         gist_urls: Regex::new(r"(?i)(gist\.github(?:usercontent)?\.com/(?:[A-Za-z0-9-]+/)?)[0-9a-f]{20,40}").unwrap(),
@@ -358,5 +358,21 @@ mod tests {
         assert_eq!(tail.lines().count(), 3);
         assert!(tail.ends_with("last line"));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+#[cfg(test)]
+mod prefixed_key_tests {
+    #[test]
+    fn prefixed_secret_names_are_redacted() {
+        for case in [
+            "GITHUB_TOKEN=abc123secretvalue",
+            "db_password = abc123secretvalue",
+            "api_secret: abc123secretvalue",
+            r#"{"my-api-key": "abc123secretvalue"}"#,
+        ] {
+            let out = super::scrub(case, &[], None);
+            assert!(!out.contains("abc123secretvalue"), "{case} -> {out}");
+        }
     }
 }

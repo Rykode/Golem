@@ -470,6 +470,26 @@ pub fn update_workspace(
     Ok(state)
 }
 
+/// Moves a deleted workspace's folder (to-dos, time records, templates) out of the list instead of
+/// destroying it. A folder that cannot be moved stays where it is.
+fn keep_deleted_workspace(app: &AppHandle, id: &str) {
+    let folder = workspaces_root(app).join(id);
+    if !folder.is_dir() {
+        return;
+    }
+    let kept = app_data_dir(app).join("deleted-workspaces");
+    if fs::create_dir_all(&kept).is_err() {
+        return;
+    }
+    let mut target = kept.join(id);
+    if target.exists() {
+        target = kept.join(format!("{id}-{}", crate::projects::epoch_ms()));
+    }
+    if let Err(error) = fs::rename(&folder, &target) {
+        eprintln!("Could not move the deleted workspace's data: {error}");
+    }
+}
+
 pub async fn delete_workspace(app: AppHandle, id: String) -> Result<WorkspacesState, String> {
     let mut state = read_state(&app);
     if state.workspaces.len() <= 1 {
@@ -486,9 +506,33 @@ pub async fn delete_workspace(app: AppHandle, id: String) -> Result<WorkspacesSt
         state.active_id = state.workspaces[0].id.clone();
     }
     write_state(&app, &state)?;
-    let _ = fs::remove_dir_all(workspaces_root(&app).join(&id));
+    keep_deleted_workspace(&app, &id);
     if switched {
         let _ = crate::watcher::restart_watchers(app);
     }
     Ok(state)
+}
+
+#[cfg(test)]
+mod delete_keeps_data_tests {
+    use super::*;
+    use futures_util::FutureExt;
+
+    #[test]
+    fn deleting_a_workspace_keeps_its_data() {
+        let test = crate::test_support::TestApp::new();
+        let ws = create_workspace_silent(&test.app, "Second".into(), "folder".into(), "#478cbf".into()).unwrap();
+        let dir = workspace_dir(&test.app, &ws.id);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("marker.json"), "todos").unwrap();
+
+        delete_workspace(test.app.clone(), ws.id.clone()).now_or_never().unwrap().unwrap();
+
+        assert!(!dir.exists());
+        let kept = app_data_dir(&test.app).join("deleted-workspaces");
+        let found = fs::read_dir(kept).map(|entries| {
+            entries.flatten().any(|e| e.path().join("marker.json").is_file())
+        });
+        assert!(found.unwrap_or(false), "the data was destroyed");
+    }
 }

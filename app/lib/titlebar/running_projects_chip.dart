@@ -10,6 +10,7 @@ import '../api/events.dart';
 import '../api/projects.dart';
 import '../logic/duration.dart';
 import '../logic/running_projects.dart';
+import '../projects/stop_confirm.dart';
 import '../state/app_lifecycle.dart' show ghAppHidden;
 import 'providers.dart';
 import '../ui/core/i18n.dart';
@@ -147,7 +148,9 @@ class _RunningProjectsChipState extends ConsumerState<RunningProjectsChip> {
     });
   }
 
-  Future<void> _stop(String id) async {
+  Future<void> _stop(String id, String name) async {
+    _menu.close();
+    if (!await confirmStopProject(context, name)) return;
     try {
       await _source.stop(id);
     } on Object catch (error) {
@@ -226,7 +229,7 @@ class _RunningProjectsChipState extends ConsumerState<RunningProjectsChip> {
                           project: project,
                           now: _now,
                           onOpenConsole: () => _openConsole(project),
-                          onStop: () => _stop(project.id),
+                          onStop: () => _stop(project.id, project.name),
                         ),
                     ],
                   ),

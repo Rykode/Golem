@@ -166,15 +166,26 @@ fn load_registry_file(file: &Path) -> RegistryLoad {
 const REGISTRY_UNREADABLE: &str = "The installed versions list (godot-versions.json) could not be read, so it was left unchanged";
 
 pub fn read_registry_at(base: &Path) -> Vec<InstalledGodotVersion> {
-    let RegistryLoad::Loaded(list) = load_registry_file(&base.join("godot-versions.json")) else {
-        return vec![];
+    read_registry_checked_at(base).unwrap_or_default()
+}
+
+/// None when the list exists but cannot be read, which is not the same as having no installs.
+pub(crate) fn read_registry_checked(app: &AppHandle) -> Option<Vec<InstalledGodotVersion>> {
+    read_registry_checked_at(&app.path().app_data_dir().expect("no app data dir"))
+}
+
+fn read_registry_checked_at(base: &Path) -> Option<Vec<InstalledGodotVersion>> {
+    let list = match load_registry_file(&base.join("godot-versions.json")) {
+        RegistryLoad::Missing => return Some(vec![]),
+        RegistryLoad::Loaded(list) => list,
+        RegistryLoad::Unparseable | RegistryLoad::Unreadable => return None,
     };
-    list.into_iter()
+    Some(list.into_iter()
         .map(|mut v| {
             v.supports_console = supports_console(Path::new(&v.executable_path));
             v
         })
-        .collect()
+        .collect())
 }
 
 /// Two installs can finish together; without this one read-modify-write loses the other's entry.
@@ -824,33 +835,42 @@ async fn refresh_archive_releases(app: AppHandle) -> Result<Vec<GodotRelease>, S
         .get("https://godotengine.org/download/archive/")
         .send()
         .await
+        .and_then(reqwest::Response::error_for_status)
         .map_err(|e| format!("Failed to fetch Godot archive: {e}"))?
         .text()
         .await
         .map_err(|e| e.to_string())?;
 
     let tags = parse_archive_tags(&index_html);
-    let releases: Vec<GodotRelease> =
+    let probed: Vec<(GodotRelease, bool)> =
         futures_util::stream::iter(tags.into_iter().filter(|t| meets_min_version(t)))
             .map(|tag| {
                 let client = client.clone();
                 async move {
-                    let assets = fetch_archive_assets(&client, &tag).await;
-                    if assets.is_empty() {
-                        None
-                    } else {
-                        Some(GodotRelease { tag, assets })
-                    }
+                    let (assets, failed) = fetch_archive_assets(&client, &tag).await;
+                    (GodotRelease { tag, assets }, failed)
                 }
             })
             .buffered(8)
-            .filter_map(|r| async move { r })
             .collect()
             .await;
 
-    let releases = dedupe_releases(releases);
-    write_releases_cache(&app, "archive", &releases);
-    Ok(releases)
+    let failed = probed.iter().filter(|(_, failed)| *failed).count();
+    let releases = dedupe_releases(probed.into_iter().map(|(r, _)| r).filter(|r| !r.assets.is_empty()).collect());
+    if archive_cacheable(releases.len(), failed) {
+        write_releases_cache(&app, "archive", &releases);
+        return Ok(releases);
+    }
+    match read_cache_allow_stale(&app, "archive") {
+        Some((stale, _)) if !stale.is_empty() => Ok(stale),
+        _ if releases.is_empty() => Err("Couldn't fetch the Godot archive. Try again in a moment.".into()),
+        _ => Ok(releases),
+    }
+}
+
+/// An empty or partly fetched list must not be served from the cache for the next hour.
+fn archive_cacheable(releases: usize, failed_probes: usize) -> bool {
+    releases > 0 && failed_probes == 0
 }
 
 fn parse_archive_tags(html: &str) -> Vec<String> {
@@ -935,7 +955,9 @@ fn archive_asset_slugs() -> Vec<(&'static str, &'static str)> {
     slugs
 }
 
-async fn fetch_archive_assets(client: &reqwest::Client, tag: &str) -> Vec<GodotReleaseAsset> {
+/// The assets found, and whether any probe failed for a reason other than the file not existing.
+async fn fetch_archive_assets(client: &reqwest::Client, tag: &str) -> (Vec<GodotReleaseAsset>, bool) {
+    let mut failed = false;
     let (version, flavor) = parse_tag_parts(tag);
     let mut assets = Vec::new();
     for (slug, platform) in archive_asset_slugs() {
@@ -944,9 +966,11 @@ async fn fetch_archive_assets(client: &reqwest::Client, tag: &str) -> Vec<GodotR
             "https://downloads.godotengine.org/?version={version}&flavor={flavor}&slug={slug}&platform={platform}"
         );
         let Ok(resp) = client.head(&url).send().await else {
+            failed = true;
             continue;
         };
         if !resp.status().is_success() {
+            failed |= resp.status().is_server_error() || resp.status() == reqwest::StatusCode::TOO_MANY_REQUESTS;
             continue;
         }
         let size = resp
@@ -962,7 +986,7 @@ async fn fetch_archive_assets(client: &reqwest::Client, tag: &str) -> Vec<GodotR
             is_mono: slug.contains("mono"),
         });
     }
-    assets
+    (assets, failed)
 }
 
 pub(crate) fn meets_min_version(tag: &str) -> bool {
@@ -2635,5 +2659,15 @@ mod release_list_tests {
         let written = serde_json::to_string(&new_releases_cache(&[])).unwrap();
         let current: ReleasesCache = serde_json::from_str(&written).unwrap();
         assert_eq!(cache_fetched_at(&current, "github"), current.fetched_at);
+    }
+}
+
+#[cfg(test)]
+mod archive_cache_tests {
+    #[test]
+    fn an_empty_or_partial_archive_list_is_not_cached() {
+        assert!(!super::archive_cacheable(0, 0));
+        assert!(!super::archive_cacheable(5, 1));
+        assert!(super::archive_cacheable(5, 0));
     }
 }

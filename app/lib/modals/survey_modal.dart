@@ -205,7 +205,8 @@ class _SurveyModalState extends State<SurveyModal> {
             _surveyBadge(theme),
             Text(
               '${intro == null || intro.trim().isEmpty ? '' : '${intro.trim()}\n\n'}Your answers go to me (Ryko) only. They are sent with a random ID, '
-              'the app version and your operating system. Nothing about you or your projects.',
+              'the app version and your operating system. The ID is the same for every survey from this install, '
+              'so your answers can be linked together. Nothing about your projects is sent.',
               style: theme.text(size: GhTextSize.sm, color: theme.muted, lineHeight: 1.625),
             ),
             for (final q in widget.survey.questions) _question(theme, q),

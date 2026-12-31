@@ -168,7 +168,7 @@ fn shell_command(command: &str, folder: &str) -> Command {
     }
 }
 
-fn kill_tree(child: &mut std::process::Child) {
+pub(crate) fn kill_tree(child: &mut std::process::Child) {
     #[cfg(windows)]
     {
         let mut kill = Command::new("taskkill");
