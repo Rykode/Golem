@@ -7,6 +7,7 @@ import '../api/project_todos.dart';
 import '../logic/friendly_error.dart';
 import '../logic/open_todos.dart';
 import '../src/rust/api/types.dart';
+import '../todos/todo_logic.dart';
 
 @immutable
 class ProjectTodosState {
@@ -56,13 +57,15 @@ class ProjectTodosState {
   int get hashCode => Object.hash(identityHashCode(todos), loaded, loading, error, saving, saveError);
 }
 
+typedef TodosChange = List<ProjectTodo> Function(List<ProjectTodo> current);
+
 final projectTodosProvider = NotifierProvider.autoDispose.family<ProjectTodosNotifier, ProjectTodosState, String>(ProjectTodosNotifier.new);
 
 class ProjectTodosNotifier extends Notifier<ProjectTodosState> {
   ProjectTodosNotifier(this.projectId);
 
   final String projectId;
-  List<ProjectTodo>? _failedTodos;
+  final List<TodosChange> _failed = [];
   int _generation = 0;
 
   @override
@@ -96,54 +99,81 @@ class ProjectTodosNotifier extends Notifier<ProjectTodosState> {
   Future<void> _saveQueue = Future<void>.value();
   List<ProjectTodo>? _lastKnown;
 
-  /// Applies [change] to the latest todos and saves, one save at a time, so two quick edits
-  /// cannot overwrite each other with a list built from stale state.
-  Future<bool> mutateTodos(List<ProjectTodo> Function(List<ProjectTodo> current) change, {bool rememberFailure = true}) {
-    final result = _saveQueue.then((_) {
-      // The provider is autoDispose: the panel can close while an earlier save is in flight, and
-      // reading `state` then throws. Fall back to the last list this notifier saw or saved.
-      final current = ref.mounted ? state.todos : _lastKnown;
-      if (current == null) return Future<bool>.value(false);
-      return saveTodos(change(current), rememberFailure: rememberFailure);
-    });
+  Future<T> _enqueue<T>(Future<T> Function() run) {
+    final result = _saveQueue.then((_) => run());
     _saveQueue = result.then<void>((_) {}, onError: (Object _) {});
     return result;
   }
 
-  Future<bool> saveTodos(List<ProjectTodo> nextTodos, {bool rememberFailure = true}) async {
-    _set((s) => rememberFailure ? s.copyWith(saving: true, saveError: () => null) : s.copyWith(saving: true));
+  // The provider is autoDispose: the panel can close while an earlier save is in flight, and
+  // reading `state` then throws. Fall back to the last list this notifier saw or saved.
+  List<ProjectTodo>? get _current => ref.mounted ? state.todos : _lastKnown;
+
+  /// Applies [change] to the latest todos and saves, one save at a time, so two quick edits
+  /// cannot overwrite each other with a list built from stale state.
+  Future<bool> mutateTodos(TodosChange change, {bool rememberFailure = true}) => _enqueue(() async {
+    final current = _current;
+    if (current == null) return false;
+    return saveTodos(change(current), change: change, rememberFailure: rememberFailure);
+  });
+
+  /// Writes only the fields [edited] changes from [original]. A retry leaves alone any of them that
+  /// were saved differently in the meantime.
+  Future<bool> editTodo(ProjectTodo original, ProjectTodo edited, {bool rememberFailure = true}) => mutateTodos((current) {
+    final saved = _current?.where((todo) => todo.id == original.id).firstOrNull ?? original;
+    final wanted = mergeEditedTodo(original: original, edited: saved, live: edited);
+    return [
+      for (final entry in current) entry.id == original.id ? mergeEditedTodo(original: original, edited: wanted, live: entry) : entry,
+    ];
+  }, rememberFailure: rememberFailure);
+
+  /// A failed save is remembered as [change] (by default: writing [nextTodos]) until [retrySave] lands it.
+  Future<bool> saveTodos(List<ProjectTodo> nextTodos, {TodosChange? change, bool rememberFailure = true}) async {
+    final error = await _write(nextTodos);
+    if (error == null) return true;
+    if (rememberFailure) {
+      _failed.add(change ?? (_) => nextTodos);
+      _set((s) => s.copyWith(saveError: () => error));
+    }
+    return false;
+  }
+
+  /// Returns the error message, or null once the list is on disk.
+  Future<String?> _write(List<ProjectTodo> nextTodos) async {
+    _set((s) => s.copyWith(saving: true));
     try {
       final saved = await ProjectTodosApi.save(projectId, nextTodos);
       _lastKnown = saved;
-      _failedTodos = null;
-      _set((s) => s.copyWith(todos: saved, saveError: () => null));
+      _set((s) => s.copyWith(todos: saved));
       notifyTodosChanged();
-      return true;
+      return null;
     } catch (error) {
-      if (rememberFailure) {
-        _failedTodos = nextTodos;
-        _set((s) => s.copyWith(saveError: () => friendlyError(error)));
-      }
-      return false;
+      return friendlyError(error);
     } finally {
       _set((s) => s.copyWith(saving: false));
     }
   }
 
-  Future<TodoSyncResult> sync(bool scanComments) async {
-    final run = _saveQueue.then((_) => ProjectTodosApi.sync(projectId, scanComments));
-    _saveQueue = run.then<void>((_) {}, onError: (Object _) {});
-    final result = await run;
-    _lastKnown = result.todos;
-    _failedTodos = null;
-    _set((s) => s.copyWith(todos: result.todos));
-    notifyTodosChanged();
-    return result;
-  }
+  Future<TodoSyncResult> sync(bool scanComments) => _enqueue(() async {
+    _set((s) => s.copyWith(saving: true));
+    try {
+      final result = await ProjectTodosApi.sync(projectId, scanComments);
+      _lastKnown = result.todos;
+      _set((s) => s.copyWith(todos: result.todos));
+      notifyTodosChanged();
+      return result;
+    } finally {
+      _set((s) => s.copyWith(saving: false));
+    }
+  });
 
-  Future<bool> retrySave() async {
-    final failed = _failedTodos;
-    if (failed == null) return false;
-    return mutateTodos((_) => failed);
-  }
+  /// Replays the failed changes on top of the current list, so anything added since is kept.
+  Future<bool> retrySave() => _enqueue(() async {
+    final current = _current;
+    if (current == null || _failed.isEmpty) return false;
+    final error = await _write(_failed.fold(current, (todos, change) => change(todos)));
+    if (error == null) _failed.clear();
+    _set((s) => s.copyWith(saveError: () => error));
+    return error == null;
+  });
 }

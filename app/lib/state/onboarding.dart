@@ -375,8 +375,12 @@ class OnboardingNotifier extends Notifier<OnboardingState> {
         if (result.templateScanDir != null && isFeatureEnabled(result, GhFeatureId.templates.id)) soft(TemplatesApi.syncWithScanDir()),
       ]);
       if (!skip) await beforeComplete?.call();
-      await ref.read(settingsProvider.notifier).save(result);
-      if (!skip && afterComplete != null) unawaited(afterComplete());
+      try {
+        await ref.read(settingsProvider.notifier).save(result);
+      } finally {
+        // the morph is what takes the cover off the app, so it plays even when the save fails
+        if (!skip && afterComplete != null) unawaited(afterComplete());
+      }
       ref.read(themePreviewProvider.notifier).clear();
       try {
         await SettingsApi.restartWatchers();

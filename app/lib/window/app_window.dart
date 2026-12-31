@@ -16,6 +16,7 @@ import '../src/rust/api/native.dart' as native;
 import '../src/rust/api/window.dart' as rust;
 import '../ui/feedback/toast.dart';
 import 'process_exit.dart';
+import 'quit_guard.dart';
 import 'tray.dart';
 
 const Size defaultWindowSize = Size(1280, 720);
@@ -370,8 +371,22 @@ class AppWindow {
       await _saveState();
       hide();
     } else {
-      await quit();
+      await requestQuit();
     }
+  }
+
+  /// A quit the user asked for, which the shell may stop to ask about unfinished work.
+  /// [quit] stays unconditional for the core's exit request.
+  Future<void> requestQuit() async {
+    if (_closing) return;
+    final confirm = quitConfirm;
+    if (confirm != null) {
+      // Saved before asking: a log-off can end the process while the question is up.
+      await flushPendingSave().catchError((Object _) {});
+      await _saveState();
+      if (!await confirm()) return;
+    }
+    await quit();
   }
 
   /// The bounds are cached from move and resize events, and on Linux a read taken while

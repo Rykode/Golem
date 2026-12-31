@@ -10,6 +10,7 @@ import 'package:godothub/src/providers.dart' as legacy;
 import 'package:godothub/src/rust/api/types.dart';
 import 'package:godothub/state/settings.dart';
 import 'package:godothub/state/workspaces.dart';
+import 'package:godothub/ui/feedback/toast.dart';
 
 import '../support/fake_rust.dart';
 import 'data_fixtures.dart';
@@ -78,6 +79,34 @@ void main() {
     await container.read(settingsProvider.notifier).save(copySettings(container.read(settingsProvider).value!, language: 'vi-VN'));
     expect(backend.saved.single.language, 'vi-VN');
     expect(container.read(settingsProvider).value?.language, 'vi-VN');
+  });
+
+  test('SET-9 a failed debounced save shows a toast', () async {
+    CoreBackend(rust, active: 'w1');
+    final gate = Completer<AppSettings>();
+    var calls = 0;
+    rust.on('crateApiSettingsUpdateSettings', ({required AppSettings settings}) async {
+      if (++calls == 1) return gate.future;
+      throw Exception('disk full');
+    });
+    final messages = <String>[];
+    final unsubscribe = ghToasts.subscribe((toasts) => messages.addAll(toasts.map((t) => t.message)));
+    addTearDown(() {
+      unsubscribe();
+      ghToasts.clear();
+    });
+    final container = createContainer([settingsProvider]);
+    await settle();
+    final notifier = container.read(settingsProvider.notifier);
+
+    final first = notifier.save(settingsWith(language: 'ru-RU'));
+    final second = settingsWith(language: 'ja-JP');
+    await notifier.save(second);
+    gate.complete(settingsWith(language: 'ru-RU'));
+    await first;
+    await Future<void>.delayed(const Duration(milliseconds: saveDebounceMs + 100));
+    expect(calls, 2);
+    expect(messages, contains('disk full'));
   });
 
   test('updates made while a save is in flight are debounced into one save of the latest value', () async {

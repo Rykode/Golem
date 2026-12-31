@@ -48,10 +48,7 @@ class TodoBoard extends ChangeNotifier {
 
   Future<bool> addTodo(ProjectTodo todo) => notifier.mutateTodos((current) => [...current, todo], rememberFailure: false);
 
-  Future<bool> updateTodo(ProjectTodo updated, {bool rememberFailure = true}) => notifier.mutateTodos(
-    (current) => [for (final todo in current) todo.id == updated.id ? updated : todo],
-    rememberFailure: rememberFailure,
-  );
+  Future<bool> updateTodo(ProjectTodo updated) => notifier.editTodo(todos.where((t) => t.id == updated.id).firstOrNull ?? updated, updated);
 
   void setStatus(ProjectTodo todo, TodoStatus status) {
     _previousStatus.remove(todo.id);

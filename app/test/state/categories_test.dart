@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:godothub/src/rust/api/types.dart';
 import 'package:godothub/state/categories.dart';
+import 'package:godothub/state/projects.dart';
 import 'package:godothub/state/workspaces.dart';
 
 import '../support/fake_rust.dart';
@@ -74,6 +75,20 @@ void main() {
     await settle();
     expect(container.read(categoriesProvider).data, isEmpty);
     expect(container.read(categoriesProvider).error, isNull);
+  });
+
+  test('removing a category reloads the projects that pointed at it', () async {
+    var assigned = 'Category a';
+    rust.on('crateApiProjectsListProjects', () async => [project('p', category: assigned)]);
+    rust.on('crateApiSettingsRefreshTrayMenu', () async {});
+    rust.on('crateApiCategoriesDeleteCategory', ({required String id}) async => assigned = '');
+    final container = createContainer([categoriesProvider, projectsProvider]);
+    await settle();
+    expect(container.read(projectsProvider).data.single.category, 'Category a');
+
+    await container.read(categoriesProvider.notifier).remove('a');
+    await settle();
+    expect(container.read(projectsProvider).data.single.category, '');
   });
 
   test('mutations call the backend and refetch', () async {

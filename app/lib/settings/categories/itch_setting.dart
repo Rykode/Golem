@@ -9,6 +9,7 @@ import '../../state/settings.dart';
 import '../../ui/controls/toggle.dart';
 import '../../ui/core/i18n.dart';
 import '../../ui/feedback/toast.dart';
+import '../settings_parts.dart';
 import 'settings_buttons.dart';
 
 String _ts(String key, {Map<String, Object?> args = const {}}) => ghTr('settings:$key', args: args);
@@ -48,7 +49,7 @@ class _ItchSettingState extends ConsumerState<ItchSetting> {
   void _setPath(String? path) {
     final settings = ref.read(settingsProvider).value;
     if (settings == null) return;
-    ref.read(settingsProvider.notifier).save(copySettings(settings, butlerPath: () => path)).ignore();
+    ref.read(settingsProvider.notifier).save(copySettings(settings, butlerPath: () => path)).orToast();
     _refresh(path);
   }
 
@@ -79,7 +80,7 @@ class _ItchSettingState extends ConsumerState<ItchSetting> {
           label: _ts('itch_label'),
           // Turning it off always works; turning it on needs butler.
           onChanged: found || settings.itchEnabled
-              ? (checked) => ref.read(settingsProvider.notifier).save(copySettings(settings, itchEnabled: checked)).ignore()
+              ? (checked) => ref.read(settingsProvider.notifier).save(copySettings(settings, itchEnabled: checked)).orToast()
               : null,
         ),
         Text(_ts('itch_desc'), style: help),

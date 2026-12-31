@@ -12,6 +12,7 @@ import '../i18n/i18n.dart';
 import '../i18n/i18n_controller.dart';
 import '../src/rust/api/native.dart' as native;
 import '../state/settings.dart';
+import '../ui/feedback/toast.dart';
 import 'app_window.dart';
 
 const trayShowLabel = 'Show GOLEM';
@@ -58,6 +59,17 @@ abstract interface class TrayBackend {
 
 abstract interface class DockMenu {
   void setRecent(List<native.RecentProject> projects);
+}
+
+/// Opens a project picked in the tray or Dock menu. A failure (an unplugged drive, a deleted
+/// folder) is shown to the user, with the window brought forward so the message can be seen.
+Future<void> openRecentFromMenu(String id) async {
+  try {
+    await native.openRecentProject(id: id);
+  } catch (error) {
+    AppWindow.maybeInstance?.showAndFocus();
+    ghToasts.reportError(error);
+  }
 }
 
 List<TrayEntry> buildTrayMenu({
@@ -160,9 +172,9 @@ class TrayController {
       backend: backend,
       tooltip: tooltip,
       loadRecent: native.refreshRecentProjects,
-      openRecent: (id) => native.openRecentProject(id: id).ignore(),
+      openRecent: (id) => openRecentFromMenu(id).ignore(),
       show: () => AppWindow.instance.showAndFocus(),
-      quit: () => AppWindow.instance.quit().ignore(),
+      quit: () => AppWindow.instance.requestQuit().ignore(),
       dock: Platform.isMacOS ? MacDockMenu() : null,
     );
     if (Platform.isLinux) controller.trayShown = await linuxTrayHostRunning();
@@ -270,7 +282,7 @@ class MacDockMenu implements DockMenu {
   MacDockMenu([this._channel = const MethodChannel('godothub/dock')]) {
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'openRecent' && call.arguments is String) {
-        await native.openRecentProject(id: call.arguments as String);
+        await openRecentFromMenu(call.arguments as String);
       }
     });
   }

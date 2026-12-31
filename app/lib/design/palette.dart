@@ -52,7 +52,8 @@ bool isDarkColor(String hex) {
 
 Color colorFromHex(String hex) {
   final clean = hex.replaceFirst('#', '');
-  if (clean.length == 8) {
+  // Anything else in a stored value that is not all hex falls through to the lenient parse, which never throws.
+  if (RegExp(r'^[0-9a-fA-F]{8}$').hasMatch(clean)) {
     final n = int.parse(clean, radix: 16);
     return Color(((n & 0xff) << 24) | (n >> 8));
   }

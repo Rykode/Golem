@@ -49,7 +49,7 @@ class DisplaySettings extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = GhTheme.of(context);
     final settings = ref.watch(settingsProvider).value ?? defaultSettings;
-    void update(AppSettings next) => ref.read(settingsProvider.notifier).save(next).ignore();
+    void update(AppSettings next) => ref.read(settingsProvider.notifier).save(next).orToast();
     final onMac = mac ?? isMac;
     final twelveHourLabel = lts('12h', args: {'time': formatTime(DateTime(2026, 1, 5, 14, 30), LastOpenedTimeFormat.h12)});
     Widget row(String key, bool checked, AppSettings Function(bool) apply) => SettingRow(

@@ -141,6 +141,7 @@ const _events = {
   AppEventKind.godotDownloadQueue,
   AppEventKind.godotDownloadError,
   AppEventKind.godotDownloadComplete,
+  AppEventKind.godotDownloadUnverified,
   AppEventKind.exportTemplatesQueued,
   AppEventKind.exportTemplatesProgress,
   AppEventKind.exportTemplatesStage,
@@ -327,6 +328,14 @@ class TaskTrayNotifier extends Notifier<List<TrayTask>> {
         final id = godotDownloadTaskId(key);
         updateTask(id, status: TaskStatus.completed);
         scheduleRemoval(id, taskCompletedRemovalDelay);
+      case AppEventKind.godotDownloadUnverified:
+        final payload = event.downloadUnverified;
+        if (payload == null) return;
+        ghToasts.pushToast(
+          GhToastType.info,
+          t.common.godot_download_unverified.args({'tag': payload.tag, 'reason': payload.reason}),
+          ttlMs: GhToastStore.errorTtlMs,
+        );
       case AppEventKind.exportTemplatesQueued:
         final tag = event.text;
         if (tag == null) return;

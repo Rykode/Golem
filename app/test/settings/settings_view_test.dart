@@ -15,6 +15,7 @@ import 'package:godothub/src/ui_prefs.dart';
 import 'package:godothub/state/app_signals.dart';
 import 'package:godothub/state/app_version.dart';
 import 'package:godothub/state/contributors.dart';
+import 'package:godothub/state/section_search.dart';
 import 'package:godothub/state/shell_signals.dart';
 import 'package:godothub/ui/controls/toggle.dart';
 import 'package:godothub/ui/core/i18n.dart';
@@ -35,7 +36,7 @@ class Host {
   AppSettings get last => saved.last;
 }
 
-Future<Host> pumpSettings(WidgetTester tester, {AppSettings? settings, Widget? body}) async {
+Future<Host> pumpSettings(WidgetTester tester, {AppSettings? settings, Widget? body, Object? saveError}) async {
   tester.view.physicalSize = const Size(1400, 1000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -46,6 +47,7 @@ Future<Host> pumpSettings(WidgetTester tester, {AppSettings? settings, Widget? b
         fakeSettings(
           () => settings ?? copySettings(baseSettings, setupComplete: true),
           onSave: (next) {
+            if (saveError != null) throw saveError;
             host.saved.add(next);
             return next;
           },
@@ -150,6 +152,115 @@ void main() {
     await base.settle(tester, 3);
     expect(find.text(ts('no_settings_match')), findsNothing);
     expect(find.text(ts('theme_preset_label')), findsOneWidget);
+  });
+
+  Future<void> type(WidgetTester tester, String query) async {
+    await tester.enterText(find.byType(TextField).first, query);
+    await base.settle(tester, 3);
+  }
+
+  final noResults = find.byKey(const ValueKey('settings-no-results'));
+
+  testWidgets('SET-1 correcting a query with no hits shows the matches again', (tester) async {
+    await pumpSettings(tester);
+    await type(tester, 'zzzz-nothing');
+    expect(noResults, findsOneWidget);
+    await type(tester, ts('project_icon_opacity_label'));
+    expect(noResults, findsNothing);
+    expect(find.descendant(of: find.byType(SettingsSubsection), matching: find.text(ts('project_icon_opacity_label'))), findsOneWidget);
+  });
+
+  testWidgets('SET-1 controls behind the empty state cannot take the focus', (tester) async {
+    rust.on('crateApiAppAppIdentifier', () => 'Ryko.GodotHub');
+    await pumpSettings(tester);
+    await tester.tap(railItem('storage'));
+    await base.settle(tester, 3);
+    await type(tester, 'zzzz-nothing');
+    final hidden = find.text(ghTr('scan_now'), skipOffstage: false);
+    expect(Focus.of(tester.element(hidden)).canRequestFocus, isFalse);
+  });
+
+  testWidgets('SET-4 a section that changes its id leaves nothing behind', (tester) async {
+    var id = 'first';
+    late StateSetter rebuild;
+    await pumpSettings(
+      tester,
+      body: StatefulBuilder(
+        builder: (context, setState) {
+          rebuild = setState;
+          return SettingsSubsection(id: id, title: 'Alpha', child: const Text('control'));
+        },
+      ),
+    );
+    final container = ProviderScope.containerOf(tester.element(find.byType(SettingsSubsection)));
+    final subscription = container.listen(sectionSearchProvider, (_, _) {});
+    addTearDown(subscription.close);
+    rebuild(() => id = 'second');
+    await base.settle(tester, 3);
+    expect(subscription.read().visible, {'second'});
+  });
+
+  testWidgets('SET-3 clicking the active category again keeps the other matches', (tester) async {
+    await pumpSettings(tester);
+    await tester.tap(railItem('appearance'));
+    await base.settle(tester, 3);
+    await type(tester, ts('project_icon_opacity_label'));
+    expect(noResults, findsNothing);
+    expect(find.descendant(of: find.byType(SettingsSubsection), matching: find.text(ts('project_icon_opacity_label'))), findsOneWidget);
+  });
+
+  testWidgets('SET-4 a page without sections is not replaced by the empty state', (tester) async {
+    await pumpSettings(tester);
+    await type(tester, ts('project_icon_opacity_label'));
+    await tester.tap(find.text(ts('app_version_label', args: {'version': '2.0.0'})));
+    await base.settle(tester, 4);
+    expect(categoryTitle(ts('credits')), findsOneWidget);
+    expect(noResults, findsNothing);
+  });
+
+  testWidgets('SET-8 search finds the action cards on Advanced', (tester) async {
+    await pumpSettings(tester);
+    await tester.tap(railItem('advanced'));
+    await base.settle(tester, 3);
+    for (final title in [ts('restart_app'), ts('reset_settings'), ts('usage_ping_label')]) {
+      await type(tester, title);
+      expect(noResults, findsNothing, reason: title);
+      expect(find.text(title), findsWidgets, reason: title);
+      expect(find.text(ts('delete_app_data')), findsNothing, reason: title);
+    }
+  });
+
+  testWidgets('SET-5 pressing Custom while it is selected keeps the colours', (tester) async {
+    final host = await pumpSettings(
+      tester,
+      settings: copySettings(baseSettings, setupComplete: true, themePreset: 'custom', accentColor: '#ff0000'),
+      body: const SingleChildScrollView(child: AppearanceSettings()),
+    );
+    await tester.tap(find.byKey(const ValueKey('preset-custom')));
+    await base.settle(tester, 3);
+    expect(host.saved, isEmpty);
+  });
+
+  testWidgets('SET-9 a failed appearance save shows a toast', (tester) async {
+    await pumpSettings(
+      tester,
+      settings: copySettings(baseSettings, setupComplete: true, themePreset: 'custom'),
+      saveError: Exception('disk full'),
+    );
+    await tester.tap(find.byKey(const ValueKey('segment:light')));
+    await base.settle(tester, 4);
+    expect(find.text('disk full'), findsOneWidget);
+    await base.drainToasts(tester);
+  });
+
+  testWidgets('SET-9 a failed save from another category shows a toast', (tester) async {
+    await pumpSettings(tester, saveError: Exception('disk full'));
+    await tester.tap(railItem('advanced'));
+    await base.settle(tester, 3);
+    await tester.tap(find.byWidgetPredicate((w) => w is GhToggle && w.label == ts('check_updates_startup_label')));
+    await base.settle(tester, 4);
+    expect(find.text('disk full'), findsOneWidget);
+    await base.drainToasts(tester);
   });
 
   testWidgets('a settings load failure shows an error with retry instead of defaults', (tester) async {

@@ -79,7 +79,7 @@ class AppearanceSettings extends ConsumerStatefulWidget {
 }
 
 class _AppearanceSettingsState extends ConsumerState<AppearanceSettings> {
-  void _update(AppSettings next) => ref.read(settingsProvider.notifier).save(next).ignore();
+  void _update(AppSettings next) => ref.read(settingsProvider.notifier).save(next).orToast();
 
   void _openPresets(GhThemeMode mode, AppSettings settings) {
     showGhModal<void>(
@@ -158,7 +158,10 @@ class _AppearanceSettingsState extends ConsumerState<AppearanceSettings> {
                     icon: GhIcons.palette,
                     label: lts('theme_preset_custom'),
                     selected: custom,
-                    onPressed: () => _update(withCustomTheme(settings)),
+                    onPressed: () {
+                      final next = withPreset(settings, 'custom');
+                      if (next != null) _update(next);
+                    },
                   ),
                 ],
               ),

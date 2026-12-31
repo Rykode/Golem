@@ -106,6 +106,7 @@
   "default_folder": "Default",
   "default_downloads_go_to": "Default Downloads will go to \"{{path}}\"",
   "open_terminal": "Open terminal",
+  "godot_download_unverified": "{{tag}} was downloaded without checksum verification: {{reason}}",
   "downloading_version": "Downloading {{version}}",
   "downloading_asset": "Downloading {{title}}",
   "asset_download_failed": "Template download failed",
@@ -1215,6 +1216,9 @@
     "confirm_description": "This replaces res://addons/{{folder}} with version {{version}} from the Asset Library. The old folder is moved to the Trash, so any changes you made to the addon are kept there. Close the project in Godot first.",
     "footer_hint": "Addons installed through GOLEM are matched exactly. Others are matched by name, so check the result before updating."
   },
+  "quit_confirm_title": "Quit while work is running?",
+  "quit_confirm_desc": "Downloads, imports or exports are still running. Quitting now can leave them half finished.",
+  "quit_anyway": "Quit anyway",
   "reload_confirm_title": "Reload GOLEM?",
   "reload_confirm_desc": "Any unsaved changes in open forms will be lost.",
   "color_presets": "Presets",

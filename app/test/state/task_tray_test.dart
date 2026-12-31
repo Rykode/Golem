@@ -9,6 +9,7 @@ import 'package:godothub/src/rust/api/types.dart';
 import 'package:godothub/state/settings.dart';
 import 'package:godothub/state/task_tray.dart';
 import 'package:godothub/titlebar/task_tray.dart';
+import 'package:godothub/ui/feedback/toast.dart';
 
 import '../support/fake_rust.dart';
 import '../support/settings_fakes.dart';
@@ -153,6 +154,25 @@ void main() {
       await send(tester, ev(AppEventKind.godotDownloadQueued, text: '4.1-stable'));
       await send(tester, ev(AppEventKind.godotDownloadCanceled, text: '4.1-stable'));
       expect(tasks(), isEmpty);
+    });
+
+    testWidgets('an archive installed without checksum verification is reported', (tester) async {
+      ghToasts.clear();
+      addTearDown(ghToasts.clear);
+      await start(tester);
+      await send(
+        tester,
+        const AppEvent(
+          kind: AppEventKind.godotDownloadUnverified,
+          name: '',
+          json: 'null',
+          downloadUnverified: DownloadUnverified(tag: '4.3-stable', reason: 'checksum file unavailable'),
+        ),
+      );
+      final message = ghToasts.toasts.single.message;
+      expect(message, contains('4.3-stable'));
+      expect(message, contains('checksum file unavailable'));
+      await tester.pump(const Duration(minutes: 1));
     });
 
     testWidgets('export templates track platforms, stages, errors, completion and cancel', (tester) async {

@@ -10,6 +10,7 @@ import '../../state/settings.dart';
 import '../../ui/controls/toggle.dart';
 import '../../ui/core/i18n.dart';
 import '../../ui/feedback/toast.dart';
+import '../settings_parts.dart';
 import 'settings_buttons.dart';
 
 String _ts(String key, {Map<String, Object?> args = const {}}) => ghTr('settings:$key', args: args);
@@ -73,7 +74,7 @@ class _OnyxSettingState extends ConsumerState<OnyxSetting> {
           label: _ts('onyx_label'),
           // Turning it off always works; turning it on needs a current install.
           onChanged: ready || settings.onyxEnabled
-              ? (checked) => ref.read(settingsProvider.notifier).save(copySettings(settings, onyxEnabled: checked)).ignore()
+              ? (checked) => ref.read(settingsProvider.notifier).save(copySettings(settings, onyxEnabled: checked)).orToast()
               : null,
         ),
         Text(_ts('onyx_desc'), style: help),
@@ -86,8 +87,7 @@ class _OnyxSettingState extends ConsumerState<OnyxSetting> {
           children: [
             if (status != null && !ready)
               SettingsButton(
-                onPressed: () =>
-                    OpenerApi.openUrl(status.releasesUrl).catchError((Object e) => ghToasts.reportError(e)),
+                onPressed: () => OpenerApi.openUrl(status.releasesUrl).catchError((Object e) => ghToasts.reportError(e)),
                 icon: GhIcons.externalLink,
                 label: _ts(status.path == null ? 'onyx_download' : 'onyx_update'),
                 tone: SettingsButtonTone.accent,

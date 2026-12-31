@@ -57,6 +57,14 @@ class SectionSearchNotifier extends Notifier<SectionSearchState> {
     state = SectionSearchState(query: state.query, visible: next);
   }
 
+  /// Drops a section that left the page. Unlike [reportMatch] it never starts a set, so a page
+  /// without sections stays "nothing reported" instead of "nothing matches".
+  void forget(String id) {
+    final previous = state.visible;
+    if (previous == null || !previous.contains(id)) return;
+    state = SectionSearchState(query: state.query, visible: {...previous}..remove(id));
+  }
+
   void clear() {
     state = SectionSearchState(visible: state.visible);
     SchedulerBinding.instance.addPostFrameCallback((_) {

@@ -37,6 +37,8 @@ import '../state/keyboard_shortcuts.dart';
 import '../state/news.dart';
 import '../state/open_todos_sync.dart';
 import '../state/projects.dart';
+import '../state/running_exports.dart';
+import '../state/task_tray.dart';
 import '../logic/features.dart';
 import '../logic/open_todos.dart';
 import '../state/project_todos.dart';
@@ -84,6 +86,8 @@ import '../versions/versions_view.dart';
 import '../modals/create_project_modal.dart';
 import '../state/categories.dart';
 import '../state/godot_versions.dart';
+import '../window/app_window.dart';
+import '../window/quit_guard.dart';
 import '../window/tray.dart';
 import 'placeholder_view.dart';
 import 'sidebar_prefs.dart';
@@ -188,6 +192,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         if (crash != null) _queueProjectCrash(crash);
       }),
     );
+    quitConfirm = _confirmQuit;
     _announcement.start();
     _ping.start();
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkProjectsHealth());
@@ -202,6 +207,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   void dispose() {
     _splashTimer?.cancel();
+    if (quitConfirm == _confirmQuit) quitConfirm = null;
     _ping.stop();
     for (final subscription in _subscriptions) {
       subscription.cancel();
@@ -328,6 +334,32 @@ class _AppShellState extends ConsumerState<AppShell> {
     } finally {
       _applyingUpdate = false;
     }
+  }
+
+  bool _confirmingQuit = false;
+
+  /// Scans are left out: they only read, and run again at the next launch.
+  Future<bool> _confirmQuit() async {
+    if (!mounted) return true;
+    const scans = {TaskType.scanProjects, TaskType.scanVersions};
+    final busy =
+        ref.read(runningExportsProvider).isNotEmpty ||
+        ref.read(taskTrayProvider).any((task) => task.status.active && !scans.contains(task.type));
+    if (!busy) return true;
+    // Quit can come from the tray while the window is hidden, also with the question already open.
+    AppWindow.maybeInstance?.showAndFocus();
+    if (_confirmingQuit) return false;
+    _confirmingQuit = true;
+    final tr = context.tr.common;
+    final confirmed = await showGhConfirmDialog(
+      context,
+      title: tr.quit_confirm_title,
+      description: tr.quit_confirm_desc,
+      confirmLabel: tr.quit_anyway,
+      variant: GhConfirmVariant.normal,
+    );
+    _confirmingQuit = false;
+    return confirmed;
   }
 
   Future<void> _confirmRestart() async {
@@ -811,6 +843,9 @@ class _AppShellState extends ConsumerState<AppShell> {
   Widget build(BuildContext context) {
     ref.watch(discordRpcProvider);
     ref.watch(traySyncProvider);
+    // Kept alive from the start, so work begun before a quit is known about.
+    ref.listen(taskTrayProvider, (_, _) {});
+    ref.listen(runningExportsProvider, (_, _) {});
     ref.watch(openTodosProvider);
     ref.watch(todoDueNotificationsProvider);
     final theme = GhTheme.of(context);

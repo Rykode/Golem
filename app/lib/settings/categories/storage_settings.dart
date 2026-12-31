@@ -30,7 +30,7 @@ class _StorageSettingsState extends ConsumerState<StorageSettings> {
   String? _scanMessage;
   bool _scanning = false;
 
-  void _save(AppSettings Function(AppSettings s) change) => saveSettings(ref, change).ignore();
+  void _save(AppSettings Function(AppSettings s) change) => saveSettings(ref, change).orToast();
 
   Future<void> _runScan(AppSettings settings) async {
     if (_scanning) return;
@@ -266,11 +266,7 @@ class _StorageSettingsState extends ConsumerState<StorageSettings> {
         Row(
           spacing: theme.space(3),
           children: [
-            SettingsOutlineButton(
-              label: ghTr('scan_now'),
-              icon: GhIcons.refresh,
-              onPressed: _scanning ? null : () => _runScan(settings),
-            ),
+            SettingsOutlineButton(label: ghTr('scan_now'), icon: GhIcons.refresh, onPressed: _scanning ? null : () => _runScan(settings)),
             if (scanMessage != null)
               Flexible(
                 child: Text(

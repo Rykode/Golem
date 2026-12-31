@@ -51,6 +51,30 @@ void main() {
     expect(defaultBackground, json['background']);
   });
 
+  test('a corrupted 8 character colour does not throw', () {
+    expect(() => colorFromHex('#zzzzzzzz'), returnsNormally);
+    expect(() => colorFromHex('#12 45678'), returnsNormally);
+    expect(colorFromHex('#457ff280'), const Color(0x80457ff2));
+    for (final colors in [(background: '#zzzzzzzz', accent: '#457ff2'), (background: '#15171c', accent: '#zzzzzzzz')]) {
+      expect(
+        () => GhTheme.fromSettings(
+          themeMode: 'dark',
+          themePreset: 'custom',
+          accentColor: colors.accent,
+          backgroundColor: colors.background,
+          raisedContrast: 8,
+          cornerRadius: 10,
+          uiDensity: 1,
+          fontScale: 1,
+          projectIconOpacity: 1,
+          showScrollbars: true,
+          platformBrightness: Brightness.dark,
+        ),
+        returnsNormally,
+      );
+    }
+  });
+
   test('buildCustomPalette matches the TypeScript output for every case', () {
     final cases = fixtures['palettes'] as List<dynamic>;
     expect(cases, hasLength(greaterThan(600)));

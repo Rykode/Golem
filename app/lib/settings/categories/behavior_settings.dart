@@ -48,7 +48,7 @@ class BehaviorSettings extends ConsumerWidget {
     if (settings == null) return const SizedBox.shrink();
     final theme = GhTheme.of(context);
     final mac = isMacOverride ?? isMac;
-    void save(AppSettings Function(AppSettings s) change) => saveSettings(ref, change).ignore();
+    void save(AppSettings Function(AppSettings s) change) => saveSettings(ref, change).orToast();
     Widget toggle(String labelKey, bool checked, AppSettings Function(AppSettings s, bool v) change) =>
         GhToggle(checked: checked, label: _ts(labelKey), onChanged: (value) => save((s) => change(s, value)));
     final landingTabs = [

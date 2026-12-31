@@ -24,6 +24,7 @@ import '../../survey/survey.dart';
 import '../../ui/core/interaction.dart';
 import '../../ui/feedback/modal_shell.dart';
 import '../../ui/feedback/toast.dart';
+import '../settings_parts.dart';
 
 enum _CrashTest { exitCode, abort }
 
@@ -223,7 +224,7 @@ class _DebugSettingsState extends ConsumerState<DebugSettings> {
   void _showOnboarding() {
     final settings = ref.read(settingsProvider).value;
     if (settings == null) return;
-    ref.read(settingsProvider.notifier).save(copySettings(settings, setupComplete: false)).ignore();
+    ref.read(settingsProvider.notifier).save(copySettings(settings, setupComplete: false)).orToast();
   }
 
   @override
@@ -352,7 +353,9 @@ class _DebugSettingsState extends ConsumerState<DebugSettings> {
             _DebugRow(
               label: 'Preview sample survey',
               description: 'Opens a local sample survey. Nothing is sent anywhere.',
-              children: [_DebugButton(label: 'Preview sample', onPressed: () => _showSurvey(Survey.tryParse(_sampleSurvey)!, live: false).ignore())],
+              children: [
+                _DebugButton(label: 'Preview sample', onPressed: () => _showSurvey(Survey.tryParse(_sampleSurvey)!, live: false).ignore()),
+              ],
             ),
             _DebugRow(
               label: 'Show active survey',
@@ -365,7 +368,8 @@ class _DebugSettingsState extends ConsumerState<DebugSettings> {
               children: [
                 _DebugButton(
                   label: 'Open editor',
-                  onPressed: () => showGhModal<void>(context, (modal) => SurveyEditorModal(onClose: () => Navigator.of(modal).pop())).ignore(),
+                  onPressed: () =>
+                      showGhModal<void>(context, (modal) => SurveyEditorModal(onClose: () => Navigator.of(modal).pop())).ignore(),
                 ),
               ],
             ),

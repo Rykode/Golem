@@ -10,6 +10,7 @@ import '../logic/pending_save.dart';
 import '../logic/platform.dart';
 import '../logic/settings_copy.dart';
 import '../src/rust/api/types.dart';
+import '../ui/feedback/toast.dart';
 import 'app_lifecycle.dart';
 import 'workspaces.dart';
 
@@ -192,7 +193,8 @@ class SettingsNotifier extends AsyncNotifier<AppSettings> {
     );
   }
 
-  void _reportSaveError(Object error) => debugPrint('Failed to save settings: $error');
+  /// For saves no caller can see fail: the debounced one and the system theme follow.
+  void _reportSaveError(Object error) => ghToasts.reportError(error);
 
   Future<void> _flushPending() {
     _saveTimer?.cancel();

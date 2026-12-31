@@ -23,6 +23,7 @@ import '../ui/core/button.dart';
 import '../ui/core/i18n.dart';
 import '../ui/core/interaction.dart';
 import '../ui/feedback/modal_shell.dart';
+import '../ui/feedback/toast.dart';
 import '../ui/reusables/state_panel.dart';
 import '../ui/reusables/view_header.dart';
 import '../ui/shell/overlay_scroll_area.dart';
@@ -127,7 +128,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     for (final node in _railNodes.values) {
       node.dispose();
     }
-    flushPendingSave().catchError((Object _) {});
+    flushPendingSave().catchError(ghToasts.reportError);
     super.dispose();
   }
 
@@ -140,7 +141,8 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
 
   void _changeCategory(String next) {
     if (!mounted) return;
-    _search.reset();
+    // Mounted sections report only changes, so resetting the same page would lose their matches.
+    if (next != _cat) _search.reset();
     setState(() => _cat = next);
   }
 
@@ -292,11 +294,26 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                                         message: settingsErrorText(loadError),
                                         onRetry: () => ref.invalidate(settingsProvider),
                                       )
-                                    : search.noResults
-                                    ? _NoResults(onClear: _search.clear)
-                                    : KeyedSubtree(
-                                        key: ValueKey('settings-content:$cat'),
-                                        child: settingsCategoryContent(cat, onCheckUpdates: _openUpdates, onReportBug: _openBugReport),
+                                    : Column(
+                                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                                        children: [
+                                          // stays mounted behind the empty state, so a corrected query can find matches
+                                          Offstage(
+                                            offstage: search.noResults,
+                                            child: ExcludeFocus(
+                                              excluding: search.noResults,
+                                              child: KeyedSubtree(
+                                                key: ValueKey('settings-content:$cat'),
+                                                child: settingsCategoryContent(
+                                                  cat,
+                                                  onCheckUpdates: _openUpdates,
+                                                  onReportBug: _openBugReport,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          if (search.noResults) _NoResults(onClear: _search.clear),
+                                        ],
                                       ),
                               ),
                             ),

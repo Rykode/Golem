@@ -35,10 +35,12 @@ class GhAnimatedNumber extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final motion = GhMotion.of(context);
+    // The app's Localizations carries the UI language.
+    final language = locale ?? Localizations.maybeLocaleOf(context)?.toLanguageTag();
     if (!motion.prefs.animatedNumbers || motion.prefs.intensity == GhMotionIntensity.none) {
-      return Text(ghPlainNumber(value), style: style);
+      return Text(ghFormatNumber(value, locale: language), style: style);
     }
-    return _NumberFlow(value: value, style: style, locale: locale, animate: motion.numbersOn);
+    return _NumberFlow(value: value, style: style, locale: language, animate: motion.numbersOn);
   }
 }
 

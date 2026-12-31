@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:godothub/src/rust/api/types.dart';
 import 'package:godothub/state/app_signals.dart';
 import 'package:godothub/state/open_todos_sync.dart';
 import 'package:godothub/state/project_todos.dart';
+import 'package:godothub/todos/todo_logic.dart';
 
 import '../support/fake_rust.dart';
 import 'data_fixtures.dart';
@@ -25,6 +28,17 @@ void main() {
   late Map<String, List<ProjectTodo>> server;
   late bool failSave;
   late int changes;
+
+  TodoSyncResult synced() => TodoSyncResult(
+    todos: [todo('synced')],
+    scanned: false,
+    imported: BigInt.zero,
+    closed: BigInt.zero,
+    reopened: BigInt.zero,
+    updated: BigInt.zero,
+    closedByCommits: BigInt.zero,
+    gitAvailable: true,
+  );
 
   setUp(() {
     rust = installFakeRust();
@@ -136,27 +150,127 @@ void main() {
     expect(state.error, isNotNull);
   });
 
-  test('a synced list replaces a failed save so retrySave cannot write it back', () async {
+  List<ProjectTodo> Function(List<ProjectTodo>) add(String id) =>
+      (current) => [...current, todo(id)];
+
+  test('R14-F3 a later successful save keeps the failed change for retry', () async {
+    final container = createContainer([projectTodosProvider('p1')]);
+    await settle();
+    final notifier = container.read(projectTodosProvider('p1').notifier);
+
+    failSave = true;
+    expect(await notifier.mutateTodos(add('x')), isFalse);
+    failSave = false;
+    expect(await notifier.mutateTodos(add('y'), rememberFailure: false), isTrue);
+    expect(container.read(projectTodosProvider('p1')).saveError, contains('read only'));
+
+    expect(await notifier.retrySave(), isTrue);
+    expect(container.read(projectTodosProvider('p1')).saveError, isNull);
+    expect(server['p1']!.map((t) => t.id), containsAll(['a', 'x', 'y']));
+    expect(await notifier.retrySave(), isFalse);
+  });
+
+  test('R14-F3 two failed changes are both retried', () async {
+    final container = createContainer([projectTodosProvider('p1')]);
+    await settle();
+    final notifier = container.read(projectTodosProvider('p1').notifier);
+
+    failSave = true;
+    await notifier.mutateTodos(add('x'));
+    await notifier.mutateTodos(add('y'));
+    failSave = false;
+    expect(await notifier.retrySave(), isTrue);
+    expect(server['p1']!.map((t) => t.id), containsAll(['a', 'x', 'y']));
+  });
+
+  test('R14-F4 retrying an edit keeps what was changed on that to-do since', () async {
+    server['p1'] = [todo('a')];
+    rust.on(_save, ({required String projectId, required List<ProjectTodo> todos}) async {
+      if (failSave) throw StateError('read only');
+      return server[projectId] = todos;
+    });
+    final container = createContainer([projectTodosProvider('p1')]);
+    await settle();
+    final notifier = container.read(projectTodosProvider('p1').notifier);
+    ProjectTodo live() => container.read(projectTodosProvider('p1')).todos.single;
+
+    failSave = true;
+    await notifier.editTodo(live(), live().copyWith(status: TodoStatus.done, dueDate: () => '2026-05-01'));
+    failSave = false;
+    await notifier.editTodo(live(), live().copyWith(status: TodoStatus.inProgress));
+    await notifier.editTodo(live(), live().copyWith(title: 'New title'));
+    expect(await notifier.retrySave(), isTrue);
+
+    expect(live().title, 'New title');
+    expect(live().status, TodoStatus.inProgress);
+    expect(live().dueDate, '2026-05-01');
+  });
+
+  test('R14-F3 of two failed edits to one field the later one wins', () async {
+    final container = createContainer([projectTodosProvider('p1')]);
+    await settle();
+    final notifier = container.read(projectTodosProvider('p1').notifier);
+    ProjectTodo live() => container.read(projectTodosProvider('p1')).todos.first;
+
+    failSave = true;
+    await notifier.editTodo(live(), live().copyWith(status: TodoStatus.done));
+    await notifier.editTodo(live(), live().copyWith(status: TodoStatus.paused));
+    failSave = false;
+    expect(await notifier.retrySave(), isTrue);
+    expect(live().status, TodoStatus.paused);
+  });
+
+  test('R14-F4 retry after a refresh keeps the to-dos added meanwhile', () async {
+    final container = createContainer([projectTodosProvider('p1')]);
+    await settle();
+    final notifier = container.read(projectTodosProvider('p1').notifier);
+
+    failSave = true;
+    await notifier.mutateTodos(add('x'));
+    failSave = false;
+    server['p1'] = [todo('a'), todo('crash')];
+    await notifier.refresh();
+    expect(await notifier.retrySave(), isTrue);
+    expect(server['p1']!.map((t) => t.id), containsAll(['a', 'crash', 'x']));
+  });
+
+  test('R14-F5 a sync marks the list as saving until it ends, also when it fails', () async {
+    var gate = Completer<TodoSyncResult>();
+    rust.on('crateApiTodoSyncSyncProjectTodos', ({required String projectId, required bool scanComments}) => gate.future);
+    final container = createContainer([projectTodosProvider('p1')]);
+    await settle();
+    final notifier = container.read(projectTodosProvider('p1').notifier);
+
+    final syncing = notifier.sync(false);
+    await settle();
+    expect(container.read(projectTodosProvider('p1')).saving, isTrue);
+    gate.complete(synced());
+    await syncing;
+    expect(container.read(projectTodosProvider('p1')).saving, isFalse);
+
+    gate = Completer<TodoSyncResult>();
+    final failing = expectLater(notifier.sync(false), throwsStateError);
+    await settle();
+    expect(container.read(projectTodosProvider('p1')).saving, isTrue);
+    gate.completeError(StateError('git'));
+    await failing;
+    expect(container.read(projectTodosProvider('p1')).saving, isFalse);
+  });
+
+  test('R14-F3 a sync keeps a failed change for retry on top of the synced list', () async {
     rust.on('crateApiTodoSyncSyncProjectTodos', ({required String projectId, required bool scanComments}) async {
-      return TodoSyncResult(
-        todos: [todo('synced')],
-        scanned: false,
-        imported: BigInt.zero,
-        closed: BigInt.zero,
-        reopened: BigInt.zero,
-        updated: BigInt.zero,
-        closedByCommits: BigInt.zero,
-        gitAvailable: true,
-      );
+      server[projectId] = [todo('synced')];
+      return synced();
     });
     final container = createContainer([projectTodosProvider('p1')]);
     await settle();
     final notifier = container.read(projectTodosProvider('p1').notifier);
     failSave = true;
-    expect(await notifier.saveTodos([todo('x')]), isFalse);
+    await notifier.mutateTodos(add('x'));
     failSave = false;
     await notifier.sync(false);
-    expect(await notifier.retrySave(), isFalse);
-    expect(container.read(projectTodosProvider('p1')).todos.map((t) => t.id), ['synced']);
+    expect(container.read(projectTodosProvider('p1')).saveError, isNotNull);
+    expect(await notifier.retrySave(), isTrue);
+    expect(server['p1']!.map((t) => t.id), containsAll(['synced', 'x']));
   });
 }
