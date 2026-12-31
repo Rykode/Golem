@@ -55,6 +55,16 @@ struct Job {
 #[derive(Default)]
 pub struct ExportRuns(Arc<Mutex<HashMap<String, Job>>>);
 
+pub(crate) fn any_running(app: &AppHandle) -> bool {
+    app.try_state::<ExportRuns>().is_some_and(|runs| {
+        runs.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .values()
+            .any(|job| job.run.status == "running")
+    })
+}
+
 fn string_field(fields: &[Setting], section: &str, key: &str) -> String {
     setting(fields, section, key)
         .and_then(|v| strings(v).into_iter().next())
@@ -628,6 +638,7 @@ fn start(
     }
     // An existing build is moved aside so a failed or cancelled export cannot destroy it.
     let mut aside: Option<PathBuf> = None;
+    let mut companions: Vec<(PathBuf, PathBuf)> = Vec::new();
     let spawned = (|| {
         fs::create_dir_all(output.parent().ok_or("Invalid output folder")?)
             .map_err(|e| e.to_string())?;
@@ -640,6 +651,7 @@ fn start(
             fs::rename(&output, &moved).map_err(|e| format!("Could not set the existing export aside: {e}"))?;
             aside = Some(moved);
         }
+        companions = set_aside_companions(&output)?;
         let args = export_args(&root, &preset.name, &output, legacy(&version));
         crate::console::spawn_job_console(
             &app,
@@ -656,6 +668,7 @@ fn start(
             if let Some(moved) = &aside {
                 let _ = fs::rename(moved, &output);
             }
+            settle_companions(&companions, false);
             store.lock().unwrap_or_else(std::sync::PoisonError::into_inner).remove(&run.id);
             return Err(error);
         }
@@ -687,6 +700,7 @@ fn start(
             "failed"
         }
         .into();
+        settle_companions(&companions, completed.status == "succeeded");
         if let Some(moved) = &aside {
             if completed.status == "succeeded" {
                 remove_path(moved);
@@ -1109,5 +1123,109 @@ mod tests {
         f.write("Game.app/Contents/MacOS/Game", b"game");
         f.write("Game.app/Contents/Resources/game.pck", b"pack");
         assert_eq!(artifact_size(&f.0.join("Game.app")).unwrap(), Some(8));
+    }
+}
+
+/// Files the export may rewrite beside its output (`Game.pck`, `index.wasm`), copied aside
+/// first. They are copied, not moved, so nothing disappears from the folder meanwhile.
+fn set_aside_companions(output: &Path) -> Result<Vec<(PathBuf, PathBuf)>, String> {
+    let (Some(folder), Some(stem), Some(output_name)) = (output.parent(), output.file_stem(), output.file_name()) else {
+        return Ok(vec![]);
+    };
+    let prefix = format!("{}.", stem.to_string_lossy());
+    let mut aside: Vec<(PathBuf, PathBuf)> = Vec::new();
+    let Ok(entries) = fs::read_dir(folder) else {
+        return Ok(aside);
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let text = name.to_string_lossy();
+        if name == output_name || !text.starts_with(&prefix) || !entry.file_type().is_ok_and(|t| t.is_file()) {
+            continue;
+        }
+        let copy = folder.join(format!(".{text}.godothub-previous"));
+        if let Err(error) = fs::copy(entry.path(), &copy) {
+            let _ = fs::remove_file(&copy);
+            settle_companions(&aside, true);
+            return Err(format!("Could not set the existing export aside: {error}"));
+        }
+        aside.push((entry.path(), copy));
+    }
+    Ok(aside)
+}
+
+fn settle_companions(aside: &[(PathBuf, PathBuf)], succeeded: bool) {
+    for (original, copy) in aside {
+        if succeeded {
+            let _ = fs::remove_file(copy);
+        } else {
+            // A copy that cannot be moved back stays next to the file.
+            let _ = fs::rename(copy, original);
+        }
+    }
+}
+
+#[cfg(test)]
+mod companion_tests {
+    use super::*;
+
+    fn folder() -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("godothub-companions-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&dir).unwrap();
+        for (name, content) in [("index.html", "old"), ("index.wasm", "old-wasm"), ("index.pck", "old-pck"), ("notes.txt", "keep")] {
+            fs::write(dir.join(name), content).unwrap();
+        }
+        dir
+    }
+    fn read(dir: &Path, name: &str) -> String {
+        fs::read_to_string(dir.join(name)).unwrap()
+    }
+
+    #[test]
+    fn a_failed_export_restores_the_files_beside_the_output() {
+        let dir = folder();
+        let aside = set_aside_companions(&dir.join("index.html")).unwrap();
+        fs::write(dir.join("index.wasm"), "partial").unwrap();
+        settle_companions(&aside, false);
+        assert_eq!(read(&dir, "index.wasm"), "old-wasm");
+        assert_eq!(read(&dir, "index.pck"), "old-pck");
+        assert_eq!(read(&dir, "notes.txt"), "keep");
+        assert_eq!(fs::read_dir(&dir).unwrap().count(), 4);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_successful_export_keeps_the_new_files_and_the_untouched_ones() {
+        let dir = folder();
+        let aside = set_aside_companions(&dir.join("index.html")).unwrap();
+        fs::write(dir.join("index.wasm"), "new-wasm").unwrap();
+        settle_companions(&aside, true);
+        assert_eq!(read(&dir, "index.wasm"), "new-wasm");
+        assert_eq!(read(&dir, "index.pck"), "old-pck");
+        assert_eq!(fs::read_dir(&dir).unwrap().count(), 4);
+        let _ = fs::remove_dir_all(dir);
+    }
+}
+
+#[cfg(test)]
+mod busy_tests {
+    use super::*;
+
+    #[test]
+    fn a_running_export_keeps_the_hidden_app_alive() {
+        let test = crate::test_support::TestApp::new();
+        test.app.manage(ExportRuns::default());
+        assert!(!crate::projects::keeps_app_alive(&test.app));
+        let run: ExportRun = serde_json::from_value(serde_json::json!({
+            "id": "r", "project_id": "p", "project_name": "P", "preset_name": "Web",
+            "output_path": "x", "status": "running", "size_bytes": null, "exit_code": null,
+            "error": null, "started_at_ms": 0,
+        }))
+        .unwrap();
+        test.app.state::<ExportRuns>().0.lock().unwrap().insert(
+            "r".into(),
+            Job { run, workspace: PathBuf::new(), root: PathBuf::new(), cancel: Arc::new(AtomicBool::new(false)) },
+        );
+        assert!(crate::projects::keeps_app_alive(&test.app));
     }
 }

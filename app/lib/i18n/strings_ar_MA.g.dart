@@ -1940,6 +1940,7 @@ class _Translations$git$ar_MA extends Translations$git$en_US {
 	@override String get delete_branch_desc => 'The branch is removed from this repository. Commits that exist only on this branch can be lost.';
 	@override String get drop_stash_title => 'Drop {{stash}}?';
 	@override String get drop_stash_desc => 'The stashed changes are deleted and cannot be brought back.';
+	@override String get stash_list_changed => 'تغيّرت قائمة التخزين المؤقت، لذلك لم يُحذف شيء. راجع القائمة وحاول مرة أخرى.';
 	@override String get discard_all_confirm_title => 'Discard all changes?';
 	@override String get discard_all_confirm_desc => 'Your uncommitted changes are put in a stash first, so you can bring them back from the Branches tab.';
 	@override String get sync_no_remote => 'Add a remote to sync this repository.';
@@ -5242,6 +5243,7 @@ extension on TranslationsArMa {
 			'git.delete_branch_desc' => 'The branch is removed from this repository. Commits that exist only on this branch can be lost.',
 			'git.drop_stash_title' => 'Drop {{stash}}?',
 			'git.drop_stash_desc' => 'The stashed changes are deleted and cannot be brought back.',
+			'git.stash_list_changed' => 'تغيّرت قائمة التخزين المؤقت، لذلك لم يُحذف شيء. راجع القائمة وحاول مرة أخرى.',
 			'git.discard_all_confirm_title' => 'Discard all changes?',
 			'git.discard_all_confirm_desc' => 'Your uncommitted changes are put in a stash first, so you can bring them back from the Branches tab.',
 			'git.sync_no_remote' => 'Add a remote to sync this repository.',
@@ -5333,9 +5335,9 @@ extension on TranslationsArMa {
 			'settings.screen_reader_label' => 'إشعارات قارئ الشاشة',
 			'settings.advanced' => 'متقدمة',
 			'settings.integrations' => 'التطبيقات المتصلة',
-			'settings.motion' => 'Motion',
 			_ => null,
 		} ?? switch (path) {
+			'settings.motion' => 'Motion',
 			'settings.data' => 'Data & Backup',
 			'settings.git_auth_title' => 'سجل الدخول مع {{provider}}',
 			'settings.git_auth_copy_code' => 'انسخ الرمز',
@@ -5847,9 +5849,9 @@ extension on TranslationsArMa {
 			'versions.source_archive' => 'Godot أرشيف',
 			'versions.source_mise' => 'mise',
 			'versions.switch_to_archive' => 'بدل لأرشيف Godot',
-			'versions.sort_version_latest' => 'الأحدث',
 			_ => null,
 		} ?? switch (path) {
+			'versions.sort_version_latest' => 'الأحدث',
 			'versions.sort_version_oldest' => 'الأقدم',
 			'versions.sort_version_recently_installed' => 'المثبت مؤخرا',
 			'versions.sort_version_oldest_installed' => 'المثبت قديما',

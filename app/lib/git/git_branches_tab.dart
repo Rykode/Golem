@@ -95,6 +95,8 @@ class _GitBranchesTabState extends State<GitBranchesTab> {
 
   Future<void> _dropStash(int index, String ref) async {
     if (_git.busy != null) return;
+    final path = _git.path;
+    final seen = [..._git.stashes];
     final ok = await confirmRemoval(
       context,
       RemovalConfirm.gitStashDrop,
@@ -103,8 +105,10 @@ class _GitBranchesTabState extends State<GitBranchesTab> {
       confirmLabel: gitTr('drop_stash'),
       variant: GhConfirmVariant.danger,
     );
-    if (!ok || !mounted) return;
-    await _stashAction(() => _git.stashDrop(index), 'stash_dropped_ok');
+    if (!ok || !mounted || _git.path != path) return;
+    await _stashAction(() async {
+      if (!await _git.stashDrop(index, seen)) throw gitTr('stash_list_changed');
+    }, 'stash_dropped_ok');
   }
 
   Widget _branchesSection(GhTheme theme) {

@@ -6,7 +6,7 @@
 Steps: build, seed, capture, compose (see README.md next to this file).
 Needs Python 3.10+, Pillow, git, and the Flutter and Rust toolchains for `build`.
 """
-import argparse, ctypes, ctypes.wintypes as wt, datetime as dt, json, os, random, shutil
+import argparse, ctypes, ctypes.wintypes as wt, datetime as dt, hashlib, json, os, random, shutil
 import struct, subprocess, sys, time, uuid, zlib
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
@@ -14,10 +14,12 @@ APP = os.path.join(ROOT, "app")
 WORK = os.path.join(APP, "build", "screenshots")
 DATA = os.path.join(WORK, "data")
 # Short, neutral folder: project paths show up in the list view. Override with GODOTHUB_SCREENSHOT_DEMO.
-DEMO = os.environ.get("GODOTHUB_SCREENSHOT_DEMO", r"C:\GodotDemo")
+DEMO = os.environ.get("GODOTHUB_SCREENSHOT_DEMO") or r"C:\GodotDemo"
+MARKER = ".godothub-screenshots"  # in DEMO: the folder is ours, so seed may delete it
 RAW = os.path.join(WORK, "raw")
 EXE = os.path.join(APP, "build", "windows", "x64", "runner", "Release", "godothub.exe")
 OUT = os.path.join(ROOT, "assets")
+STAMP = os.path.join(WORK, "build.sha256")  # hash of the Dart code the build step produced
 
 ACCENT = (0x45, 0x7F, 0xF2)
 PAD, RADIUS = 96, 14
@@ -49,11 +51,22 @@ RAW_ONLY = {"projects-list", "projects-grid"}  # captured for a split, never wri
 SLANT = 150  # horizontal run of each dividing line
 
 # --------------------------------------------------------------------------- build
+def _app_hash():
+    path = os.path.join(os.path.dirname(EXE), "data", "app.so")
+    if not os.path.isfile(path): return None
+    with open(path, "rb") as f: return hashlib.sha256(f.read()).hexdigest()
+
 def build():
     os.makedirs(DATA, exist_ok=True)
     define = "UPDATER_LAB_DATA=" + DATA.replace("\\", "/")  # runs the app on its own data folder
+    # The build rewrites these folders. Restore them only if there are no edits of yours to lose.
+    generated = ["linux", "macos", "windows/flutter"]
+    status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", *generated], cwd=APP, capture_output=True, text=True)
+    clean = status.returncode == 0 and not status.stdout.strip()
     subprocess.run(["flutter", "build", "windows", "--release", "--dart-define=" + define], cwd=APP, check=True, shell=True)
-    subprocess.run(["git", "checkout", "--", "linux", "macos", "windows/flutter"], cwd=APP)
+    with open(STAMP, "w") as f: f.write(_app_hash() or "")
+    if clean: subprocess.run(["git", "checkout", "--", *generated], cwd=APP)
+    else: print("not restoring", ", ".join(generated), "(uncommitted changes, or git failed); check them with git status")
 
 # --------------------------------------------------------------------------- seed (all dummy data)
 GD = '''extends Node
@@ -138,9 +151,12 @@ def seed():
     now = dt.datetime.now().astimezone()
     iso = lambda d: d.isoformat()
     uid = lambda: str(uuid.uuid4())
+    if os.path.exists(DEMO) and not (os.path.isdir(DEMO) and (not os.listdir(DEMO) or os.path.isfile(os.path.join(DEMO, MARKER)))):
+        sys.exit(f"Not deleting {DEMO}: it was not created by this script. Remove it yourself or set GODOTHUB_SCREENSHOT_DEMO.")
     for d in (DATA, DEMO): _rmtree(d)
     games, vers, tpl = (os.path.join(DEMO, n) for n in ("Games", "Versions", "Templates"))
     for d in (games, vers, tpl, DATA): os.makedirs(d)
+    open(os.path.join(DEMO, MARKER), "w").close()
 
     installed = []
     for tag, ver, mono, name, ago in VERSIONS:
@@ -271,6 +287,9 @@ def _grab(h, name):
 
 def capture(only):
     if not os.path.exists(EXE): sys.exit("No build found. Run the build step first.")
+    # A normal build has the same path but opens your real library.
+    built = open(STAMP).read() if os.path.isfile(STAMP) else ""
+    if not built or built != _app_hash(): sys.exit("The build is not the screenshot build. Run the build step first.")
     if not os.path.isdir(os.path.join(DATA, "workspaces")): sys.exit("No sample data. Run the seed step first.")
     user32.SetProcessDPIAware()
     os.makedirs(RAW, exist_ok=True)

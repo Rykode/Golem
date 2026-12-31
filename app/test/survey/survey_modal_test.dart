@@ -53,4 +53,9 @@ void main() {
     await base.settle(tester);
     expect(closed, isTrue);
   });
+
+  testWidgets('says the random ID is the same for every survey', (tester) async {
+    await base.openModal(tester, (close) => SurveyModal(survey: survey(), onSend: (_) async {}, onClose: close));
+    expect(find.textContaining('ID is the same for every survey'), findsOneWidget);
+  });
 }

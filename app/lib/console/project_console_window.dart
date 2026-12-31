@@ -16,6 +16,7 @@ import '../logic/console_log.dart';
 import '../logic/format_bytes.dart';
 import '../logic/friendly_error.dart';
 import '../logic/running_projects.dart';
+import '../projects/stop_confirm.dart';
 import '../src/rust/api/types.dart';
 import '../src/ui_prefs.dart';
 import '../state/app_lifecycle.dart';
@@ -419,15 +420,21 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
     ProjectsApi.clearConsole(id).catchError((Object error) => ghToasts.pushToast(GhToastType.error, friendlyError(error)));
   }
 
-  void _stop() {
+  Future<void> _stop() async {
     final id = _activeId;
     if (id == null) return;
-    final action = _states[id]?.exportRun != null
+    final state = _states[id];
+    final export = state?.exportRun != null;
+    final tool = id.startsWith(toolConsolePrefix);
+    if (!export && !tool) {
+      if (!await confirmStopProject(context, state?.name ?? id) || !mounted) return;
+    }
+    final action = export
         ? ExportsApi.cancel(id)
-        : id.startsWith(toolConsolePrefix)
+        : tool
         ? ExportsApi.stopTool(id)
         : ProjectsApi.stop(id);
-    action.catchError((Object error) => ghToasts.pushToast(GhToastType.error, friendlyError(error)));
+    await action.catchError((Object error) => ghToasts.pushToast(GhToastType.error, friendlyError(error)));
   }
 
   Size get _pillSize => (_pillKey.currentContext?.findRenderObject() as RenderBox?)?.size ?? Size.zero;

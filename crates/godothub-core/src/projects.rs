@@ -214,12 +214,55 @@ fn ensure_project_identity_cached(project_path: &str, id: &str, category: Option
     }
 }
 
+/// A project list as stored, before each entry is checked.
+#[derive(serde::Deserialize)]
+struct StoredProjects {
+    #[serde(default)]
+    schema_version: u32,
+    #[serde(default)]
+    projects: Vec<serde_json::Value>,
+    #[serde(default)]
+    unreadable: Vec<serde_json::Value>,
+}
+
+impl TryFrom<StoredProjects> for ProjectStore {
+    type Error = String;
+
+    /// One entry that does not fit is set aside and kept in the file. When none fits, the file
+    /// as a whole is treated as damaged.
+    fn try_from(stored: StoredProjects) -> Result<Self, String> {
+        let listed = stored.projects.len();
+        let mut projects = Vec::new();
+        let mut unreadable = Vec::new();
+        for entry in stored.projects {
+            match serde_json::from_value::<Project>(entry.clone()) {
+                Ok(project) => projects.push(project),
+                Err(_) => unreadable.push(entry),
+            }
+        }
+        if listed > 0 && projects.is_empty() {
+            return Err("No project entry could be read".into());
+        }
+        // Entries an earlier version could not read may fit this one.
+        for entry in stored.unreadable {
+            match serde_json::from_value::<Project>(entry.clone()) {
+                Ok(project) => projects.push(project),
+                Err(_) => unreadable.push(entry),
+            }
+        }
+        Ok(ProjectStore { schema_version: stored.schema_version, projects, unreadable })
+    }
+}
+
 #[derive(serde::Serialize, serde::Deserialize, Default)]
+#[serde(try_from = "StoredProjects")]
 pub(crate) struct ProjectStore {
     #[serde(default)]
     pub schema_version: u32,
     #[serde(default)]
     pub projects: Vec<Project>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unreadable: Vec<serde_json::Value>,
 }
 
 impl persist::Versioned for ProjectStore {
@@ -256,10 +299,12 @@ pub(crate) fn write_projects_to(
     let store = ProjectStore {
         schema_version: <ProjectStore as persist::Versioned>::VERSION,
         projects: projects.clone(),
+        unreadable: load_projects_from(dir).value.unreadable,
     };
     persist::write_json_with_backup(&projects_path(dir), &store).map_err(|e| e.to_string())
 }
 
+#[cfg(test)]
 pub(crate) fn write_projects(app: &AppHandle, projects: &Vec<Project>) -> Result<(), String> {
     write_projects_to(&crate::workspace::active_workspace_dir(app), projects)
 }
@@ -1526,43 +1571,66 @@ pub async fn remove_project(app: AppHandle, id: String, delete_files: bool) -> R
         }
     }
 
+    forget_registration(&app, &project, delete_files)
+}
+
+/// Drops a project from the library, keeping what can be kept: its time, and unless the files
+/// were deleted its saved settings and the choice not to import the folder again.
+pub(crate) fn forget_registration(app: &AppHandle, project: &Project, delete_files: bool) -> Result<(), String> {
+    let id = project.id.as_str();
+    // A second registration of the same folder stays: its folder is neither archived nor
+    // dismissed, and the shared time history moves over to it.
+    let survivor = (!delete_files)
+        .then(|| {
+            read_projects(app)
+                .into_iter()
+                .find(|p| p.id != id && same_path(&p.path, &project.path))
+        })
+        .flatten();
+    if let Some(survivor) = survivor {
+        update_projects(app, |projects| projects.retain(|p| p.id != id))?;
+        crate::time_stats::merge_project_stats(app, id, Path::new(&project.path), &survivor.id);
+        crate::console::forget_console(app, id);
+        return Ok(());
+    }
+
     let mut archived = false;
     if !delete_files {
         let mut snapshot = project.clone();
         snapshot.session_started_at_ms = None;
         snapshot.time_today_seconds = 0;
         snapshot.time_week_seconds = 0;
-        let mut archive = read_dismissed_archive(&app);
+        let mut archive = read_dismissed_archive(app);
         archive.insert(archive_key(&project.path), snapshot);
-        match write_dismissed_archive(&app, &archive) {
+        match write_dismissed_archive(app, &archive) {
             Ok(()) => archived = true,
             Err(error) => eprintln!("Could not archive the removed project: {error}"),
         }
     }
 
-    let removal = update_projects(&app, |projects| projects.retain(|p| p.id != id));
+    let removal = update_projects(app, |projects| projects.retain(|p| p.id != id));
     if let Err(error) = removal {
         if archived {
-            let mut archive = read_dismissed_archive(&app);
+            let mut archive = read_dismissed_archive(app);
             archive.remove(&archive_key(&project.path));
-            let _ = write_dismissed_archive(&app, &archive);
+            let _ = write_dismissed_archive(app, &archive);
         }
         return Err(error);
     }
-    crate::time_stats::retire_project(&app, &project.id, Path::new(&project.path));
+    crate::time_stats::retire_project(app, &project.id, Path::new(&project.path));
 
     if !delete_files {
-        let mut s = crate::settings::read_settings(&app);
+        let mut s = crate::settings::read_settings(app);
         if !contains_path(&s.dismissed_project_paths, &project.path) {
             s.dismissed_project_paths.push(project.path.clone());
-            let _ = crate::settings::write_settings(&app, &s);
+            let _ = crate::settings::write_settings(app, &s);
         }
     }
 
-    crate::console::forget_console(&app, &id);
+    crate::console::forget_console(app, id);
 
     if delete_files {
-        if let Err(error) = crate::project_todos::remove_project_todos(&app, &project.id) {
+        if let Err(error) = crate::project_todos::remove_project_todos(app, &project.id) {
             eprintln!(
                 "Failed to remove todos for project {}: {}",
                 project.id, error
@@ -1970,12 +2038,17 @@ fn exit_if_hidden_and_idle(app: &AppHandle) {
     if app.host().main_window_visible() != Some(false) {
         return;
     }
-    let idle = app.try_state::<ActiveProcesses>().is_none_or(|state| {
-        state.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner).is_empty()
-    });
-    if idle {
-        app.host().exit(0);
+    if editors_open(app) {
+        return;
     }
+    if background_work(app) {
+        // Exiting would cut off a download or export. With no tray the hidden window could not be
+        // reached again, so it comes back.
+        EXIT_WHEN_EDITORS_CLOSE.store(false, Ordering::SeqCst);
+        app.host().show_main_window();
+        return;
+    }
+    app.host().exit(0);
 }
 
 /// Another editor still open on the project whose tracked editor just closed, if any.
@@ -2027,6 +2100,11 @@ fn wait_until_exited(app: &AppHandle, id: &str, reopen_when_closed: bool) {
         let (liveness, launched_at) = {
             let mut active = state.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             let Some(tracked) = active.get_mut(id) else {
+                if stopping().iter().any(|s| s == id) {
+                    drop(active);
+                    std::thread::sleep(POLL);
+                    continue;
+                }
                 return;
             };
             (tracked.liveness(), tracked.launched_at)
@@ -2061,6 +2139,8 @@ fn wait_until_exited(app: &AppHandle, id: &str, reopen_when_closed: bool) {
         } else {
             let mut active = state.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             match active.get(id) {
+                // A stop is deciding; look again once it has.
+                None if stopping().iter().any(|s| s == id) => None,
                 // Removed meanwhile (stopped), or replaced by a newer launch that has its own watcher.
                 None => return,
                 Some(tracked) if tracked.launched_at != launched_at => return,
@@ -2194,29 +2274,70 @@ pub async fn stop_project(app: AppHandle, id: String) -> Result<(), String> {
 }
 
 fn stop_project_blocking(app: AppHandle, id: String) -> Result<(), String> {
+    stop_tracked(&app, &id, kill_tracked)
+}
+
+/// Editors a stop is working on. Their entry is out of the map until the kill has an answer.
+/// Locked only while the `ActiveProcesses` lock is held, or on its own.
+static STOPPING: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+fn stopping() -> std::sync::MutexGuard<'static, Vec<String>> {
+    STOPPING.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+/// False once nothing is left for the watcher of `id` to watch.
+#[cfg(test)]
+fn watcher_should_stay(state: &ActiveProcesses, id: &str) -> bool {
+    let active = state.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    active.contains_key(id) || stopping().iter().any(|s| s == id)
+}
+
+/// Whether something still runs that exiting the app would cut off.
+#[cfg(test)]
+pub(crate) fn keeps_app_alive(app: &AppHandle) -> bool {
+    editors_open(app) || background_work(app)
+}
+
+fn editors_open(app: &AppHandle) -> bool {
+    app.try_state::<ActiveProcesses>().is_some_and(|state| {
+        !state.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner).is_empty()
+    })
+}
+
+fn background_work(app: &AppHandle) -> bool {
+    crate::export_runner::any_running(app)
+        || !crate::godot_versions::active_download_keys().is_empty()
+        || crate::export_templates::has_active_downloads()
+}
+
+fn stop_tracked(
+    app: &AppHandle,
+    id: &str,
+    kill: impl FnOnce(&mut TrackedProcess) -> Result<(), String>,
+) -> Result<(), String> {
     let state = app
         .try_state::<ActiveProcesses>()
         .ok_or("No running process found for this project")?;
 
     let mut tracked = {
         let mut active = state.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        active
-            .remove(&id)
-            .ok_or("No running process found for this project")?
+        let tracked = active
+            .remove(id)
+            .ok_or("No running process found for this project")?;
+        stopping().push(id.to_string());
+        tracked
     };
 
     let elapsed = tracked.launched_at.elapsed().ok();
-    if let Err(error) = kill_tracked(&mut tracked) {
+    if let Err(error) = kill(&mut tracked) {
         // The editor is still running: keep tracking it unless a newer launch already took the slot.
-        state
-            .0
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .entry(id.clone())
-            .or_insert(tracked);
+        let mut active = state.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        active.entry(id.to_string()).or_insert(tracked);
+        stopping().retain(|s| s != id);
         return Err(error);
     }
-    settle_project_session(&app, &id, elapsed);
+    stopping().retain(|s| s != id);
+    settle_project_session(app, id, elapsed);
     let _ = app.emit("project:exited", serde_json::json!({ "id": id }));
     Ok(())
 }
@@ -3393,5 +3514,64 @@ mod renderer_tests {
     #[test]
     fn unknown_renderers_are_refused() {
         assert!(blank_project_godot("\"Game\"", "4.4", Some("vulkan\"\n[x]")).is_err());
+    }
+}
+
+#[cfg(test)]
+mod bad_entry_tests {
+    use super::*;
+
+    fn entry(id: &str) -> serde_json::Value {
+        serde_json::json!({ "id": id, "name": id, "path": format!("/p/{id}"), "godot_version": "4.3",
+            "created_at": "", "pinned": false, "sort_order": 0 })
+    }
+
+    #[test]
+    fn one_bad_project_entry_does_not_bring_back_the_old_backup() {
+        let dir = std::env::temp_dir().join(format!("godothub-bad-entry-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&dir).unwrap();
+        let live = serde_json::json!({ "schema_version": 1, "projects": [entry("newer"), { "id": "broken-entry" }] });
+        let old = serde_json::json!({ "schema_version": 1, "projects": [entry("older")] });
+        fs::write(dir.join("projects.json"), live.to_string()).unwrap();
+        fs::write(dir.join("projects.json.bak"), old.to_string()).unwrap();
+
+        persist::update_json::<ProjectStore, _>(&projects_path(&dir), |_| {}).unwrap();
+        let list = read_projects_from(&dir);
+        assert_eq!(list.iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), ["newer"]);
+        write_projects_to(&dir, &list).unwrap();
+        let raw = fs::read_to_string(dir.join("projects.json")).unwrap();
+        assert!(raw.contains("broken-entry"), "the unreadable entry was lost");
+        let _ = fs::remove_dir_all(dir);
+    }
+}
+
+#[cfg(test)]
+mod failed_stop_tests {
+    use super::*;
+
+    #[test]
+    fn a_stop_that_fails_keeps_the_watcher_and_the_entry() {
+        let test = crate::test_support::TestApp::new();
+        test.app.manage(ActiveProcesses(Mutex::new(HashMap::new())));
+        let state = test.app.state::<ActiveProcesses>();
+        state.0.lock().unwrap().insert(
+            "p".into(),
+            TrackedProcess {
+                handle: TrackedHandle::Pid { pid: 1, project_path: "x".into() },
+                kill_tree: false,
+                launched_at: SystemTime::now(),
+                pid_revalidated: false,
+                engine_child: false,
+                console_log: false,
+                name: "P".into(),
+            },
+        );
+        let result = stop_tracked(&test.app, "p", |_| {
+            assert!(watcher_should_stay(&state, "p"), "the watcher would quit while the stop is in progress");
+            Err("could not kill".into())
+        });
+        assert!(result.is_err());
+        assert!(state.0.lock().unwrap().contains_key("p"));
+        assert!(watcher_should_stay(&state, "p"));
     }
 }

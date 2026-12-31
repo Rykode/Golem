@@ -226,14 +226,13 @@ pub fn scan_for_projects_blocking(
     let total = project_dirs.len();
     let _ = app.emit("project-scan-progress", (0usize, total));
 
-    let mut added = vec![];
-    for dir in project_dirs {
-        let path_str = dir.to_string_lossy().to_string();
-        if let Ok(p) = projects::register_project(app.clone(), path_str, String::new(), None) {
-            added.push(p);
-        }
-        let _ = app.emit("project-scan-progress", (added.len(), total));
-    }
+    let added = register_found(
+        project_dirs,
+        |dir| projects::register_project(app.clone(), dir.to_string_lossy().to_string(), String::new(), None).ok(),
+        |done| {
+            let _ = app.emit("project-scan-progress", (done, total));
+        },
+    );
     if !added.is_empty() {
         let _ = app.emit("watcher:project-scan-done", ());
     }
@@ -646,5 +645,33 @@ mod custom_build_tests {
         let taken = vec!["custom-my-engine".to_string()];
         assert_eq!(unique_custom_tag("My Engine", false, &taken), "custom-my-engine-2");
         assert_eq!(unique_custom_tag("My Engine", true, &taken), "custom-my-engine-mono");
+    }
+}
+
+/// Registers each folder found, reporting progress after every one.
+fn register_found<T>(
+    dirs: Vec<PathBuf>,
+    mut register: impl FnMut(&Path) -> Option<T>,
+    mut progress: impl FnMut(usize),
+) -> Vec<T> {
+    let mut added = vec![];
+    for (done, dir) in dirs.into_iter().enumerate() {
+        if let Some(p) = register(&dir) {
+            added.push(p);
+        }
+        progress(done + 1);
+    }
+    added
+}
+
+#[cfg(test)]
+mod progress_tests {
+    #[test]
+    fn progress_counts_folders_that_failed_to_register() {
+        let dirs = vec![std::path::PathBuf::from("a"), std::path::PathBuf::from("b")];
+        let mut seen = vec![];
+        let added = super::register_found(dirs, |_| None::<()>, |done| seen.push(done));
+        assert!(added.is_empty());
+        assert_eq!(seen, vec![1, 2]);
     }
 }

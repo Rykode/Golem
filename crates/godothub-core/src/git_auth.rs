@@ -510,7 +510,7 @@ pub async fn poll_device_flow(
     let access_token = grant.access_token.clone();
 
     forget_slow_down(&device_code);
-    // The one-time code is spent at this point, so a network failure here still saves the login.
+    // The one-time code is spent at this point, so a failure here still saves the login.
     let username = match client
         .get(&user_url)
         .header("Authorization", format!("Bearer {}", access_token))
@@ -523,8 +523,8 @@ pub async fn poll_device_flow(
             .ok()
             .and_then(|j| j[username_field].as_str().map(str::to_string))
             .unwrap_or_else(|| "user".to_string()),
-        Ok(user) => return Err(format!("Could not read the account after signing in (HTTP {}).", user.status())),
-        Err(_) => "user".to_string(),
+        // A refused lookup (a rate limit, say) must not lose the token either: the code cannot be used again.
+        _ => "user".to_string(),
     };
 
     update_auth(&app, |auth| {
@@ -1198,8 +1198,7 @@ pub async fn create_remote_repo(
             .unwrap_or_else(|_| "main".to_string())
             .trim()
             .to_string();
-        crate::git_helpers::git_cmd(&path2, ["push", "-u", "origin", &branch])
-            .map_err(|e| e.to_string())
+        crate::git_helpers::network_cmd(&path2, ["push", "--progress", "-u", "origin", &branch], crate::git_helpers::NETWORK_IDLE)
     })
     .await
     .map_err(|e| e.to_string())??;
@@ -1262,13 +1261,23 @@ pub(crate) fn resolve_remote_repo(path: &str, local_branch: Option<&str>) -> Opt
     })
 }
 
+/// Whether a remote's web host is the configured instance. An ssh or scp remote names no web port, so the instance's
+/// port is left out of the comparison only when the remote has none.
+fn same_web_host(instance: &str, remote: &str) -> bool {
+    let without_port = match instance.rsplit_once(':') {
+        Some((name, port)) if !port.is_empty() && port.bytes().all(|b| b.is_ascii_digit()) => name,
+        _ => instance,
+    };
+    instance.eq_ignore_ascii_case(remote) || without_port.eq_ignore_ascii_case(remote)
+}
+
 pub(crate) async fn remote_host(app: &AppHandle, web_url: &str) -> RemoteHost {
     let host = host_from_base_url(web_url).to_ascii_lowercase();
     if host == "github.com" {
         return RemoteHost::GitHub;
     }
     if let Ok(Some((token, base))) = gitlab_oauth_info(app).await {
-        if host_from_base_url(&base).eq_ignore_ascii_case(&host) {
+        if same_web_host(&host_from_base_url(&base), &host) {
             return RemoteHost::GitLab {
                 api_base: base.trim_end_matches('/').to_string(),
                 token: Some(token),
@@ -1820,5 +1829,65 @@ mod tests {
         let bare = parse_token_grant(&serde_json::json!({"access_token": "a"}), NOW).unwrap();
         assert!(bare.refresh_token.is_none() && bare.expires_at.is_none());
         assert!(parse_token_grant(&serde_json::json!({}), NOW).is_err());
+    }
+
+    fn block<T>(f: impl std::future::Future<Output = T>) -> T {
+        tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap().block_on(f)
+    }
+
+    /// Answers the token request with a grant and the account lookup with 403.
+    fn gitlab_that_refuses_the_account_lookup() -> String {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let base = format!("http://127.0.0.1:{}", listener.local_addr().unwrap().port());
+        std::thread::spawn(move || {
+            for mut stream in listener.incoming().flatten() {
+                std::thread::spawn(move || {
+                    let mut seen = Vec::new();
+                    let mut buf = [0u8; 4096];
+                    // The whole request: a GET ends with its head, the POST with the grant type of its body.
+                    loop {
+                        let n = stream.read(&mut buf).unwrap_or(0);
+                        seen.extend_from_slice(&buf[..n]);
+                        let text = String::from_utf8_lossy(&seen);
+                        let whole = if text.starts_with("POST") { text.contains("device_code&") || text.ends_with("device_code") } else { text.contains("\r\n\r\n") };
+                        if n == 0 || whole {
+                            break;
+                        }
+                    }
+                    let (status, body) = if seen.starts_with(b"POST") {
+                        ("200 OK", r#"{"access_token":"test-token"}"#)
+                    } else {
+                        ("403 Forbidden", "{}")
+                    };
+                    let _ = write!(stream, "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+                });
+            }
+        });
+        base
+    }
+
+    #[test]
+    fn a_granted_token_is_saved_when_the_account_lookup_is_refused() {
+        let app = test_app();
+        let base = gitlab_that_refuses_the_account_lookup();
+        let got = block(poll_device_flow(app.clone(), "gitlab".into(), "test-code".into(), Some(base), Some("cid".into())));
+        assert!(got.is_ok(), "{:?}", got.err());
+        assert_eq!(read_auth(&app).gitlab.map(|a| a.access_token), Some("test-token".into()));
+    }
+
+    #[test]
+    fn a_gitlab_on_its_own_web_port_is_found_from_an_ssh_remote() {
+        let app = test_app();
+        update_auth(&app, |auth| {
+            auth.gitlab = Some(GitAccount { base_url: Some("https://git.example.com:8443".into()), ..gitlab_account(None, None) });
+            Ok(())
+        })
+        .unwrap();
+        let host = |remote: &str| block(remote_host(&app, &crate::git::to_web_url(remote)));
+        assert!(matches!(host("git@git.example.com:team/proj.git"), RemoteHost::GitLab { token: Some(_), .. }));
+        // A web remote that names another port is another server, and never gets the token.
+        assert!(matches!(host("https://git.example.com:9000/team/proj.git"), RemoteHost::Other));
+        assert!(matches!(host("git@other.example.com:team/proj.git"), RemoteHost::Other));
     }
 }

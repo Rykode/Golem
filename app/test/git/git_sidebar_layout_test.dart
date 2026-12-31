@@ -1051,6 +1051,24 @@ void main() {
       await act('spike', 1, g('drop_stash'), 'drop:1');
     });
 
+    testWidgets('drop refuses when the stash list changed during the confirm', (tester) async {
+      final repo = await openBranches(tester, FakeGitRepo(stashes: [GitStashEntry(index: BigInt.zero, message: 'spike')]));
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(find.text('spike').first));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.descendant(of: find.byKey(const ValueKey(0)), matching: find.bySemanticsLabel(g('drop_stash'))));
+      await base.settle(tester);
+      // A stash made outside the app takes index 0.
+      repo.stashes = [GitStashEntry(index: BigInt.zero, message: 'from a terminal'), GitStashEntry(index: BigInt.one, message: 'spike')];
+      await tester.tap(find.text(g('drop_stash')).last);
+      await base.settle(tester);
+      expect(repo.calls, isNot(contains('drop:0')));
+      expect(find.text('from a terminal'), findsWidgets);
+      await base.drainToasts(tester);
+    });
+
     testWidgets('stash changes stashes the working tree', (tester) async {
       final repo = await openBranches(
         tester,

@@ -937,12 +937,24 @@ pub async fn mise_uninstall_godot_version(app: AppHandle, tag: String) -> Result
     } else {
         format!("{GODOT_TOOL}@{base}")
     };
-    tokio::task::spawn_blocking(move || run_mise_for(&["uninstall", &spec], INSTALL_TIMEOUT).map(|_| ()))
+    let result = tokio::task::spawn_blocking(move || run_mise_for(&["uninstall", &spec], INSTALL_TIMEOUT).map(|_| ()))
         .await
-        .map_err(|e| e.to_string())??;
+        .map_err(|e| e.to_string())?;
+    let installed = crate::godot_versions::read_registry(&app)
+        .iter()
+        .any(|v| v.tag == tag && Path::new(&v.executable_path).exists());
+    finish_uninstall(result, mise_binary().is_some(), installed)?;
 
     forget_version(&app, &tag);
     Ok(())
+}
+
+/// A failed uninstall only keeps the entry while there is still something mise could remove.
+fn finish_uninstall(result: Result<(), String>, mise_present: bool, exe_present: bool) -> Result<(), String> {
+    match result {
+        Err(error) if mise_present && exe_present => Err(error),
+        _ => Ok(()),
+    }
 }
 
 #[cfg(test)]
@@ -1220,5 +1232,17 @@ mod tests {
         assert_eq!(strip_mono(&mono_tag), ("4.5.1-stable", true));
         assert_eq!(number_from_version("4.5.1-stable"), "4.5.1");
         assert_eq!(number_from_version("4.5-beta3"), "4.5");
+    }
+}
+
+#[cfg(test)]
+mod uninstall_tests {
+    #[test]
+    fn a_version_mise_can_no_longer_remove_can_still_leave_the_list() {
+        let failed = || Err::<(), String>("mise failed".into());
+        assert!(super::finish_uninstall(failed(), false, true).is_ok(), "mise is gone");
+        assert!(super::finish_uninstall(failed(), true, false).is_ok(), "files are gone");
+        assert!(super::finish_uninstall(failed(), true, true).is_err(), "still installed");
+        assert!(super::finish_uninstall(Ok(()), true, true).is_ok());
     }
 }

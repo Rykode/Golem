@@ -463,6 +463,7 @@
   "delete_branch_desc": "The branch is removed from this repository. Commits that exist only on this branch can be lost.",
   "drop_stash_title": "Drop {{stash}}?",
   "drop_stash_desc": "The stashed changes are deleted and cannot be brought back.",
+  "stash_list_changed": "Danh sách stash đã thay đổi nên chưa xóa gì cả. Hãy kiểm tra danh sách và thử lại.",
   "discard_all_confirm_title": "Discard all changes?",
   "discard_all_confirm_desc": "Your uncommitted changes are put in a stash first, so you can bring them back from the Branches tab.",
   "sync_no_remote": "Add a remote to sync this repository.",

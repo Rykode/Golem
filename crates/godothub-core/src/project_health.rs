@@ -1060,6 +1060,14 @@ fn write_backup(app: &AppHandle, project: &Project, path: &Path, next: &str) -> 
     crate::persist::write_bytes(path, next.as_bytes()).map_err(|e| e.to_string())
 }
 
+fn remove_registration(app: &AppHandle, projects: &mut Vec<Project>, target: &str) -> Result<(), String> {
+    let Some(removed) = projects.iter().find(|p| p.id == target).cloned() else {
+        return Ok(());
+    };
+    projects.retain(|p| p.id != target);
+    crate::projects::forget_registration(app, &removed, false)
+}
+
 fn apply_fix(app: &AppHandle, id: &str, check_id: &str) -> Result<(), String> {
     static FIX_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let _guard = FIX_LOCK
@@ -1176,8 +1184,7 @@ fn apply_fix(app: &AppHandle, id: &str, check_id: &str) -> Result<(), String> {
             let registry = crate::workspace::active_workspace_dir(app).join("projects.json");
             let text = read_config(&registry)?;
             write_backup(app, &project, &registry, &text)?;
-            projects.retain(|p| p.id != target);
-            crate::projects::write_projects(app, &projects)?;
+            remove_registration(app, &mut projects, &target)?;
         }
         _ => return Err("This action must be completed from the Doctor panel.".into()),
     }
@@ -1442,5 +1449,46 @@ mod tests {
         assert!(checks[0].details[0].contains("missing.ico"));
         fs::remove_file(root.join("export_presets.cfg")).unwrap();
         fs::remove_dir(root).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod removal_tests {
+    use super::*;
+
+    #[test]
+    fn removing_a_stale_registration_archives_it_and_stops_reimport() {
+        let test = crate::test_support::TestApp::new();
+        let dir = test.project("stale", &[]);
+        fs::remove_file(dir.join("project.godot")).unwrap();
+        let mut list = crate::projects::read_projects(&test.app);
+        remove_registration(&test.app, &mut list, "stale").unwrap();
+
+        assert!(crate::projects::read_projects(&test.app).is_empty());
+        let workspace = crate::workspace::active_workspace_dir(&test.app);
+        let archive = fs::read_to_string(workspace.join("dismissed_projects.json")).unwrap_or_default();
+        assert!(archive.contains("\"stale\""), "not archived: {archive}");
+        assert_eq!(crate::settings::read_settings(&test.app).dismissed_project_paths.len(), 1);
+    }
+
+    #[test]
+    fn removing_a_duplicate_keeps_the_folders_time_history() {
+        let test = crate::test_support::TestApp::new();
+        let dir = test.project("first", &[]);
+        let mut list = crate::projects::read_projects(&test.app);
+        let mut second = list[0].clone();
+        second.id = "second".into();
+        list.push(second);
+        crate::projects::write_projects(&test.app, &list).unwrap();
+        crate::time_stats::record_session(&test.app, "first", 1_700_000_000_000, 100);
+        assert_eq!(crate::time_stats::total_seconds_for(&test.app, "first", &dir), 100);
+
+        remove_registration(&test.app, &mut list, "first").unwrap();
+
+        assert_eq!(crate::time_stats::total_seconds_for(&test.app, "second", &dir), 100);
+        crate::time_stats::record_session(&test.app, "second", 1_700_000_500_000, 5);
+        assert_eq!(crate::time_stats::total_seconds_for(&test.app, "second", &dir), 105);
+        let settings = crate::settings::read_settings(&test.app);
+        assert!(settings.dismissed_project_paths.is_empty(), "the survivor's folder was dismissed");
     }
 }

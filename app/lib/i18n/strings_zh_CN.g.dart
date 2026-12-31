@@ -1814,6 +1814,7 @@ class _Translations$git$zh_CN extends Translations$git$en_US {
 	@override String get delete_branch_desc => '此分支将从当前仓库中移除。仅存在于此分支的提交可能会丢失。';
 	@override String get drop_stash_title => '丢弃 {{stash}}？';
 	@override String get drop_stash_desc => '贮藏中的更改将被删除，且无法恢复。';
+	@override String get stash_list_changed => '贮藏列表已发生变化，因此未删除任何内容。请检查列表后重试。';
 	@override String get discard_all_confirm_title => '丢弃所有更改？';
 	@override String get discard_all_confirm_desc => '未提交的更改会先贮藏，你可以在「分支」选项卡中恢复它们。';
 	@override String get sync_no_remote => '请添加远程仓库以同步此仓库。';
@@ -4961,6 +4962,7 @@ extension on TranslationsZhCn {
 			'git.delete_branch_desc' => '此分支将从当前仓库中移除。仅存在于此分支的提交可能会丢失。',
 			'git.drop_stash_title' => '丢弃 {{stash}}？',
 			'git.drop_stash_desc' => '贮藏中的更改将被删除，且无法恢复。',
+			'git.stash_list_changed' => '贮藏列表已发生变化，因此未删除任何内容。请检查列表后重试。',
 			'git.discard_all_confirm_title' => '丢弃所有更改？',
 			'git.discard_all_confirm_desc' => '未提交的更改会先贮藏，你可以在「分支」选项卡中恢复它们。',
 			'git.sync_no_remote' => '请添加远程仓库以同步此仓库。',
@@ -5052,9 +5054,9 @@ extension on TranslationsZhCn {
 			'settings.screen_reader_label' => '屏幕阅读器公告',
 			'settings.advanced' => '高级',
 			'settings.integrations' => '集成',
-			'settings.motion' => '动效',
 			_ => null,
 		} ?? switch (path) {
+			'settings.motion' => '动效',
 			'settings.data' => '数据与备份',
 			'settings.git_auth_title' => '使用 {{provider}} 登录',
 			'settings.git_auth_copy_code' => '复制代码',
@@ -5566,9 +5568,9 @@ extension on TranslationsZhCn {
 			'versions.source_archive' => 'Godot 发布存档',
 			'versions.source_mise' => 'mise',
 			'versions.switch_to_archive' => '切换到 Godot 发布存档',
-			'versions.sort_version_latest' => '最新版本',
 			_ => null,
 		} ?? switch (path) {
+			'versions.sort_version_latest' => '最新版本',
 			'versions.sort_version_oldest' => '最早版本',
 			'versions.sort_version_recently_installed' => '最近安装',
 			'versions.sort_version_oldest_installed' => '最早安装',

@@ -321,7 +321,7 @@ fn friendly_git_error(stderr: &str, path: &str) -> String {
 }
 
 fn friendly_cmd(path: &str, args: &[&str]) -> Result<String, String> {
-    let output = git_helpers::git_raw(path, args).map_err(|e| e.to_string())?;
+    let output = git_helpers::network_raw(path, args, git_helpers::NETWORK_IDLE)?;
     if !output.status.success() {
         let mut text = git_helpers::output_stderr(&output);
         let out = git_helpers::output_stdout(&output);
@@ -481,7 +481,7 @@ pub async fn git_pull(path: String) -> Result<String, String> {
         if !check_is_repo(&path) {
             return Err("Not a git repository".into());
         }
-        friendly_cmd(&path, &["pull"])
+        friendly_cmd(&path, &["pull", "--progress"])
     })
     .await
     .map_err(|e| e.to_string())?
@@ -492,7 +492,7 @@ pub async fn git_push(path: String, force: Option<bool>) -> Result<String, Strin
         if !check_is_repo(&path) {
             return Err("Not a git repository".into());
         }
-        let mut args = vec!["push"];
+        let mut args = vec!["push", "--progress"];
         if force.unwrap_or(false) {
             args.push("--force-with-lease");
         }
@@ -682,7 +682,7 @@ pub async fn git_show_commit(path: String, hash: String) -> Result<GitCommitDeta
         let date = parts.next().unwrap_or("").to_string();
         let message = parts.next().unwrap_or("").to_string();
 
-        let files_out = git_helpers::git_cmd(&path, ["-c", "core.quotepath=false", "show", "--name-status", "--format=", &hash, "--"])
+        let files_out = git_helpers::git_cmd(&path, ["-c", "core.quotepath=false", "show", "-m", "--first-parent", "--name-status", "--format=", &hash, "--"])
             .map_err(|e| e.to_string())?;
         let files: Vec<GitCommitFile> = files_out
             .lines()
@@ -695,7 +695,7 @@ pub async fn git_show_commit(path: String, hash: String) -> Result<GitCommitDeta
             })
             .collect();
 
-        let out = git_helpers::git_raw(&path, ["show", "--no-color", &hash, "--"])
+        let out = git_helpers::git_raw(&path, ["show", "-m", "--first-parent", "--no-color", &hash, "--"])
             .map_err(|e| e.to_string())?;
         let stdout = git_helpers::output_stdout(&out);
 
@@ -746,11 +746,15 @@ pub async fn git_list_remotes(path: String) -> Result<Vec<GitRemoteInfo>, String
 }
 
 pub async fn git_fetch(path: String) -> Result<String, String> {
+    fetch_within(path, git_helpers::NETWORK_IDLE).await
+}
+
+async fn fetch_within(path: String, idle: std::time::Duration) -> Result<String, String> {
     tokio::task::spawn_blocking(move || {
         if !check_is_repo(&path) {
             return Err("Not a git repository".into());
         }
-        git_helpers::git_cmd(&path, ["fetch"]).map_err(|e| e.to_string())
+        git_helpers::network_cmd(&path, ["fetch", "--progress"], idle)
     })
     .await
     .map_err(|e| e.to_string())?
@@ -825,7 +829,7 @@ pub async fn git_branch_publish(path: String, name: String) -> Result<(), String
         }
         check_ref_name(&name)?;
         let remote = default_publish_remote(&path)?;
-        git_helpers::git_cmd(&path, ["push", "-u", &remote, "--", &name]).map_err(|e| e.to_string())?;
+        git_helpers::network_cmd(&path, ["push", "--progress", "-u", &remote, "--", &name], git_helpers::NETWORK_IDLE)?;
         Ok(())
     })
     .await
@@ -1552,6 +1556,15 @@ pub async fn clone_repo(
     url: String,
     dest: String,
 ) -> Result<String, String> {
+    clone_within(app, url, dest, git_helpers::NETWORK_IDLE).await
+}
+
+async fn clone_within(
+    app: crate::AppHandle,
+    url: String,
+    dest: String,
+    idle: std::time::Duration,
+) -> Result<String, String> {
     tokio::task::spawn_blocking(move || {
         let url = url.trim().to_string();
         if !url.contains("://") && !url.contains('@') {
@@ -1573,16 +1586,23 @@ pub async fn clone_repo(
             ));
         }
 
-        let output = git_helpers::git_command()
-            .arg("clone")
-            .arg("--")
-            .arg(&url)
-            .arg(&clone_target)
-            .output()
-            .map_err(|e| format!("Failed to run git: {e}"))?;
+        let mut cmd = git_helpers::git_command();
+        cmd.arg("clone").arg("--progress").arg("--").arg(&url).arg(&clone_target);
+        let (output, timed_out) =
+            git_helpers::run_network(cmd, idle).map_err(|e| format!("Failed to run git: {e}"))?;
 
+        if timed_out {
+            // Git had no chance to clean up. The folder was not there before this clone.
+            remove_failed_clone(&clone_target);
+            return Err(git_helpers::silent_error(idle));
+        }
         if !output.status.success() {
             let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
+            // Git removes the folder itself when the download fails, but keeps it when only the checkout does, and then
+            // every retry would be refused.
+            if stderr.contains("Clone succeeded, but checkout failed") {
+                remove_failed_clone(&clone_target);
+            }
             return Err(format!("Git clone failed: {stderr}"));
         }
 
@@ -1590,6 +1610,16 @@ pub async fn clone_repo(
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+/// Removes what a failed clone left. Retried, because a process that was just stopped may still hold a file.
+fn remove_failed_clone(folder: &Path) {
+    for _ in 0..20 {
+        if fs::remove_dir_all(folder).is_ok() || !folder.exists() {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
 }
 
 pub async fn open_terminal(_app: crate::AppHandle, path: String) -> Result<(), String> {
@@ -1786,12 +1816,17 @@ fn parse_diff_lines(diff_text: &str, exact: bool) -> GitDiffResult {
     result
 }
 
-fn worktree_has_uncommitted(wt_path: &str) -> bool {
-    let output = git_helpers::git_raw(wt_path, ["status", "--porcelain"]);
+/// With `removable`, ignored files count too: removing the worktree would take them with it.
+fn worktree_has_uncommitted(wt_path: &str, removable: bool) -> bool {
+    let ignored = if removable { "--ignored" } else { "--ignored=no" };
+    let output = git_helpers::git_raw(wt_path, ["status", "--porcelain", ignored, "-z"]);
     match output {
         Ok(out) => {
-            let stdout = git_helpers::output_stdout(&out);
-            !stdout.trim().is_empty()
+            // Ignored files (a .env, local notes) go with the folder too. Godot's cache is rebuilt and
+            // .godothub is this app's own tracking, so neither counts.
+            git_helpers::output_stdout(&out).split('\0').any(|entry| {
+                !entry.is_empty() && !entry.strip_prefix("!! ").is_some_and(|p| p.split('/').any(|part| part == ".godot" || part == ".godothub"))
+            })
         }
         Err(_) => false,
     }
@@ -1813,7 +1848,7 @@ pub async fn git_worktree_list(path: String) -> Result<Vec<GitWorktree>, String>
         for trimmed in stdout.split('\0') {
             if trimmed.starts_with("worktree ") {
                 if let Some(p) = current_path.take() {
-                    let has_uncommitted = worktree_has_uncommitted(&p);
+                    let has_uncommitted = worktree_has_uncommitted(&p, !worktrees.is_empty());
                     worktrees.push(GitWorktree {
                         is_main: worktrees.is_empty(),
                         path: p,
@@ -1838,7 +1873,7 @@ pub async fn git_worktree_list(path: String) -> Result<Vec<GitWorktree>, String>
             }
         }
         if let Some(p) = current_path.take() {
-            let has_uncommitted = worktree_has_uncommitted(&p);
+            let has_uncommitted = worktree_has_uncommitted(&p, !worktrees.is_empty());
             worktrees.push(GitWorktree {
                 is_main: worktrees.is_empty(),
                 path: p,
@@ -1928,16 +1963,16 @@ pub async fn git_worktree_remove(
         if !check_is_repo(&path) {
             return Err("Not a git repository".into());
         }
+        // A folder that is already gone has nothing to compare or lose: git drops the record of this one worktree.
         let wt_dir = PathBuf::from(&worktree_path);
-        if !wt_dir.exists() {
-            return Err(format!("Worktree does not exist: {}", worktree_path));
-        }
-        let current_root = git_helpers::git_cmd(&path, ["rev-parse", "--show-toplevel"])
-            .map_err(|e| e.to_string())?;
-        if fs::canonicalize(&wt_dir).map_err(|e| e.to_string())?
-            == fs::canonicalize(current_root.trim()).map_err(|e| e.to_string())?
-        {
-            return Err("Cannot remove the current worktree".into());
+        if wt_dir.exists() {
+            let current_root = git_helpers::git_cmd(&path, ["rev-parse", "--show-toplevel"])
+                .map_err(|e| e.to_string())?;
+            if fs::canonicalize(&wt_dir).map_err(|e| e.to_string())?
+                == fs::canonicalize(current_root.trim()).map_err(|e| e.to_string())?
+            {
+                return Err("Cannot remove the current worktree".into());
+            }
         }
         let mut args = vec!["worktree", "remove"];
         if force.unwrap_or(false) {
@@ -2462,5 +2497,167 @@ mod fix_round_tests {
         let ignored = check_ignored_files(dir.to_str().unwrap(), &files);
         let _ = fs::remove_dir_all(&dir);
         assert_eq!(ignored.len(), 60000);
+    }
+}
+
+#[cfg(test)]
+mod audit_tests {
+    use super::*;
+
+    fn temp_repo(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("godothub-gitaudit-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        git(&dir, &["init", "-q"]);
+        dir
+    }
+
+    fn git_args<'a>(args: &[&'a str]) -> Vec<&'a str> {
+        let base = ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false"];
+        base.iter().copied().chain(args.iter().copied()).collect()
+    }
+
+    fn git(dir: &Path, args: &[&str]) -> String {
+        git_helpers::git_cmd(dir.to_str().unwrap(), git_args(args)).unwrap()
+    }
+
+    fn commit_file(dir: &Path, name: &str, text: &str, message: &str) {
+        fs::write(dir.join(name), text).unwrap();
+        git(dir, &["add", "-f", name]);
+        git(dir, &["commit", "-qm", message]);
+    }
+
+    fn block<T>(f: impl std::future::Future<Output = T>) -> T {
+        tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap().block_on(f)
+    }
+
+    #[test]
+    fn a_conflict_resolved_merge_shows_its_diff() {
+        let dir = temp_repo("merge-diff");
+        commit_file(&dir, "f.txt", "base\n", "base");
+        git(&dir, &["switch", "-qc", "side"]);
+        commit_file(&dir, "f.txt", "side\n", "side");
+        git(&dir, &["switch", "-qc", "other", "HEAD~1"]);
+        commit_file(&dir, "f.txt", "other\n", "other");
+        assert!(!git_helpers::git_raw(dir.to_str().unwrap(), git_args(&["merge", "side"])).unwrap().status.success());
+        commit_file(&dir, "f.txt", "both\n", "merge");
+        let got = block(git_show_commit(dir.to_str().unwrap().into(), "HEAD".into())).unwrap();
+        let _ = fs::remove_dir_all(&dir);
+        let added: Vec<&str> = got.diff.hunks.iter().flat_map(|h| &h.lines).filter(|l| l.kind == "add").map(|l| l.content.as_str()).collect();
+        assert_eq!(added, vec!["both"]);
+        assert_eq!(got.files.iter().map(|f| f.path.as_str()).collect::<Vec<_>>(), vec!["f.txt"]);
+    }
+
+    fn repo_with_worktree(name: &str) -> (PathBuf, PathBuf) {
+        let dir = temp_repo(name);
+        commit_file(&dir, ".gitignore", ".env\n.godot/\n", "base");
+        // A Godot project in a folder of the repository has its cache there.
+        fs::create_dir_all(dir.join("game")).unwrap();
+        commit_file(&dir, "game/project.godot", "", "game");
+        let wt = dir.with_file_name(format!("{}-wt", dir.file_name().unwrap().to_string_lossy()));
+        let _ = fs::remove_dir_all(&wt);
+        git(&dir, &["worktree", "add", "-q", "-b", "wt", wt.to_str().unwrap()]);
+        (dir, wt)
+    }
+
+    fn linked_is_dirty(dir: &Path) -> bool {
+        block(git_worktree_list(dir.to_str().unwrap().into())).unwrap().iter().find(|w| !w.is_main).unwrap().has_uncommitted
+    }
+
+    #[test]
+    fn a_worktree_with_ignored_user_files_is_not_clean_but_the_godot_cache_alone_is() {
+        let (dir, wt) = repo_with_worktree("ignored");
+        // GOLEM's own tracking files and ignored files in the main checkout do not count either.
+        fs::write(dir.join(".env"), "KEY=main").unwrap();
+        for cache in [".godot", "game/.godot", ".godothub"] {
+            fs::create_dir_all(wt.join(cache)).unwrap();
+            fs::write(wt.join(cache).join("cache"), "x").unwrap();
+        }
+        fs::write(wt.join(".godothub").join(".gitignore"), "*").unwrap();
+        let cache_only = linked_is_dirty(&dir);
+        let main_dirty = block(git_worktree_list(dir.to_str().unwrap().into())).unwrap().iter().any(|w| w.is_main && w.has_uncommitted);
+        fs::write(wt.join(".env"), "KEY=test").unwrap();
+        let with_env = linked_is_dirty(&dir);
+        let _ = fs::remove_dir_all(&wt);
+        let _ = fs::remove_dir_all(&dir);
+        assert!(!cache_only);
+        assert!(with_env);
+        assert!(!main_dirty, "the main checkout cannot be removed, so its ignored files do not matter");
+    }
+
+    #[test]
+    fn a_worktree_whose_folder_is_gone_can_be_removed() {
+        let (dir, wt) = repo_with_worktree("gone");
+        let listed = block(git_worktree_list(dir.to_str().unwrap().into())).unwrap().iter().find(|w| !w.is_main).unwrap().path.clone();
+        fs::remove_dir_all(&wt).unwrap();
+        let got = block(git_worktree_remove(dir.to_str().unwrap().into(), listed, None));
+        let left = block(git_worktree_list(dir.to_str().unwrap().into())).unwrap().len();
+        let _ = fs::remove_dir_all(&dir);
+        got.unwrap();
+        assert_eq!(left, 1);
+    }
+
+    /// A server that accepts, says nothing, and hangs up after `hold`.
+    fn silent_server(hold: std::time::Duration) -> u16 {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            for stream in listener.incoming().flatten() {
+                std::thread::spawn(move || {
+                    std::thread::sleep(hold);
+                    drop(stream);
+                });
+            }
+        });
+        port
+    }
+
+    #[test]
+    fn a_fetch_from_a_server_that_never_answers_gives_up() {
+        let dir = temp_repo("silent");
+        let port = silent_server(std::time::Duration::from_secs(8));
+        git(&dir, &["remote", "add", "origin", &format!("http://127.0.0.1:{port}/x.git")]);
+        let got = block(fetch_within(dir.to_str().unwrap().into(), std::time::Duration::from_secs(2)));
+        let _ = fs::remove_dir_all(&dir);
+        let error = got.unwrap_err();
+        assert!(error.contains("did not answer"), "{error}");
+    }
+
+    #[test]
+    fn a_clone_stopped_for_silence_leaves_no_folder_behind() {
+        let port = silent_server(std::time::Duration::from_secs(8));
+        let test = crate::test_support::TestApp::new();
+        let dest = test.root.join("dest");
+        fs::create_dir_all(&dest).unwrap();
+        let url = format!("http://127.0.0.1:{port}/x.git");
+        let got = block(clone_within(test.app.clone(), url, dest.to_str().unwrap().into(), std::time::Duration::from_secs(2)));
+        let error = got.unwrap_err();
+        assert!(error.contains("did not answer"), "{error}");
+        assert_eq!(fs::read_dir(&dest).unwrap().count(), 0);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_clone_whose_checkout_fails_leaves_no_folder_behind() {
+        let src = temp_repo("badname-src");
+        commit_file(&src, "ok.txt", "x", "base");
+        let blob = git(&src, &["rev-parse", "HEAD:ok.txt"]);
+        let p = src.to_str().unwrap();
+        let tree = crate::git_ops::git_io(p, &["mktree"], &[], Some(format!("100644 blob {blob}\ta?b\n").as_bytes())).unwrap();
+        let tree = String::from_utf8_lossy(&tree.stdout).trim().to_string();
+        let commit = git(&src, &["commit-tree", &tree, "-m", "bad"]);
+        git(&src, &["update-ref", "HEAD", &commit]);
+        let dest = src.with_file_name(format!("godothub-gitaudit-badname-dest-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dest);
+        fs::create_dir_all(&dest).unwrap();
+        let test = crate::test_support::TestApp::new();
+        let url = format!("file:///{}", p.replace('\\', "/"));
+        let got = block(clone_repo(test.app.clone(), url, dest.to_str().unwrap().into()));
+        let left: Vec<_> = fs::read_dir(&dest).unwrap().flatten().map(|e| e.file_name()).collect();
+        let _ = fs::remove_dir_all(&src);
+        let _ = fs::remove_dir_all(&dest);
+        let error = got.unwrap_err();
+        assert!(error.contains("checkout failed"), "{error}");
+        assert!(left.is_empty(), "left {left:?}");
     }
 }

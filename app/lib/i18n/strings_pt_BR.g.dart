@@ -1869,6 +1869,7 @@ class _Translations$git$pt_BR extends Translations$git$en_US {
 	@override String get delete_branch_desc => 'The branch is removed from this repository. Commits that exist only on this branch can be lost.';
 	@override String get drop_stash_title => 'Drop {{stash}}?';
 	@override String get drop_stash_desc => 'The stashed changes are deleted and cannot be brought back.';
+	@override String get stash_list_changed => 'A lista de stashes mudou, então nada foi descartado. Confira a lista e tente novamente.';
 	@override String get discard_all_confirm_title => 'Discard all changes?';
 	@override String get discard_all_confirm_desc => 'Your uncommitted changes are put in a stash first, so you can bring them back from the Branches tab.';
 	@override String get sync_no_remote => 'Add a remote to sync this repository.';
@@ -5079,6 +5080,7 @@ extension on TranslationsPtBr {
 			'git.delete_branch_desc' => 'The branch is removed from this repository. Commits that exist only on this branch can be lost.',
 			'git.drop_stash_title' => 'Drop {{stash}}?',
 			'git.drop_stash_desc' => 'The stashed changes are deleted and cannot be brought back.',
+			'git.stash_list_changed' => 'A lista de stashes mudou, então nada foi descartado. Confira a lista e tente novamente.',
 			'git.discard_all_confirm_title' => 'Discard all changes?',
 			'git.discard_all_confirm_desc' => 'Your uncommitted changes are put in a stash first, so you can bring them back from the Branches tab.',
 			'git.sync_no_remote' => 'Add a remote to sync this repository.',
@@ -5170,9 +5172,9 @@ extension on TranslationsPtBr {
 			'settings.screen_reader_label' => 'Avisos do leitor de tela',
 			'settings.advanced' => 'Avançado',
 			'settings.integrations' => 'Integrações',
-			'settings.motion' => 'Motion',
 			_ => null,
 		} ?? switch (path) {
+			'settings.motion' => 'Motion',
 			'settings.data' => 'Data & Backup',
 			'settings.git_auth_title' => 'Entrar com {{provider}}',
 			'settings.git_auth_copy_code' => 'Copiar código',
@@ -5684,9 +5686,9 @@ extension on TranslationsPtBr {
 			'versions.source_archive' => 'Godot Archive',
 			'versions.source_mise' => 'mise',
 			'versions.switch_to_archive' => 'Mudar para Godot Archive',
-			'versions.sort_version_latest' => 'Mais recente',
 			_ => null,
 		} ?? switch (path) {
+			'versions.sort_version_latest' => 'Mais recente',
 			'versions.sort_version_oldest' => 'Mais antiga',
 			'versions.sort_version_recently_installed' => 'Instalada recentemente',
 			'versions.sort_version_oldest_installed' => 'Instalada há mais tempo',

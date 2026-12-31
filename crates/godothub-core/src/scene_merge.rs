@@ -390,6 +390,51 @@ fn add_sub(doc: &mut GodotDoc, s: SubRes) {
     layout_insert(doc, SecKind::Sub, doc.sub_resources.len() - 1);
 }
 
+/// Godot reads a file from the top, so a sub resource has to be defined above the ones that use it. Otherwise the
+/// order is kept.
+fn order_sub_resources(doc: &mut GodotDoc) {
+    let index: HashMap<&str, usize> = doc.sub_resources.iter().enumerate().map(|(i, s)| (s.id.as_str(), i)).collect();
+    let uses: Vec<Vec<usize>> = doc
+        .sub_resources
+        .iter()
+        .map(|s| {
+            let mut found = Vec::new();
+            for (_, v) in &s.props {
+                rewrite_refs(v, &mut |is_ext, id| {
+                    if !is_ext {
+                        found.extend(index.get(id));
+                    }
+                    None
+                });
+            }
+            found
+        })
+        .collect();
+    let mut seen = vec![false; uses.len()];
+    let mut order = Vec::with_capacity(uses.len());
+    // A stack of its own, so a long chain cannot overflow.
+    for first in 0..uses.len() {
+        if std::mem::replace(&mut seen[first], true) {
+            continue;
+        }
+        let mut stack = vec![(first, 0)];
+        while let Some((i, next)) = stack.last_mut() {
+            if let Some(&used) = uses[*i].get(*next) {
+                *next += 1;
+                if !std::mem::replace(&mut seen[used], true) {
+                    stack.push((used, 0));
+                }
+            } else {
+                order.push(*i);
+                stack.pop();
+            }
+        }
+    }
+    // The layout names these sections by position, so moving the resources moves what is written there.
+    let mut old: Vec<Option<SubRes>> = std::mem::take(&mut doc.sub_resources).into_iter().map(Some).collect();
+    doc.sub_resources = order.into_iter().filter_map(|i| old[i].take()).collect();
+}
+
 fn add_node_at(doc: &mut GodotDoc, at: usize, n: Node) {
     doc.nodes.insert(at, n);
     layout_insert(doc, SecKind::Node, at);
@@ -436,6 +481,34 @@ fn sub_keys<'a>(doc: &'a GodotDoc, ctx: &Ctx) -> Vec<SubKey<'a>> {
         .iter()
         .map(|s| SubKey { id: &s.id, ty: &s.type_, hash: content_hash(&s.type_, &s.props, ctx) })
         .collect()
+}
+
+/// The content hash of a sub resource together with everything it points at. Until pairs have keys, a reference reads
+/// as just its type, so two new materials that differ only in their shader would look alike.
+fn deep_hash(doc: &GodotDoc, keys: &[SubKey], i: usize, memo: &mut [Option<u64>]) -> u64 {
+    use std::hash::{Hash, Hasher};
+    if let Some(h) = memo[i] {
+        return h;
+    }
+    // Set before following references, so a cycle ends here.
+    memo[i] = Some(keys[i].hash);
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    keys[i].hash.hash(&mut h);
+    let mut refs = Vec::new();
+    for v in prop_map(&doc.sub_resources[i].props).values() {
+        rewrite_refs(v, &mut |is_ext, id| {
+            if !is_ext {
+                refs.extend(keys.iter().position(|k| k.id == id));
+            }
+            None
+        });
+    }
+    for r in refs {
+        deep_hash(doc, keys, r, memo).hash(&mut h);
+    }
+    let h = h.finish();
+    memo[i] = Some(h);
+    h
 }
 
 /// Pairs sub resources of two sides: same id and content, same content, (`loose`) same id and type, then the only
@@ -511,8 +584,9 @@ fn match_subs(base: &GodotDoc, cb: &mut Ctx, ours: &GodotDoc, co: &mut Ctx, thei
     }
     let rest_o: Vec<usize> = (0..ours.sub_resources.len()).filter(|&i| !o_in_base[i]).collect();
     let rest_t: Vec<usize> = (0..theirs.sub_resources.len()).filter(|&i| !t_in_base[i]).collect();
-    let sub_o: Vec<SubKey> = rest_o.iter().map(|&i| SubKey { id: ko[i].id, ty: ko[i].ty, hash: ko[i].hash }).collect();
-    let sub_t: Vec<SubKey> = rest_t.iter().map(|&i| SubKey { id: kt[i].id, ty: kt[i].ty, hash: kt[i].hash }).collect();
+    let (mut memo_o, mut memo_t) = (vec![None; ko.len()], vec![None; kt.len()]);
+    let sub_o: Vec<SubKey> = rest_o.iter().map(|&i| SubKey { id: ko[i].id, ty: ko[i].ty, hash: deep_hash(ours, &ko, i, &mut memo_o) }).collect();
+    let sub_t: Vec<SubKey> = rest_t.iter().map(|&i| SubKey { id: kt[i].id, ty: kt[i].ty, hash: deep_hash(theirs, &kt, i, &mut memo_t) }).collect();
     let o_t: Vec<(usize, usize)> = pair_tiers(&sub_o, &sub_t, false).into_iter().map(|(a, b)| (rest_o[a], rest_t[b])).collect();
 
     let mut canon_b = vec![String::new(); base.sub_resources.len()];
@@ -911,7 +985,7 @@ pub fn merge_docs(base: Option<&GodotDoc>, ours: &GodotDoc, theirs: &GodotDoc, r
                 merge_node(&mut eng, &mut rm, &mut doc.nodes[i], key, bn, cb, on, co, tn, ct);
             }
             (Some(bn), None) => {
-                if node_signature(bn, cb) != node_signature(on, co) {
+                if whole_signature(bn, cb) != whole_signature(on, co) {
                     let c = node_conflict(key, Some(describe_node(on, co)), None, Some(describe_node(bn, cb)));
                     if let Pick::Theirs = eng.pick(c, false) {
                         remove.push(i);
@@ -921,13 +995,14 @@ pub fn merge_docs(base: Option<&GodotDoc>, ours: &GodotDoc, theirs: &GodotDoc, r
                 }
             }
             (None, Some(tn)) => {
-                if node_signature(on, co) != node_signature(tn, ct) {
+                if whole_signature(on, co) != whole_signature(tn, ct) {
                     let c = node_conflict(key, Some(describe_node(on, co)), Some(describe_node(tn, ct)), None);
                     if let Pick::Theirs = eng.pick(c, false) {
                         let mut n = theirs_node(&mut rm, tn);
                         n.name = on.name.clone();
                         n.parent = on.parent.clone();
                         n.meta = on.meta.clone();
+                        n.meta.extra = tn.meta.extra.iter().map(|(k, v)| (k.clone(), rm.value(v))).collect();
                         n.meta.groups_raw = None;
                         doc.nodes[i] = n;
                     }
@@ -944,7 +1019,7 @@ pub fn merge_docs(base: Option<&GodotDoc>, ours: &GodotDoc, theirs: &GodotDoc, r
         match ib.get(key.as_str()).map(|&b| &base_doc.nodes[b]) {
             None => inserts.push(theirs_node(&mut rm, tn)),
             Some(bn) => {
-                if node_signature(bn, cb) != node_signature(tn, ct) {
+                if whole_signature(bn, cb) != whole_signature(tn, ct) {
                     let c = node_conflict(key, None, Some(describe_node(tn, ct)), Some(describe_node(bn, cb)));
                     if let Pick::Theirs = eng.pick(c, false) {
                         inserts.push(theirs_node(&mut rm, tn));
@@ -1175,7 +1250,8 @@ pub fn merge_docs(base: Option<&GodotDoc>, ours: &GodotDoc, theirs: &GodotDoc, r
         let total = steps as i64 + (now.0 as i64 - ours_counts.0 as i64) + (now.1 as i64 - ours_counts.1 as i64);
         doc.header.load_steps = Some(total.max(1) as u32);
     }
-    check_integrity(&doc)?;
+    order_sub_resources(&mut doc);
+    check_integrity(&doc, [base_doc, ours, theirs])?;
     Ok(Merged { doc, conflicts: eng.conflicts })
 }
 
@@ -1192,9 +1268,47 @@ fn apply_header(doc: &mut GodotDoc, name: &str, value: Option<String>) {
     }
 }
 
-/// The three-way merge of one node that exists on all sides: type, instance, groups, properties.
+fn extra_of<'a>(n: &'a Node, key: &str) -> Option<&'a str> {
+    n.meta.extra.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
+}
+
+/// `node_signature` plus the header attributes it leaves out. Godot's `unique_id` is bookkeeping, not a change.
+fn whole_signature(n: &Node, ctx: &Ctx) -> String {
+    let mut extra: Vec<String> = n
+        .meta
+        .extra
+        .iter()
+        .filter(|(k, _)| k != "unique_id")
+        .map(|(k, v)| format!("{k}={}", normalise(v, ctx, Mode::Compare)))
+        .collect();
+    extra.sort();
+    format!("{}|{extra:?}", node_signature(n, ctx))
+}
+
+/// The three-way merge of one node that exists on all sides: name, type, instance, groups, the other header attributes,
+/// properties.
 #[allow(clippy::too_many_arguments)]
 fn merge_node(eng: &mut Eng, rm: &mut Remap, out: &mut Node, key: &str, bn: &Node, cb: &Ctx, on: &Node, co: &Ctx, tn: &Node, ct: &Ctx) {
+    // name: only the root's can differ, as every other node's name is part of its key
+    match three_way(Some(&bn.name), Some(&on.name), Some(&tn.name)) {
+        Out::Ours => {}
+        Out::Theirs => out.name = tn.name.clone(),
+        Out::Conflict => {
+            let c = NodeConflict {
+                path: key.to_string(),
+                key: Some("@name".into()),
+                kind: ConflictKind::Property,
+                ours: Some(on.name.clone()),
+                theirs: Some(tn.name.clone()),
+                base: Some(bn.name.clone()),
+                ours_raw: Some(on.name.clone()),
+                theirs_raw: Some(tn.name.clone()),
+            };
+            if let Pick::Theirs = eng.pick(c, false) {
+                out.name = tn.name.clone();
+            }
+        }
+    }
     // type
     match three_way(bn.type_.as_deref(), on.type_.as_deref(), tn.type_.as_deref()) {
         Out::Ours => {}
@@ -1254,6 +1368,45 @@ fn merge_node(eng: &mut Eng, rm: &mut Remap, out: &mut Node, key: &str, bn: &Nod
     if groups != on.groups {
         out.groups = groups;
     }
+    // the other header attributes (index, node_paths, instance_placeholder, ...), one by one
+    let mut names: Vec<&str> = Vec::new();
+    for (k, _) in on.meta.extra.iter().chain(&tn.meta.extra) {
+        if !names.contains(&k.as_str()) {
+            names.push(k);
+        }
+    }
+    for name in names {
+        let (b, o, t) = (extra_of(bn, name), extra_of(on, name), extra_of(tn, name));
+        let nb = b.map(|v| normalise(v, cb, Mode::Compare));
+        let no = o.map(|v| normalise(v, co, Mode::Compare));
+        let nt = t.map(|v| normalise(v, ct, Mode::Compare));
+        match three_way(nb.as_deref(), no.as_deref(), nt.as_deref()) {
+            Out::Ours => {}
+            Out::Theirs => set_prop(&mut out.meta.extra, name, t.map(|v| rm.value(v))),
+            // two different ids for one node: either does, so ours stays
+            Out::Conflict if name == "unique_id" => {}
+            Out::Conflict => {
+                let theirs_raw = t.map(|v| rm.value(v));
+                let c = NodeConflict {
+                    path: key.to_string(),
+                    key: Some(format!("@{name}")),
+                    kind: ConflictKind::Property,
+                    ours: o.map(|v| display(v, co)),
+                    theirs: t.map(|v| display(v, ct)),
+                    base: b.map(|v| display(v, cb)),
+                    ours_raw: o.map(str::to_string),
+                    theirs_raw: theirs_raw.clone(),
+                };
+                if let Pick::Theirs = eng.pick(c, false) {
+                    set_prop(&mut out.meta.extra, name, theirs_raw);
+                }
+            }
+        }
+    }
+    // A group list that is not plain strings is kept among the extras, and cannot be written beside a plain one.
+    if !out.groups.is_empty() && out.meta.extra.iter().any(|(k, _)| k == "groups") {
+        eng.error.get_or_insert_with(|| format!("the groups of {key} cannot be combined"));
+    }
     let mut props = out.props.clone();
     merge_props(eng, rm, key, ConflictKind::Property, &bn.props, cb, &on.props, co, &tn.props, ct, &mut props);
     out.props = props;
@@ -1262,8 +1415,29 @@ fn merge_node(eng: &mut Eng, rm: &mut Remap, out: &mut Node, key: &str, bn: &Nod
 // ---------------------------------------------------------------------------------------------------------
 // checks
 
+/// Whether a parent the file does not declare can be a node inside an instanced scene. One that an input declared was
+/// removed by the merge instead.
+fn inside_instance(doc: &GodotDoc, parent: &str, declared: &HashSet<String>) -> bool {
+    let instanced = |n: &Node| n.instance.is_some() || extra_of(n, "instance_placeholder").is_some();
+    let mut at = parent;
+    loop {
+        match doc.nodes.iter().find(|n| node_key(n) == at) {
+            Some(n) if instanced(n) => return true,
+            Some(_) => {}
+            None if declared.contains(at) => return false,
+            None => {}
+        }
+        match at.rsplit_once('/') {
+            Some((up, _)) => at = up,
+            // the root of an inherited scene
+            None => return doc.nodes.iter().any(|n| n.parent.is_none() && instanced(n)),
+        }
+    }
+}
+
 /// Node keys are unique, every node has its parent, every resource reference resolves.
-fn check_integrity(doc: &GodotDoc) -> Result<(), String> {
+fn check_integrity(doc: &GodotDoc, inputs: [&GodotDoc; 3]) -> Result<(), String> {
+    let declared: HashSet<String> = inputs.iter().flat_map(|d| d.nodes.iter().map(node_key)).collect();
     if !doc.nodes.is_empty() {
         let mut keys = HashSet::new();
         for n in &doc.nodes {
@@ -1273,7 +1447,7 @@ fn check_integrity(doc: &GodotDoc) -> Result<(), String> {
         }
         for n in &doc.nodes {
             if let Some(p) = &n.parent {
-                if !keys.contains(p.as_str()) {
+                if !keys.contains(p.as_str()) && !inside_instance(doc, p, &declared) {
                     return Err(format!("{} would have no parent ({p} is gone)", node_key(n)));
                 }
             }
