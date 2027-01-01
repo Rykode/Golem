@@ -322,6 +322,10 @@ fn looks_like_executable(path: &Path) -> bool {
         .and_then(|n| n.to_str())
         .unwrap_or("")
         .to_lowercase();
+    // A self-built engine keeps its export templates beside the editor, and they report the same version.
+    if name.contains(".template_") {
+        return false;
+    }
 
     #[cfg(target_os = "macos")]
     {
@@ -705,6 +709,26 @@ mod custom_build_tests {
         assert!(!is_mono_build(&plain));
         assert!(is_mono_build(&mono));
         assert!(is_mono_build(Path::new("/opt/godot_mono/Godot")));
+    }
+
+    #[test]
+    fn export_templates_beside_a_built_editor_are_not_engines() {
+        let test = crate::test_support::TestApp::new();
+        let found = |name: &str| {
+            let path = test.root.join(name);
+            fs::write(&path, "").unwrap();
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
+            }
+            looks_like_executable(&path)
+        };
+        let extension = if cfg!(windows) { ".exe" } else { "" };
+        // On macOS only app bundles are picked up, so a loose editor binary is not one.
+        assert_eq!(found(&format!("godot.windows.editor.x86_64{extension}")), !cfg!(target_os = "macos"));
+        assert!(!found(&format!("godot.windows.template_debug.x86_64{extension}")));
+        assert!(!found(&format!("godot.windows.template_release.x86_64{extension}")));
     }
 
     #[test]
