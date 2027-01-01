@@ -87,17 +87,36 @@ fn register_version_candidate(
     };
 
     let is_mono = is_mono_build(&exe_path);
-    let tag = if is_mono && !base_tag.ends_with("-mono") {
+    let mut tag = if is_mono && !base_tag.ends_with("-mono") {
         format!("{}-mono", base_tag)
     } else {
         base_tag
     };
 
+    let mut custom_name = None;
     if existing
         .iter()
         .any(|v| v.tag == tag && v.is_mono == is_mono && Path::new(&v.executable_path).exists())
     {
-        return Ok(None);
+        // A second official build of a version adds nothing. A custom one is its own build unless it
+        // is a copy of one already listed.
+        let official = raw_version.is_empty() || raw_version.split('.').any(|part| part == "official");
+        if official
+            || existing
+                .iter()
+                .any(|v| v.version == raw_version && same_contents(Path::new(&v.executable_path), &exe_path))
+        {
+            return Ok(None);
+        }
+        let mut name = exe_path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+        if existing.iter().any(|v| v.custom_name.as_deref() == Some(name.as_str())) {
+            if let Some(folder) = exe_path.parent().and_then(Path::file_name) {
+                name = format!("{name} ({})", folder.to_string_lossy());
+            }
+        }
+        let taken: Vec<String> = existing.iter().map(|v| v.tag.clone()).collect();
+        tag = unique_custom_tag(&name, is_mono, &taken);
+        custom_name = Some(name);
     }
 
     let version = if raw_version.is_empty() {
@@ -117,10 +136,10 @@ fn register_version_candidate(
         executable_path: exe_str,
         is_mono,
         installed_at: chrono::Utc::now().to_rfc3339(),
-        custom_name: None,
+        managed_by: custom_name.is_some().then(|| godot_versions::CUSTOM_BUILD.to_string()),
+        custom_name,
         install_root: None,
         supports_console: false,
-        managed_by: None,
     };
 
     match godot_versions::register_version(app, installed.clone()) {
@@ -240,6 +259,34 @@ pub fn scan_for_projects_blocking(
         added,
         found_dismissed,
     })
+}
+
+/// Whether two files hold the same bytes. An unreadable file matches nothing.
+fn same_contents(a: &Path, b: &Path) -> bool {
+    use std::io::{BufRead, BufReader};
+    let (Ok(a), Ok(b)) = (fs::File::open(a), fs::File::open(b)) else {
+        return false;
+    };
+    let length = |file: &fs::File| file.metadata().map(|m| m.len()).ok();
+    if length(&a) != length(&b) {
+        return false;
+    }
+    let mut a = BufReader::with_capacity(1 << 16, a);
+    let mut b = BufReader::with_capacity(1 << 16, b);
+    loop {
+        let (Ok(left), Ok(right)) = (a.fill_buf(), b.fill_buf()) else {
+            return false;
+        };
+        if left.is_empty() || right.is_empty() {
+            return left.is_empty() && right.is_empty();
+        }
+        let read = left.len().min(right.len());
+        if left[..read] != right[..read] {
+            return false;
+        }
+        a.consume(read);
+        b.consume(read);
+    }
 }
 
 /// Mono is read from the executable's own name or its folder, never from the whole path
@@ -615,6 +662,40 @@ mod custom_build_tests {
         let version = probe_version(&exe);
         let _ = fs::remove_file(&exe);
         assert_eq!(version, "4.4.stable.official");
+    }
+
+    #[test]
+    fn a_second_custom_build_of_the_same_version_is_registered_but_a_copy_is_not() {
+        let test = crate::test_support::TestApp::new();
+        let stub = |folder: &str, note: &str| {
+            let dir = test.root.join(folder);
+            fs::create_dir_all(&dir).unwrap();
+            let line = "4.8.rc.custom_build.abc123";
+            let (name, body) = if cfg!(windows) {
+                ("godot.cmd", format!("@echo off\r\nrem {note}\r\necho {line}\r\n"))
+            } else {
+                ("godot.sh", format!("#!/bin/sh\n# {note}\necho {line}\n"))
+            };
+            let exe = dir.join(name);
+            fs::write(&exe, body).unwrap();
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                fs::set_permissions(&exe, fs::Permissions::from_mode(0o755)).unwrap();
+            }
+            exe
+        };
+        let mut existing = vec![];
+        let mut register = |exe: PathBuf| register_version_candidate(&test.app, exe, &mut existing, &[]).unwrap();
+
+        let first = register(stub("one", "a")).expect("first build");
+        let second = register(stub("two", "b")).expect("a different build of the same version");
+        assert!(register(stub("copy-of-two", "b")).is_none(), "a copy is not a new build");
+
+        assert_ne!(first.tag, second.tag);
+        assert_eq!(second.version, "4.8.rc.custom_build.abc123");
+        assert_eq!(second.managed_by.as_deref(), Some(godot_versions::CUSTOM_BUILD));
+        assert_eq!(godot_versions::read_registry(&test.app).len(), 2);
     }
 
     #[test]
