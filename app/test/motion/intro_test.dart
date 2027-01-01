@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:puff/puff.dart' show PuffShellIntro;
 import 'package:godothub/design/design.dart';
 import 'package:godothub/motion/intro.dart';
 import 'package:godothub/motion/motion.dart';
@@ -105,7 +106,7 @@ void main() {
   testWidgets('title bar, parts, sidebar and the first 30 sidebar buttons register and play in order', (tester) async {
     var done = 0;
     await tester.pumpWidget(_host(_shell(onDone: () => done += 1)));
-    final state = tester.state<GhShellIntroState>(find.byType(GhShellIntro));
+    final state = tester.state<GhShellIntroState>(find.byType(PuffShellIntro));
     expect(state.count(GhIntroRole.titleBar), 1);
     expect(state.count(GhIntroRole.part), 2);
     expect(state.count(GhIntroRole.sidebar), 1);
@@ -195,7 +196,7 @@ void main() {
         ),
       ),
     );
-    final state = tester.state<GhShellIntroState>(find.byType(GhShellIntro));
+    final state = tester.state<GhShellIntroState>(find.byType(PuffShellIntro));
     expect(state.count(GhIntroRole.item), 0);
     await tester.pump(const Duration(seconds: 3));
   });

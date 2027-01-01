@@ -818,7 +818,7 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
       final card = rawCard(p, preview: preview);
       if (preview) return card;
       final id = 'project:${_viewMode.name}:${p.id}';
-      return GhReveal(key: ValueKey(id), id: id, projectId: p.id, child: card);
+      return GhReveal(key: ValueKey(id), id: id, groupId: p.id, child: card);
     }
 
     final reorder = dragEnabled

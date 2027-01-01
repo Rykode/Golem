@@ -200,7 +200,7 @@ class _RevealDemoState extends State<_RevealDemo> {
                   children: [
                     for (var i = 0; i < rows; i++)
                       GhReveal(
-                        projectId: 'p$i',
+                        groupId: 'p$i',
                         child: _Row(index: i),
                       ),
                     for (var i = 0; i < _added; i++)

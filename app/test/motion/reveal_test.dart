@@ -196,7 +196,7 @@ void main() {
     await tester.pumpWidget(_host(
       GhRevealScope(
         child: Column(children: [
-          for (var i = 0; i < 3; i++) GhReveal(projectId: 'p$i', child: _box(i, height: 20)),
+          for (var i = 0; i < 3; i++) GhReveal(groupId: 'p$i', child: _box(i, height: 20)),
           GhRevealProject(id: 'p0', child: GhReveal(child: _box(3, height: 20))),
           GhReveal(child: _box(4, height: 20)),
         ]),
@@ -212,7 +212,7 @@ void main() {
     await tester.pumpWidget(_host(
       GhRevealScope(
         key: const ValueKey('under'),
-        child: Column(children: [for (var i = 0; i < 3; i++) GhReveal(projectId: 'p${i % 2}', child: _box(i, height: 20))]),
+        child: Column(children: [for (var i = 0; i < 3; i++) GhReveal(groupId: 'p${i % 2}', child: _box(i, height: 20))]),
       ),
       prefs: _speed1.copyWith(threshold: 2),
     ));
