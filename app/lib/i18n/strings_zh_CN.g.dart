@@ -83,6 +83,7 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get search => '搜索';
 	@override String get cancel => '取消';
 	@override String get save => '保存';
+	@override String get remove => '移除';
 	@override String get delete => '删除';
 	@override String get close => '关闭';
 	@override String get loading => '加载中...';
@@ -179,6 +180,7 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get default_folder => '默认';
 	@override String get default_downloads_go_to => '默认下载将保存到 "{{path}}"';
 	@override String get open_terminal => '打开终端';
+	@override String get godot_download_unverified => '{{tag}} 已下载，但未进行校验和验证：{{reason}}';
 	@override String get downloading_version => '正在下载 {{version}}';
 	@override String get downloading_asset => '正在下载 {{title}}';
 	@override String get asset_download_failed => '模板下载失败';
@@ -358,6 +360,7 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get filter => '筛选';
 	@override String get no_templates_yet => '还没有模板。右键点击项目或打开其「更多」菜单，选择 <1>另存为模板</1> 来创建一个。';
 	@override String get godot => 'Godot';
+	@override String get remove_template => '移除 {{name}} 模板';
 	@override String get delete_template => '删除 {{name}} 模板';
 	@override String get news_subtitle => '来自官方 Godot 引擎博客的最新文章。';
 	@override String get news_cached => '无法访问 godotengine.org，正在显示上次保存的文章。';
@@ -433,8 +436,10 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get changelog_draft_include => '包含在草稿中';
 	@override String get changelog_draft_none => '在此范围内未找到提交。';
 	@override String get template_search_placeholder => '搜索模板…';
+	@override String get template_remove_title => '移除模板？';
 	@override String get template_delete_title => '删除模板？';
-	@override String get template_delete_desc => '「{{name}}」将被永久删除。';
+	@override String get template_delete_folder_desc => '"{{name}}" 将被删除，并且其在模板文件夹中的文件夹将被移到系统回收站。';
+	@override String get template_delete_desc => '"{{name}}" 将从你的模板中删除。它来自模板文件夹中的文件夹会被保留。';
 	@override String get templates_tab_local => '本地模板';
 	@override String get templates_tab_asset => '资源库';
 	@override String get asset_search_placeholder => '搜索资源…';
@@ -654,6 +659,33 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get task_tray_auto_dismiss => '已完成自动关闭';
 	@override String get task_tray_dismiss => '隐藏 {{count}} 个任务';
 	@override String get task_error_status => '错误';
+	@override String get deleting_item => '正在删除 {{name}}';
+	@override String get deleted_item => '已删除 {{name}}';
+	@override String get delete_item_failed => '无法删除 {{name}}';
+	@override String get removing_item => '正在移除 {{name}}';
+	@override String get removed_item => '已移除 {{name}}';
+	@override String get remove_item_failed => '无法移除 {{name}}';
+	@override String get item_godot_version => 'Godot {{tag}}';
+	@override String get item_alias => '别名 {{name}}';
+	@override String get item_export_templates => '{{tag}} 导出模板';
+	@override String get item_app_data => '应用数据';
+	@override String get item_cli_tool => '命令行工具';
+	@override String get item_category => '分类 {{name}}';
+	@override String get item_workspace => '工作区 {{name}}';
+	@override String get item_branch => '分支 {{name}}';
+	@override String get item_tag => '标签 {{name}}';
+	@override String get item_remote_tag => '{{remote}} 上的标签 {{name}}';
+	@override String get item_stash => '贮藏 {{name}}';
+	@override String get item_git_remote => '远程 {{name}}';
+	@override String get item_worktree => '工作树 {{name}}';
+	@override String get item_account => '{{name}} 连接';
+	@override String get item_token => '{{name}} 令牌';
+	@override String get item_some_projects => '{{total}} 个项目中的 {{failed}} 个';
+	@override String get item_changelog => '变更日志条目 {{version}}';
+	@override String get item_cleanup => '未使用的文件';
+	@override String get item_some_cleanup => '{{total}} 个未使用文件中的 {{failed}} 个';
+	@override String get item_project_cache => '{{name}} 缓存';
+	@override String get item_duplicate_registration => '{{name}} 的重复注册';
 	@override String get command_palette_title => '命令面板';
 	@override String get command_palette_placeholder => '搜索命令、项目、引擎、设置…';
 	@override String get command_palette_no_results => '没有匹配的结果';
@@ -947,6 +979,9 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get workspace_switched_to => '已切换到';
 	@override late final _Translations$common$addon_updates$zh_CN addon_updates = _Translations$common$addon_updates$zh_CN._(_root);
 	@override late final _Translations$common$project_addons$zh_CN project_addons = _Translations$common$project_addons$zh_CN._(_root);
+	@override String get quit_confirm_title => '工作仍在进行中，确认退出？';
+	@override String get quit_confirm_desc => '下载、导入、导出或删除操作仍在进行中。现在退出可能导致这些操作半途而废。';
+	@override String get quit_anyway => '仍然退出';
 	@override String get reload_confirm_title => '重新加载 GOLEM？';
 	@override String get reload_confirm_desc => '表单中任何未保存的更改都将丢失。';
 	@override String get color_presets => '预设';
@@ -1105,6 +1140,8 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get asset_install_target_done => '已安装';
 	@override String get asset_install_select_all => '全选';
 	@override String get asset_install_select_none => '清除选择';
+	@override String get asset_kept_files => '已保留你在 {{target}} 中的现有文件：{{files}}';
+	@override String get asset_kept_files_more => '已保留你在 {{target}} 中的现有文件：{{files}} 以及另外 {{count}} 个';
 	@override String get templates_hide_installed => '隐藏已安装';
 	@override String get template_update_available => '更新：{{version}}';
 	@override String get template_update_tip => '已安装 {{installed}}，资源库中有 {{latest}}。';
@@ -2154,7 +2191,7 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get restore_modal_project_scan_dirs => '将恢复 {{count}} 个项目扫描文件夹';
 	@override String get restore_modal_version_scan_dirs => '将恢复 {{count}} 个 Godot 版本文件夹';
 	@override String get restore_modal_workspace_list => '工作区';
-	@override String get restore_modal_warning => '这将覆盖你当前的设置和工作区数据。你需要重启应用才能使更改生效。';
+	@override String get restore_modal_warning => '此操作将覆盖备份中工作区的设置和数据。其他工作区会被保留。你需要重启应用以应用更改。';
 	@override String get restore_modal_apply_btn => '应用并重启';
 	@override String get restore_modal_done_title => '备份已恢复';
 	@override String get restore_modal_done_hint => '点击下方按钮重启以应用所有更改。';
@@ -2308,9 +2345,9 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get launch_error_download => '下载';
 	@override String get tag_no_comma => '标签不能包含逗号。';
 	@override String get data_import_confirm_title => '替换当前数据？';
-	@override String get data_import_settings_confirm => '导入后，当前设置将被此文件中的设置替换。';
-	@override String get data_import_workspace_confirm => '恢复后，此工作区的设置、项目和分类将被备份中的内容替换。';
-	@override String get data_import_app_confirm => '恢复后，所有设置、工作区、项目和分类都将被备份中的内容替换。备份中没有的工作区将被移除。';
+	@override String get data_import_settings_confirm => '导入将用此文件中的设置替换你当前的设置。';
+	@override String get data_import_workspace_confirm => '恢复将用备份替换此工作区的设置、项目、分类和模板。被替换的模板将移至回收站。';
+	@override String get data_import_app_confirm => '恢复将替换备份中每个工作区的设置、项目、分类和模板。不在备份中的工作区会被保留。被替换的模板将移至回收站。';
 	@override String get importing => '正在导入…';
 	@override String get git_disconnect_confirm_title => '断开此账户的连接？';
 	@override String get git_disconnect_confirm_desc => '你需要重新登录此账户，才能使用它推送或拉取。';
@@ -3021,6 +3058,7 @@ extension on TranslationsZhCn {
 			'common.search' => '搜索',
 			'common.cancel' => '取消',
 			'common.save' => '保存',
+			'common.remove' => '移除',
 			'common.delete' => '删除',
 			'common.close' => '关闭',
 			'common.loading' => '加载中...',
@@ -3115,6 +3153,7 @@ extension on TranslationsZhCn {
 			'common.default_folder' => '默认',
 			'common.default_downloads_go_to' => '默认下载将保存到 "{{path}}"',
 			'common.open_terminal' => '打开终端',
+			'common.godot_download_unverified' => '{{tag}} 已下载，但未进行校验和验证：{{reason}}',
 			'common.downloading_version' => '正在下载 {{version}}',
 			'common.downloading_asset' => '正在下载 {{title}}',
 			'common.asset_download_failed' => '模板下载失败',
@@ -3290,6 +3329,7 @@ extension on TranslationsZhCn {
 			'common.filter' => '筛选',
 			'common.no_templates_yet' => '还没有模板。右键点击项目或打开其「更多」菜单，选择 <1>另存为模板</1> 来创建一个。',
 			'common.godot' => 'Godot',
+			'common.remove_template' => '移除 {{name}} 模板',
 			'common.delete_template' => '删除 {{name}} 模板',
 			'common.news_subtitle' => '来自官方 Godot 引擎博客的最新文章。',
 			'common.news_cached' => '无法访问 godotengine.org，正在显示上次保存的文章。',
@@ -3363,8 +3403,10 @@ extension on TranslationsZhCn {
 			'common.changelog_draft_include' => '包含在草稿中',
 			'common.changelog_draft_none' => '在此范围内未找到提交。',
 			'common.template_search_placeholder' => '搜索模板…',
+			'common.template_remove_title' => '移除模板？',
 			'common.template_delete_title' => '删除模板？',
-			'common.template_delete_desc' => '「{{name}}」将被永久删除。',
+			'common.template_delete_folder_desc' => '"{{name}}" 将被删除，并且其在模板文件夹中的文件夹将被移到系统回收站。',
+			'common.template_delete_desc' => '"{{name}}" 将从你的模板中删除。它来自模板文件夹中的文件夹会被保留。',
 			'common.templates_tab_local' => '本地模板',
 			'common.templates_tab_asset' => '资源库',
 			'common.asset_search_placeholder' => '搜索资源…',
@@ -3511,13 +3553,13 @@ extension on TranslationsZhCn {
 			'common.saving_tags' => '正在保存标签…',
 			'common.tag_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '${count} 个标签', ), 
 			'common.tag_count_one' => '{{count}} 个标签',
+			_ => null,
+		} ?? switch (path) {
 			'common.tag_count_other' => '{{count}} 个标签',
 			'common.no_tags' => '暂无标签',
 			'common.bug_report_describe_label' => '发生了什么？',
 			'common.bug_report_describe_placeholder' => '问题出现时你在做什么？请添加重现步骤以及你期望的结果与实际结果。',
 			'common.bug_report_diagnostics_label' => '诊断信息',
-			_ => null,
-		} ?? switch (path) {
 			'common.bug_report_diagnostics_hint' => '自动收集 · 包含在报告中',
 			'common.bug_report_copied' => '已复制！',
 			'common.bug_report_copy_log' => '复制日志',
@@ -3580,6 +3622,33 @@ extension on TranslationsZhCn {
 			'common.task_tray_auto_dismiss' => '已完成自动关闭',
 			'common.task_tray_dismiss' => '隐藏 {{count}} 个任务',
 			'common.task_error_status' => '错误',
+			'common.deleting_item' => '正在删除 {{name}}',
+			'common.deleted_item' => '已删除 {{name}}',
+			'common.delete_item_failed' => '无法删除 {{name}}',
+			'common.removing_item' => '正在移除 {{name}}',
+			'common.removed_item' => '已移除 {{name}}',
+			'common.remove_item_failed' => '无法移除 {{name}}',
+			'common.item_godot_version' => 'Godot {{tag}}',
+			'common.item_alias' => '别名 {{name}}',
+			'common.item_export_templates' => '{{tag}} 导出模板',
+			'common.item_app_data' => '应用数据',
+			'common.item_cli_tool' => '命令行工具',
+			'common.item_category' => '分类 {{name}}',
+			'common.item_workspace' => '工作区 {{name}}',
+			'common.item_branch' => '分支 {{name}}',
+			'common.item_tag' => '标签 {{name}}',
+			'common.item_remote_tag' => '{{remote}} 上的标签 {{name}}',
+			'common.item_stash' => '贮藏 {{name}}',
+			'common.item_git_remote' => '远程 {{name}}',
+			'common.item_worktree' => '工作树 {{name}}',
+			'common.item_account' => '{{name}} 连接',
+			'common.item_token' => '{{name}} 令牌',
+			'common.item_some_projects' => '{{total}} 个项目中的 {{failed}} 个',
+			'common.item_changelog' => '变更日志条目 {{version}}',
+			'common.item_cleanup' => '未使用的文件',
+			'common.item_some_cleanup' => '{{total}} 个未使用文件中的 {{failed}} 个',
+			'common.item_project_cache' => '{{name}} 缓存',
+			'common.item_duplicate_registration' => '{{name}} 的重复注册',
 			'common.command_palette_title' => '命令面板',
 			'common.command_palette_placeholder' => '搜索命令、项目、引擎、设置…',
 			'common.command_palette_no_results' => '没有匹配的结果',
@@ -3998,6 +4067,8 @@ extension on TranslationsZhCn {
 			'common.cleanup_group_orphan_exports' => '孤立的导出模板',
 			'common.cleanup_orphan_exports_hint' => '没有已安装版本使用这些模板，但 GOLEM 之外的 Godot 安装可能会使用，因此默认不选中它们。',
 			'common.cleanup_external_hint' => '安装在 GOLEM 下载文件夹之外',
+			_ => null,
+		} ?? switch (path) {
 			'common.cleanup_kind_version_download' => 'Godot 版本下载',
 			'common.cleanup_kind_export_templates_download' => '导出模板下载',
 			'common.cleanup_reclaim_btn' => '回收 {{size}}',
@@ -4030,8 +4101,6 @@ extension on TranslationsZhCn {
 			'common.optional' => '（可选）',
 			'common.language_label' => '语言',
 			'common.n_projects' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '${count} 个项目', ), 
-			_ => null,
-		} ?? switch (path) {
 			'common.n_projects_one' => '{{count}} 个项目',
 			'common.n_projects_other' => '{{count}} 个项目',
 			'common.vault_item_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '条目', ), 
@@ -4139,6 +4208,9 @@ extension on TranslationsZhCn {
 			'common.project_addons.confirm_title' => '更新 {{name}}？',
 			'common.project_addons.confirm_description' => '这将用资源库中的版本 {{version}} 替换 res://addons/{{folder}}。旧文件夹会被移到回收站，因此你对插件所做的任何更改都会保留在那里。请先在 Godot 中关闭项目。',
 			'common.project_addons.footer_hint' => '通过 GOLEM 安装的插件会精确匹配。其他插件按名称匹配，因此更新前请检查结果。',
+			'common.quit_confirm_title' => '工作仍在进行中，确认退出？',
+			'common.quit_confirm_desc' => '下载、导入、导出或删除操作仍在进行中。现在退出可能导致这些操作半途而废。',
+			'common.quit_anyway' => '仍然退出',
 			'common.reload_confirm_title' => '重新加载 GOLEM？',
 			'common.reload_confirm_desc' => '表单中任何未保存的更改都将丢失。',
 			'common.color_presets' => '预设',
@@ -4287,6 +4359,8 @@ extension on TranslationsZhCn {
 			'common.asset_install_target_done' => '已安装',
 			'common.asset_install_select_all' => '全选',
 			'common.asset_install_select_none' => '清除选择',
+			'common.asset_kept_files' => '已保留你在 {{target}} 中的现有文件：{{files}}',
+			'common.asset_kept_files_more' => '已保留你在 {{target}} 中的现有文件：{{files}} 以及另外 {{count}} 个',
 			'common.templates_hide_installed' => '隐藏已安装',
 			'common.template_update_available' => '更新：{{version}}',
 			'common.template_update_tip' => '已安装 {{installed}}，资源库中有 {{latest}}。',
@@ -4507,6 +4581,8 @@ extension on TranslationsZhCn {
 			'dashboard.dashboard_range_yearly' => '年',
 			'dashboard.dashboard_activity_tracked' => '已记录',
 			'dashboard.dashboard_activity_peak' => '峰值',
+			_ => null,
+		} ?? switch (path) {
 			'dashboard.unit_kb' => 'KB',
 			'dashboard.unit_mb' => 'MB',
 			'dashboard.unit_gb' => 'GB',
@@ -4544,8 +4620,6 @@ extension on TranslationsZhCn {
 			'git.force_pushed' => '已强制推送。',
 			'git.synced_ok' => '已同步。',
 			'git.fetched_ok' => '已获取。',
-			_ => null,
-		} ?? switch (path) {
 			'git.pulled_ok' => '已拉取。',
 			'git.pushed_ok' => '已推送。',
 			'git.branch_created' => '分支已创建。',
@@ -5021,6 +5095,8 @@ extension on TranslationsZhCn {
 			'onboarding.discovery_scanning_projects' => '正在读取 Godot 的项目管理器列表…',
 			'onboarding.discovery_scanning_installs' => '正在 PATH 和 Steam 中查找 Godot…',
 			'onboarding.discovery_engine' => 'Godot {{version}}',
+			_ => null,
+		} ?? switch (path) {
 			'onboarding.discovery_favorite' => '收藏',
 			'onboarding.discovery_add_selected' => '添加所选',
 			'onboarding.discovery_add_selected_count' => '添加所选（{{count}}）',
@@ -5058,8 +5134,6 @@ extension on TranslationsZhCn {
 			'settings.landing_projects' => '项目',
 			'settings.landing_versions' => '版本管理',
 			'settings.landing_news' => 'Godot 新闻',
-			_ => null,
-		} ?? switch (path) {
 			'settings.screen_reader_label' => '屏幕阅读器公告',
 			'settings.advanced' => '高级',
 			'settings.integrations' => '集成',
@@ -5263,7 +5337,7 @@ extension on TranslationsZhCn {
 			'settings.restore_modal_project_scan_dirs' => '将恢复 {{count}} 个项目扫描文件夹',
 			'settings.restore_modal_version_scan_dirs' => '将恢复 {{count}} 个 Godot 版本文件夹',
 			'settings.restore_modal_workspace_list' => '工作区',
-			'settings.restore_modal_warning' => '这将覆盖你当前的设置和工作区数据。你需要重启应用才能使更改生效。',
+			'settings.restore_modal_warning' => '此操作将覆盖备份中工作区的设置和数据。其他工作区会被保留。你需要重启应用以应用更改。',
 			'settings.restore_modal_apply_btn' => '应用并重启',
 			'settings.restore_modal_done_title' => '备份已恢复',
 			'settings.restore_modal_done_hint' => '点击下方按钮重启以应用所有更改。',
@@ -5413,9 +5487,9 @@ extension on TranslationsZhCn {
 			'settings.launch_error_download' => '下载',
 			'settings.tag_no_comma' => '标签不能包含逗号。',
 			'settings.data_import_confirm_title' => '替换当前数据？',
-			'settings.data_import_settings_confirm' => '导入后，当前设置将被此文件中的设置替换。',
-			'settings.data_import_workspace_confirm' => '恢复后，此工作区的设置、项目和分类将被备份中的内容替换。',
-			'settings.data_import_app_confirm' => '恢复后，所有设置、工作区、项目和分类都将被备份中的内容替换。备份中没有的工作区将被移除。',
+			'settings.data_import_settings_confirm' => '导入将用此文件中的设置替换你当前的设置。',
+			'settings.data_import_workspace_confirm' => '恢复将用备份替换此工作区的设置、项目、分类和模板。被替换的模板将移至回收站。',
+			'settings.data_import_app_confirm' => '恢复将替换备份中每个工作区的设置、项目、分类和模板。不在备份中的工作区会被保留。被替换的模板将移至回收站。',
 			'settings.importing' => '正在导入…',
 			'settings.git_disconnect_confirm_title' => '断开此账户的连接？',
 			'settings.git_disconnect_confirm_desc' => '你需要重新登录此账户，才能使用它推送或拉取。',
@@ -5535,6 +5609,8 @@ extension on TranslationsZhCn {
 			'todos.open_count_one' => '{{count}} 个待办事项',
 			'todos.open_count_other' => '{{count}} 个待办事项',
 			'todos.overdue_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '${count} 个已逾期', ), 
+			_ => null,
+		} ?? switch (path) {
 			'todos.overdue_count_one' => '{{count}} 个已逾期',
 			'todos.overdue_count_other' => '{{count}} 个已逾期',
 			'todos.tile_summary' => '{{overdue}} 个已逾期 · {{soon}} 个本周到期',
@@ -5572,8 +5648,6 @@ extension on TranslationsZhCn {
 			'versions.installed_label' => '已安装',
 			'versions.original_name' => '原始名称',
 			'versions.source' => '来源',
-			_ => null,
-		} ?? switch (path) {
 			'versions.source_github' => 'GitHub',
 			'versions.source_archive' => 'Godot 发布存档',
 			'versions.source_mise' => 'mise',
