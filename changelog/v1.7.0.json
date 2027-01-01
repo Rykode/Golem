@@ -126,6 +126,10 @@
     {
       "category": "fix",
       "text": "Small problems in settings, dialogs, path fields, notifications and the task tray"
+    },
+    {
+      "category": "improve",
+      "text": "Updated the Japanese and Chinese translations"
     }
   ],
   "known_issues": [],
