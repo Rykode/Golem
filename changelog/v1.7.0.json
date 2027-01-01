@@ -4,6 +4,10 @@
   "date": "2027-01-01",
   "notes": [
     {
+      "category": "fix",
+      "text": "A scan no longer skips a second custom build of the same Godot version"
+    },
+    {
       "category": "add",
       "text": "Choose the renderer when creating a project: Forward+, Mobile or Compatibility (OpenGL)"
     },
