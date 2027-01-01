@@ -377,7 +377,8 @@ Commit the regenerated `app/lib/src/rust` and
   (`theme.space(n)`, `theme.radiusItem`, `theme.text(size:, weight:)`). Never
   hard-code a color or pixel value that a token covers: users can change the
   accent, corner radius, UI density and font scale.
-- Animate through `lib/motion/` (`GhMotion.of(context)`) so **Reduce Motion**
+- Animate through `lib/motion/` (`GhMotion.of(context)`), which names the
+  [puff](https://github.com/Rykode/puff) package for the app, so **Reduce Motion**
   is respected. Prefer transform and opacity over layout animations.
 - Every interactive element must work with the keyboard and have a semantic
   label. `GhPressable` gives you focus rings, hover and press states for free.

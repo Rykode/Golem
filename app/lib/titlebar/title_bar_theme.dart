@@ -184,6 +184,7 @@ class _TitleBarButtonState extends State<TitleBarButton> {
         child: GhPressMotion(
           enabled: enabled,
           ripple: widget.ripple,
+          rippleColor: DefaultTextStyle.of(context).style.color ?? GhTheme.of(context).ink,
           press: widget.press,
           borderRadius: radius,
           pulse: _pulse,

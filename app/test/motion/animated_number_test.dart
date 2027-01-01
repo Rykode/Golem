@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:puff/puff.dart' show debugPuffNumberFlow;
 import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 import 'package:godothub/debug/gallery/sections/motion_numbers.dart';
 import 'package:godothub/motion/animated_number.dart';
@@ -32,7 +33,7 @@ class _Driver {
   }
 }
 
-GhNumberFlowSnapshot _snap(WidgetTester tester) => debugGhNumberFlow(tester.element(find.byType(GhAnimatedNumber)))!;
+GhNumberFlowSnapshot _snap(WidgetTester tester) => debugPuffNumberFlow(tester.element(find.byType(GhAnimatedNumber)))!;
 
 Future<void> _set(WidgetTester tester, _Driver driver, num value) async {
   driver.value.value = value;
@@ -113,7 +114,7 @@ void main() {
     final driver = _Driver(1234);
     await tester.pumpWidget(driver.build(prefs: const GhMotionPrefs(animatedNumbers: false)));
     expect(find.text('1,234'), findsOneWidget);
-    expect(debugGhNumberFlow(tester.element(find.byType(GhAnimatedNumber))), isNull);
+    expect(debugPuffNumberFlow(tester.element(find.byType(GhAnimatedNumber))), isNull);
 
     await tester.pumpWidget(driver.build(prefs: const GhMotionPrefs(intensity: GhMotionIntensity.none)));
     expect(find.text('1,234'), findsOneWidget);

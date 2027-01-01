@@ -48,6 +48,11 @@ dependencies:
   slang_flutter: 4.19.0
   intl: ^0.20.3
   flutter_svg: ^2.3.2
+  # How things move. The version is a tag of the repository.
+  puff:
+    git:
+      url: https://github.com/Rykode/puff.git
+      ref: v0.1.0
   flutter_localizations:
     sdk: flutter
 

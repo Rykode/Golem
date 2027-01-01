@@ -406,6 +406,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.1"
+  puff:
+    dependency: "direct main"
+    description:
+      path: "."
+      ref: "v0.1.0"
+      resolved-ref: "0db89e22e2549316e7287416b1686a9ce331fdd8"
+      url: "https://github.com/Rykode/puff.git"
+    source: git
+    version: "0.1.0"
   record_use:
     dependency: transitive
     description:
