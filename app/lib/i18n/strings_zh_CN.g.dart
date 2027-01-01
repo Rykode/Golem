@@ -88,6 +88,9 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get loading => '加载中...';
 	@override String get retry => '重试';
 	@override String get stop => '停止';
+	@override String get stop_project_title => '停止 {{name}}?';
+	@override String get stop_project_desc => '编辑器将立即关闭，且不会保存。未保存的更改将丢失。';
+	@override String get stop_project_confirm => '停止编辑器';
 	@override String get refresh => '刷新';
 	@override String get scroll_to_top => '回到顶部';
 	@override String get quick_commands => '命令面板';
@@ -319,7 +322,7 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get edit_workspace_title => '编辑工作区';
 	@override String get cant_delete_only_workspace => '无法删除你唯一的工作区';
 	@override String get delete_workspace_title => '删除工作区？';
-	@override String get delete_workspace_desc => '“{{name}}”及其范围内的所有内容（设置、项目、分类）都将被删除。磁盘上的项目文件不会被触碰。已安装的 Godot 版本为共享且保持不变。';
+	@override String get delete_workspace_desc => '"{{name}}"及其作用域内的所有内容（其设置、项目和分类）将从 GOLEM 中移除，同时其待办事项、时间记录和模板也会被移除。这些数据会被移动到 GOLEM 应用数据目录中的 deleted-workspaces 文件夹。磁盘上的项目文件绝不会被改动。已安装的 Godot 版本是共享的，且保持不变。';
 	@override String get other => '其他';
 	@override String get args_label => '参数';
 	@override String get args_placeholder => '例如：--debug --single-window';
@@ -710,7 +713,7 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get git_remove_remote => '移除远程仓库';
 	@override String get git_commit_placeholder => '提交信息…';
 	@override String get restart_required_title => '需要重启';
-	@override String get restart_required_desc => '此更改需要重启 GOLEM 才能完全生效。设置已保存，重新启动应用后将会应用。';
+	@override String get restart_required_desc => '此更改需要重启 GOLEM 才能完全生效。立即重启以应用更改，或取消以保持现状。';
 	@override String found_dismissed_title({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count,
 		other: '发现 ${count} 个之前移除的项目',
 	);
@@ -993,8 +996,8 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get create_project_name_required => '请为项目命名。';
 	@override String get create_project_location_required => '请选择用于创建项目的文件夹。';
 	@override String get create_project_version_control => '版本控制';
-	@override String get create_project_renderer => 'Renderer';
-	@override String get create_project_renderer_template => 'Set by the template';
+	@override String get create_project_renderer => '渲染器';
+	@override String get create_project_renderer_template => '通过模板设置渲染器';
 	@override String get tag_manager_intro => '{{name}} 上的标签。点击标签可重命名。';
 	@override String get tag_new_label => '新标签';
 	@override String get asset_install_intro_project => '选择要将 {{title}} 安装到的项目。';
@@ -1982,7 +1985,7 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get mm_dd_yyyy => 'MM-DD-YYYY';
 	@override String get yyyy_mm_dd => 'YYYY-MM-DD';
 	@override String get reset_all_title => '重置所有设置？';
-	@override String get reset_all_desc => '这将把本页面的所有设置恢复为默认值，此操作不可撤销。';
+	@override String get reset_all_desc => '这将把外观、行为和其他设置恢复为默认值。你的下载文件夹、默认项目位置和扫描文件夹会保留。你的编辑器路径、预提交命令和 GitHub 令牌将被清除。此操作无法撤销。';
 	@override String get delete_all_title => '删除所有应用数据？';
 	@override String get delete_all_desc => '这将永久删除 GOLEM 存储的所有工作区、项目、分类、版本记录和设置，并重新进入首次设置界面。磁盘上的实际项目文件夹和 Godot 安装不会被删除，除非它们位于默认下载文件夹内。此操作不可撤销。';
 	@override String get empty_hint_projects => '未添加任何文件夹，启动时不会扫描任何内容，新建项目时将每次询问保存位置。';
@@ -2221,7 +2224,8 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get onyx_unavailable_mac => 'Onyx 仅适用于 Windows 和 Linux，因此无法在 macOS 上使用。';
 	@override String get onyx_download => '下载 Onyx';
 	@override String get onyx_update => '更新 Onyx';
-	@override String get onyx_checking => '正在查找 Onyx…';
+	@override String get onyx_checking => '正在检查 Onyx…';
+	@override String get onyx_check_failed => '无法检查 Onyx 的更新。';
 	@override String get onyx_check_again => '重新检查';
 	@override String get cli_tool_title => '命令行工具';
 	@override String get cli_tool_install => '安装';
@@ -3022,6 +3026,9 @@ extension on TranslationsZhCn {
 			'common.loading' => '加载中...',
 			'common.retry' => '重试',
 			'common.stop' => '停止',
+			'common.stop_project_title' => '停止 {{name}}?',
+			'common.stop_project_desc' => '编辑器将立即关闭，且不会保存。未保存的更改将丢失。',
+			'common.stop_project_confirm' => '停止编辑器',
 			'common.refresh' => '刷新',
 			'common.scroll_to_top' => '回到顶部',
 			'common.quick_commands' => '命令面板',
@@ -3247,7 +3254,7 @@ extension on TranslationsZhCn {
 			'common.edit_workspace_title' => '编辑工作区',
 			'common.cant_delete_only_workspace' => '无法删除你唯一的工作区',
 			'common.delete_workspace_title' => '删除工作区？',
-			'common.delete_workspace_desc' => '“{{name}}”及其范围内的所有内容（设置、项目、分类）都将被删除。磁盘上的项目文件不会被触碰。已安装的 Godot 版本为共享且保持不变。',
+			'common.delete_workspace_desc' => '"{{name}}"及其作用域内的所有内容（其设置、项目和分类）将从 GOLEM 中移除，同时其待办事项、时间记录和模板也会被移除。这些数据会被移动到 GOLEM 应用数据目录中的 deleted-workspaces 文件夹。磁盘上的项目文件绝不会被改动。已安装的 Godot 版本是共享的，且保持不变。',
 			'common.other' => '其他',
 			'common.args_label' => '参数',
 			'common.args_placeholder' => '例如：--debug --single-window',
@@ -3509,11 +3516,11 @@ extension on TranslationsZhCn {
 			'common.bug_report_describe_label' => '发生了什么？',
 			'common.bug_report_describe_placeholder' => '问题出现时你在做什么？请添加重现步骤以及你期望的结果与实际结果。',
 			'common.bug_report_diagnostics_label' => '诊断信息',
+			_ => null,
+		} ?? switch (path) {
 			'common.bug_report_diagnostics_hint' => '自动收集 · 包含在报告中',
 			'common.bug_report_copied' => '已复制！',
 			'common.bug_report_copy_log' => '复制日志',
-			_ => null,
-		} ?? switch (path) {
 			'common.bug_report_download_log' => '下载日志',
 			'common.bug_report_open_github' => '打开 GitHub Issues',
 			'common.check_updates_title_modal' => '检查更新',
@@ -3632,7 +3639,7 @@ extension on TranslationsZhCn {
 			'common.git_remove_remote' => '移除远程仓库',
 			'common.git_commit_placeholder' => '提交信息…',
 			'common.restart_required_title' => '需要重启',
-			'common.restart_required_desc' => '此更改需要重启 GOLEM 才能完全生效。设置已保存，重新启动应用后将会应用。',
+			'common.restart_required_desc' => '此更改需要重启 GOLEM 才能完全生效。立即重启以应用更改，或取消以保持现状。',
 			'common.found_dismissed_title' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '发现 ${count} 个之前移除的项目', ), 
 			'common.found_dismissed_title_one' => '发现之前移除的项目',
 			'common.found_dismissed_title_other' => '发现 {{count}} 个之前移除的项目',
@@ -4023,11 +4030,11 @@ extension on TranslationsZhCn {
 			'common.optional' => '（可选）',
 			'common.language_label' => '语言',
 			'common.n_projects' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '${count} 个项目', ), 
+			_ => null,
+		} ?? switch (path) {
 			'common.n_projects_one' => '{{count}} 个项目',
 			'common.n_projects_other' => '{{count}} 个项目',
 			'common.vault_item_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '条目', ), 
-			_ => null,
-		} ?? switch (path) {
 			'common.vault_item_count_one' => '条目',
 			'common.vault_item_count_other' => '条目',
 			'common.vault_search_placeholder' => '搜索储藏库…',
@@ -4173,8 +4180,8 @@ extension on TranslationsZhCn {
 			'common.create_project_name_required' => '请为项目命名。',
 			'common.create_project_location_required' => '请选择用于创建项目的文件夹。',
 			'common.create_project_version_control' => '版本控制',
-			'common.create_project_renderer' => 'Renderer',
-			'common.create_project_renderer_template' => 'Set by the template',
+			'common.create_project_renderer' => '渲染器',
+			'common.create_project_renderer_template' => '通过模板设置渲染器',
 			'common.tag_manager_intro' => '{{name}} 上的标签。点击标签可重命名。',
 			'common.tag_new_label' => '新标签',
 			'common.asset_install_intro_project' => '选择要将 {{title}} 安装到的项目。',
@@ -4537,11 +4544,11 @@ extension on TranslationsZhCn {
 			'git.force_pushed' => '已强制推送。',
 			'git.synced_ok' => '已同步。',
 			'git.fetched_ok' => '已获取。',
+			_ => null,
+		} ?? switch (path) {
 			'git.pulled_ok' => '已拉取。',
 			'git.pushed_ok' => '已推送。',
 			'git.branch_created' => '分支已创建。',
-			_ => null,
-		} ?? switch (path) {
 			'git.branch_deleted' => '分支已删除。',
 			'git.changes_stashed_ok' => '更改已贮藏。',
 			'git.stash_applied_ok' => '贮藏已应用。',
@@ -5051,11 +5058,11 @@ extension on TranslationsZhCn {
 			'settings.landing_projects' => '项目',
 			'settings.landing_versions' => '版本管理',
 			'settings.landing_news' => 'Godot 新闻',
+			_ => null,
+		} ?? switch (path) {
 			'settings.screen_reader_label' => '屏幕阅读器公告',
 			'settings.advanced' => '高级',
 			'settings.integrations' => '集成',
-			_ => null,
-		} ?? switch (path) {
 			'settings.motion' => '动效',
 			'settings.data' => '数据与备份',
 			'settings.git_auth_title' => '使用 {{provider}} 登录',
@@ -5099,7 +5106,7 @@ extension on TranslationsZhCn {
 			'settings.mm_dd_yyyy' => 'MM-DD-YYYY',
 			'settings.yyyy_mm_dd' => 'YYYY-MM-DD',
 			'settings.reset_all_title' => '重置所有设置？',
-			'settings.reset_all_desc' => '这将把本页面的所有设置恢复为默认值，此操作不可撤销。',
+			'settings.reset_all_desc' => '这将把外观、行为和其他设置恢复为默认值。你的下载文件夹、默认项目位置和扫描文件夹会保留。你的编辑器路径、预提交命令和 GitHub 令牌将被清除。此操作无法撤销。',
 			'settings.delete_all_title' => '删除所有应用数据？',
 			'settings.delete_all_desc' => '这将永久删除 GOLEM 存储的所有工作区、项目、分类、版本记录和设置，并重新进入首次设置界面。磁盘上的实际项目文件夹和 Godot 安装不会被删除，除非它们位于默认下载文件夹内。此操作不可撤销。',
 			'settings.empty_hint_projects' => '未添加任何文件夹，启动时不会扫描任何内容，新建项目时将每次询问保存位置。',
@@ -5324,7 +5331,8 @@ extension on TranslationsZhCn {
 			'settings.onyx_unavailable_mac' => 'Onyx 仅适用于 Windows 和 Linux，因此无法在 macOS 上使用。',
 			'settings.onyx_download' => '下载 Onyx',
 			'settings.onyx_update' => '更新 Onyx',
-			'settings.onyx_checking' => '正在查找 Onyx…',
+			'settings.onyx_checking' => '正在检查 Onyx…',
+			'settings.onyx_check_failed' => '无法检查 Onyx 的更新。',
 			'settings.onyx_check_again' => '重新检查',
 			'settings.cli_tool_title' => '命令行工具',
 			'settings.cli_tool_install' => '安装',
@@ -5564,12 +5572,12 @@ extension on TranslationsZhCn {
 			'versions.installed_label' => '已安装',
 			'versions.original_name' => '原始名称',
 			'versions.source' => '来源',
+			_ => null,
+		} ?? switch (path) {
 			'versions.source_github' => 'GitHub',
 			'versions.source_archive' => 'Godot 发布存档',
 			'versions.source_mise' => 'mise',
 			'versions.switch_to_archive' => '切换到 Godot 发布存档',
-			_ => null,
-		} ?? switch (path) {
 			'versions.sort_version_latest' => '最新版本',
 			'versions.sort_version_oldest' => '最早版本',
 			'versions.sort_version_recently_installed' => '最近安装',
